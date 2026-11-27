@@ -38,12 +38,12 @@ that was not used says "not used". Nothing here is claimed for something that wa
 | Kiro Crew | Used. Its chats are driven through Kiro CLI | The Kiro Crew section below; the commits listed there |
 | Kiro IDE | No record of use. Local Kiro IDE logs on the machine used hold no mention of this repository or of its hooks | Nothing in the repository; see "Agent hooks" |
 | Kiro CLI directly, Kiro Web | No separate record | None |
-| Custom agents | Not used for this project. The Kiro Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents), none of them defined in this repository | No agent definition exists under `.kiro/` |
+| Custom agents | One read-only agent defined on 2026-11-27 (D-025): `source-verifier`. Defined, run not confirmed. The Kiro Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents) | `.kiro/agents/source-verifier.md`; see "Branch feat/ai-mcp-kiro" |
 | Agent hooks | Four hooks defined, all command actions. Defined, run not confirmed | `.kiro/hooks/*.json`; see "Agent hooks" |
 | Spec-driven development | Used. Three specs: all have requirements, two have a design and a task list | `.kiro/specs/`; see "Spec-driven development" |
 | Steering docs | Used. Seven steering files | `.kiro/steering/`; see "Steering docs" |
-| MCP | Not used in this repository | No MCP configuration exists under `.kiro/` |
-| Property-based testing | Used. fast-check runs in twelve test files | `git grep -l fast-check -- tests`; see "Property-based testing" |
+| MCP | One development server defined on 2026-11-27 (D-025): `bill-xray-official-records`. Tested over a fake network and an in-memory MCP client; not yet started by Kiro and never called against the live sources | `.kiro/settings/mcp.json`, `scripts/mcp/official-records.ts`; see "Branch feat/ai-mcp-kiro" |
+| Property-based testing | Used. fast-check runs in thirteen test files | `git grep -l fast-check -- tests`; see "Property-based testing" |
 | Kiro powers | Not used | No power is configured in the repository |
 
 ## Spec-driven development
@@ -220,7 +220,8 @@ paths and internal file names.
 
 ## Property-based testing
 
-fast-check is a dev dependency (`package.json`). Twelve test files use it, and
+fast-check is a dev dependency (`package.json`). Thirteen test files use it (the thirteenth,
+`tests/ai/properties.test.ts`, was added with D-025), and
 `tests/helpers/scanModel.ts` holds a generator they share. Run `git grep -l fast-check --
 tests` to list them. The properties come from the designs: for example, one status per path,
 no confirmed path on failing evidence, and joining the `equal` and `delete` segments of a
@@ -273,12 +274,35 @@ by unit:
   push carried, so this draft does not attribute commits to a push.
 - Nothing else is claimed for this account.
 
+## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
+
+Work done by a Kiro Crew chat after D-022, under the new decision D-025, one commit per task.
+Each commit ran the full checks: `npm test`, `validate:data`, `check:copy`, `check:repo`,
+`build` and `check:dist`. The suite went from 1019 tests in 32 files to 1083 in 40.
+
+| Commit | What it adds | Run so far |
+|---|---|---|
+| `5f5d615` | D-025 in `docs/DECISIONS.md`; the out-of-scope line in `product.md` and the rules in `tech.md` changed to match, before any code | Checks only |
+| `4d5fcdf` | `src/ai/`: the extractor interface, a rule-based extractor, replay of recorded output and the guard that drops any proposal whose quote is not in the text word for word or that claims a value its quote does not contain | Unit and property tests |
+| `68c340b` | `scripts/ai/extract.ts`: the offline model run (Bedrock Converse behind an injectable client), strict reply parsing, the same guard, quotes of other outlets never written (D-016) | Tests with a fake model. Never run against a model |
+| `2d78d72` | `src/ui/CandidateList.tsx`: step 1 (extractor) and step 2 (evidence gate) side by side in the promise section of "Scan your own bill"; a candidate always reads "Not verified", a dropped proposal reads "Blocked" | Component tests. Not checked in a browser |
+| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Never started by Kiro, never called live |
+| `0340c5c` | `.kiro/agents/source-verifier.md`: read-only custom agent over the MCP server, no file writes and no shell | Not run |
+| `1064609` | First scene: version nodes drawn above the clause nodes stacked on them at scanner position 0 (D-013 geometry unchanged) | Rule test on `styles.css`. Not checked in a browser |
+
+Two defects were caught by the unit tests written with the code, not by a property: the rule
+extractor missed a Korean law name followed by a particle (반도체특별법을), and the sentence
+splitter cut "H.R. 748" at the period after "H.R.". Two existing tests also stopped a change:
+the count of top-level dictionary groups and the rule that the reduced-motion override stays
+the last rule of `styles.css`. The new code was changed to fit them; the tests were not.
+
 ## Not used
 
-- **Custom agents:** not used for this project. No agent definition exists under `.kiro/`.
-  The Kiro Crew chats ran on agents that come with Kiro Crew (its conductor and worker
-  agents), none of them defined in this repository.
-- **MCP:** not used in this repository. No MCP configuration exists under `.kiro/`.
+- **Custom agents:** one is defined (`source-verifier`, above) and has not been run. The Kiro
+  Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents).
+- **MCP:** one development server is defined (above). Kiro has not started it yet, and it
+  needs keys and a one-time approval of their variable names in Kiro's "Mcp Approved Env
+  Vars" setting.
 - **Kiro powers:** not used.
 - **Kiro IDE and Kiro Web:** no record of use (see "Agent hooks" and the Kiro Crew section).
 
@@ -286,5 +310,9 @@ by unit:
 
 - Whether the four hooks run in Kiro IDE (a team member, D-024; see `docs/HANDOFF.md`).
   Until then each hook is "defined, run not confirmed".
+- The first live start of the MCP server in Kiro and the first `source-verifier` run, with the
+  tool results kept outside the repository.
+- The first offline model run of `scripts/ai/extract.ts`, its model id and date, and a measured
+  comparison with the rule-based extractor on sentences a person labelled.
 - Which properties caught a defect that a unit test did not.
 - A measured comparison of spec-driven and chat-driven work, if one can be made.
