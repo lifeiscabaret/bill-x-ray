@@ -40,7 +40,8 @@ P1, later: Korean UI toggle and term help, sample and result JSON export, restra
 and splice motion.
 
 Out of scope: worldwide automatic collection, automatic URL interpretation, crawlers,
-PDF/OCR, a runtime LLM or AI adapter, login, integration with live sites, a separate design
+PDF/OCR, a model call from the browser (offline AI extraction with recorded output is in scope
+under D-025, and its output is only a candidate), login, integration with live sites, a separate design
 system, a legal model, automatic loading of 100 Korean cases, deployment by an agent,
 outbound messages, payments and license changes. Development and agent work are local only.
 Never promise that a URL alone lets the tool trace a bill in any country.
@@ -94,4 +95,6 @@ the UI is distinctive and functional enough. Two countries in one app is not Ske
 ## Decisions not yet made
 The data license, rights to the Seoul Economic Daily newsroom legislative tracking project
 (brand, data/API, full-article redistribution; short excerpts are allowed under D-016) and
-the act of submitting. Nothing in this repository authorizes them.
+the act of submitting. Nothing in this repository authorizes them. D-025 records the company's
+approval to use Seoul Economic Daily articles and BigKinds for this entry; it does not change
+the D-016 excerpt limits or the other items in this paragraph.

@@ -8,7 +8,7 @@ Proposed on 2026-11-22 for the mockup build. Change the stack here, not ad hoc i
 
 | Layer | Choice | Why |
 |---|---|---|
-| App | Vite + React + TypeScript (strict), a static single-page app | No server is needed: no login, no runtime LLM, no live-site integration |
+| App | Vite + React + TypeScript (strict), a static single-page app | No server is needed: no login, no model call in the browser, no live-site integration. Language-model extraction runs offline in `scripts/` and the app reads its recorded output (D-025) |
 | Data contract | TypeScript types and a zod schema in `src/contract/` | One definition for the form, JSON import, renderer and ingest; parse errors carry JSON paths |
 | Text comparison | `diff` (jsdiff) | Insertions, deletions and changes between versions without writing our own diff |
 | Tests | Vitest, fast-check (property-based), Testing Library with jsdom | `npm test` runs offline in one command |
@@ -22,6 +22,10 @@ Proposed on 2026-11-22 for the mockup build. Change the stack here, not ad hoc i
   `scripts/` only.
 - No runtime network requests except source links the user opens. No analytics, and no
   fonts or scripts from CDNs.
+- `src/ai/` holds the extractor interface, the deterministic rule-based extractor and the
+  verbatim-quote guard; it is pure TypeScript like `src/contract/`. Model clients (Bedrock)
+  and the MCP server live in `scripts/` only, read keys from environment variables, never log
+  them, and are never imported by `src/` (D-025).
 - Bind the dev server to 127.0.0.1 explicitly.
 - The research directory is read from `--research <dir>` or `BILLXRAY_RESEARCH_DIR` and must
   be outside this repository.
