@@ -125,6 +125,16 @@
   border-style: double;
   border-width: 5px;
 }
+/* First scene (D-013): before the scanner passes a column, its clause nodes sit on the number
+   track, on top of that column's version node. The version node is drawn above them so its name
+   and dates stay readable; a clause node comes forward while it has keyboard focus. */
+.node--version {
+  z-index: 1;
+}
+.node--clause:focus,
+.node--clause:focus-visible {
+  z-index: 3;
+}
 .node__title {
   font-weight: 700;
   overflow-wrap: anywhere;
