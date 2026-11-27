@@ -61,6 +61,18 @@ describe("extractByRules", () => {
 });
 
 describe("sentenceSpans", () => {
+  it("does not end a sentence at the period of a bill or law abbreviation", () => {
+    const text = "The sponsor said H.R. 748 would pass. Sec. 503 of P.L. 116-94 repealed it. Next.";
+    const parts = sentenceSpans(text).map(({ start, end }) => text.slice(start, end));
+    expect(parts).toEqual(["The sponsor said H.R. 748 would pass.", "Sec. 503 of P.L. 116-94 repealed it.", "Next."]);
+  });
+
+  it("quotes a whole English sentence that holds a bill number", () => {
+    const out = extractByRules({ inputId: "e", language: "en", text: "Today the sponsor said H.R. 748 would pass by the end of the year." });
+    expect(out.map((c) => c.rawQuote)).toEqual(["Today the sponsor said H.R. 748 would pass by the end of the year."]);
+    expect(out[0]!.fields.billNumbers).toEqual(["H.R. 748"]);
+  });
+
   it("trims whitespace and keeps offsets into the original text", () => {
     const text = "  첫 문장이다.   둘째 문장이다!\n\n셋째";
     const parts = sentenceSpans(text).map(({ start, end }) => text.slice(start, end));

@@ -34,12 +34,16 @@ const ACTION_PATTERNS: RegExp[] = [
 ];
 
 /** Split into sentences while keeping exact offsets into the original text. */
+// A period after one of these does not end a sentence: "H.R. 748", "P.L. 116-94", "Sec. 503".
+const ABBREVIATION_BEFORE = /(?:\b[A-Z]\.(?:[A-Z]\.){0,3}|\b(?:Sec|Secs|No|Nos|Div|Res|Pub|Stat|Mr|Mrs|Ms|Dr|Jr|Sr|St|vs|cf|e\.g|i\.e|U\.S\.C)\.)$/;
+
 export function sentenceSpans(text: string): Array<{ start: number; end: number }> {
   const spans: Array<{ start: number; end: number }> = [];
   const boundary = /[.!?。！？]+(?=\s|$)|\n+/g;
   let start = 0;
   for (const m of text.matchAll(boundary)) {
     const end = m.index! + m[0].length;
+    if (m[0] === "." && ABBREVIATION_BEFORE.test(text.slice(Math.max(start, end - 12), end))) continue;
     pushTrimmed(text, start, end, spans);
     start = end;
   }

@@ -587,6 +587,68 @@
   align-items: center;
 }
 
+/* Extractor candidates and the evidence gate (D-025). Kinds read from text and border shape:
+   step 1 dashed, step 2 solid, blocked double. Colour is not used to tell them apart. */
+.candidate {
+  margin: 8px 0 0;
+}
+.candidate h4,
+.candidate h5 {
+  margin: 8px 0 4px;
+}
+.candidate__items,
+.candidate__blocked {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.candidate__item {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.candidate__stage {
+  min-width: 0;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+.candidate__stage--extractor {
+  border-style: dashed;
+}
+.candidate__item[data-gate="blocked"] {
+  display: block;
+  padding: 6px 10px;
+  border: 4px double var(--ink);
+  border-radius: 4px;
+}
+.candidate__stage-label,
+.candidate__gate {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.candidate__origin {
+  margin: 0 0 4px;
+}
+.candidate__fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 8px;
+  margin: 0;
+}
+.candidate__field {
+  display: contents;
+}
+.candidate__fields dt {
+  color: var(--muted);
+}
+.candidate__fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+
 /* Reduced motion: the setting of the operating system and the in-app toggle both set
    data-motion="reduce" on <html> (main.tsx, App.tsx). Under it nothing transitions or
    animates, whatever a rule above or below asks for. Keep this the last block of the file;
