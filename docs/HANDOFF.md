@@ -122,9 +122,10 @@ Notes:
 
 ## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
 
-Seven local commits on top of `1f9af56`, listed with what each one adds and what has been run
-in `docs/KIRO_USAGE.md` ("Branch feat/ai-mcp-kiro"). The full checks pass on the last of them:
-1083 tests in 40 files. The branch has not been pushed.
+Local commits on top of `1f9af56`: seven of work, listed with what each one adds and what has
+been run in `docs/KIRO_USAGE.md` ("Branch feat/ai-mcp-kiro"), followed by documentation
+commits that record them. The full checks pass on the branch: 1083 tests in 40 files. The
+branch has not been pushed.
 
 Waits on a person:
 - Keys in the environment of whoever runs the tools, never in the repository:
