@@ -155,29 +155,54 @@ The hard spots, in general terms:
 ## Hook check in Kiro IDE (team member; not the account that made the commits)
 
 D-024: the four hooks are defined as command actions, and no run has been confirmed. Kiro
-Crew does not run project hooks, so this needs Kiro IDE on a machine of a team member. Steps:
+Crew does not run project hooks, so this needs Kiro IDE on a machine of a team member. Use
+a version that reads `.kiro/hooks/*.json` (Kiro IDE 1.0 or later). Steps:
 
-1. Open the repository folder in Kiro IDE.
-2. In the hooks panel (the Agent Hooks section of the Kiro panel), confirm that the four hooks
-   are listed and enabled.
-3. For each hook, read the watched pattern and the command from its file in `.kiro/hooks/`.
-   Save a harmless edit to a file the hook watches, check that the hook starts and that its
-   command runs, and take a screenshot. Then undo the edit until `git status` is clean.
+1. Run `npm ci` in the repository folder, open that folder in Kiro IDE by its real path (see
+   the note after step 6) and start a new chat session.
+2. In the Agent Hooks section of the Kiro panel, confirm that the four hooks are listed and
+   enabled (eye icon), and take a screenshot.
+3. Make each edit through the agent, in the IDE chat, and not by saving a file in the editor.
+   Kiro's documentation describes the File Save trigger as firing when the agent saves or
+   modifies a matching file ([Hook triggers](https://kiro.dev/docs/hooks/types/)). It does
+   not say that a save made by hand fires it, so a hand save may show no run at all. Tell the
+   agent to use its file edit tools only, to run no npm command itself and not to commit.
+   Each hook's watched pattern and command are in its file in `.kiro/hooks/`.
 
-   | Hook file | Save an edit to | Command that should run |
-   |---|---|---|
-   | `research-data-check.json` | a new file `data/verification/hooktest.json` that holds only `[]` | `npm run --silent validate:data` |
-   | `evidence-gate-check.json` | `src/contract/index.ts` (add a blank line at the end) | `npm run --silent test:gate` |
-   | `ui-wording-check.json` | `src/ui/App.tsx` (add a blank line at the end) | `npm run --silent check:copy` |
-   | `publish-guard.json` | see step 4 | `npm run --silent check:repo` |
+   | Hook file | Ask the agent to edit | Command that should run | Printed when it passes |
+   |---|---|---|---|
+   | `ui-wording-check.json` | `src/ui/App.tsx` (add a blank line at the end) | `npm run --silent check:copy` | `check:copy: <n> file(s), 0 findings` |
+   | `evidence-gate-check.json` | `src/contract/index.ts` (add a blank line at the end) | `npm run --silent test:gate` | a Vitest summary with `Test Files <n> passed` and no failed file |
+   | `research-data-check.json` | a new file `data/verification/hooktest.json` that holds only `[]`, then a second edit of the same file (step 4) | `npm run --silent validate:data` | `validate:data: 0 case file(s), 1 verification file(s), 0 block issue(s), 0 warning(s)`, after a line saying the name check was skipped |
+   | `publish-guard.json` | see step 4 | `npm run --silent check:repo` | `check:repo: <n> tracked file(s), 0 findings` |
 
-4. For `publish-guard`, create an empty file `.env.hooktest` at the repository root and save
-   it: `.env*` is one of the hook's patterns. `check:repo` looks at tracked files only, so a
-   clean result with 0 findings is the expected output; what you are looking for is the hook
-   starting and the command running. Delete the file afterwards.
-5. Keep the screenshots outside the repository until the team decides whether they go into
-   `docs/`. Then update the hook rows in `docs/KIRO_USAGE.md` from "defined, run not
-   confirmed" to what you saw.
+4. New files. The documentation lists file creation (File Create) and file save (File Save)
+   as separate triggers, and these hooks use `PostFileSave`. It does not say whether
+   creating a file also fires File Save. So have the agent create the file, then edit it a
+   second time, and write down which of the two steps started the hook.
+   - `research-data-check`: `data/verification/hooktest.json`, as in the table.
+   - `publish-guard`: an empty file `.env.hooktest` at the repository root. `.env*` is one of
+     the hook's patterns. The file is ignored by git, and the documentation does not say
+     whether Kiro passes an ignored file to a hook, so "no run" is a result to record.
+     `check:repo` looks at tracked files only, so a clean result with 0 findings is the
+     expected output; what you are looking for is the hook starting and the command
+     running.
+5. Read each result in the Kiro Output panel, where the documentation says hook execution
+   logs appear, and capture that panel rather than the agent's retelling of it. By the
+   documentation, when the command exits 0 its output is added to the agent's context; any
+   other exit code sends its error output to the agent, and the agent is told that the hook
+   failed. Write down the exit code and the printed line for each run.
+6. Delete the test files (`hooktest.json`, `.env.hooktest`) and undo the two blank lines until
+   `git status` is clean. Keep the screenshots outside the repository until the team decides
+   whether they go into `docs/`. Then update the hook rows in `docs/KIRO_USAGE.md` from
+   "defined, run not confirmed" to what you saw.
+
+Note on the folder path: the four check scripts start only when the path Node resolves for
+the script is the same as the path on the command line. If the folder was opened through a
+symbolic link or a Windows junction, they exit 0 and print nothing, so nothing was checked
+(seen with a junction on 2026-11-30; a symbolic link is expected to behave the same). A hook
+run that exits 0 without the printed line in the table did not run its check. Open the folder
+by its real path.
 
 ## Deployment
 

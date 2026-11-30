@@ -143,7 +143,10 @@ into `tech.md`.
 ## Agent hooks
 
 Four hooks in [`.kiro/hooks/`](../.kiro/hooks/). Each runs on `PostFileSave` for files that
-match its pattern. The hooks started as agent prompts. Each was switched to a command action
+match its pattern. Kiro's documentation describes that trigger as firing when the agent
+saves or modifies a matching file ([Hook triggers](https://kiro.dev/docs/hooks/types/)), so
+the check in Kiro IDE is driven through the agent (steps in `docs/HANDOFF.md`). The hooks
+started as agent prompts. Each was switched to a command action
 when the script it needed existed, so that it stops using agent credits.
 
 | Hook | Watches | Command now | Added | Switched to a command |
