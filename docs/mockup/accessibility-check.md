@@ -6,8 +6,11 @@ until a person has entered it.
 
 ## How to fill it in
 
-- Start the app with `npm run dev` and open it in a normal browser window. Use the sample
-  cases (United States, Korea) and "Scan your own bill" with a case of your own.
+- Start the app with `npm run dev:fixtures` and open it in a normal browser window. This
+  adds the two synthetic sample cases (United States, Korea). `npm run dev` shows no sample
+  while `data/cases/` is empty, so rows D1, D2 and D6 cannot be seen with it. Use the sample
+  cases and "Scan your own bill" with a case of your own. Once the real cases are in
+  `data/cases/`, `npm run dev` shows them and the fixtures are not needed.
 - One row, one result. **Role** is A or B (never a name). **Date** is YYYY-MM-DD. **Result**
   is `pass` or `fail`. A failed row gets a line in the Defects list at the end: what you did,
   what you saw, what you expected.
