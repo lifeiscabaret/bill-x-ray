@@ -120,6 +120,29 @@ Notes:
 | scan-screen 11 | Third-case trial and error review | A person enters a real case that role A has not seen, records every stumble, and role A checks the sources and labels; then an agent fixes the recorded stumbles (11.1 to 11.4) | scan-screen 8 and 10, and two people | `docs/mockup/third-case-trial.md` lists the trial and every stumble is fixed or marked as left, with the reason | none | B | |
 | scan-screen 13 | The 45-second demo rehearsal | Three timed runs and the pass list (13.1, 13.2). The five-speaker test (13.3) is optional | scan-screen 9, 10 and 11, and two people | `docs/mockup/demo-rehearsal.md` records three timed runs and the pass list | none | B | |
 
+## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
+
+Local commits on top of `1f9af56`: seven of work, listed with what each one adds and what has
+been run in `docs/KIRO_USAGE.md` ("Branch feat/ai-mcp-kiro"), followed by documentation
+commits that record them. The full checks pass on the branch: 1083 tests in 40 files. The
+branch has not been pushed.
+
+Waits on a person:
+- Keys in the environment of whoever runs the tools, never in the repository:
+  `ASSEMBLY_OPEN_API_KEY`, `LAW_GO_KR_OC`, `BIGKINDS_ACCESS_KEY` for the MCP server, and AWS
+  credentials plus `AWS_REGION` and `BILLXRAY_BEDROCK_MODEL_ID` for `scripts/ai/extract.ts`.
+- In Kiro, approve the three MCP variable names once ("Mcp Approved Env Vars"), then start the
+  server and try one tool. `govinfo_document` needs no key and is the first one to try.
+- `ASSEMBLY_BILL_SERVICE`: the default service code of the bill lookup was not checked against
+  open.assembly.go.kr; confirm it on the first call.
+- The first offline extraction run. The article file must lie outside the repository (the
+  script refuses a path inside it). Start with `--dry-run`, which needs no credentials.
+- A browser look at the promise section ("Extractor and evidence gate") and at the first scene.
+
+Rules this branch keeps: a model call never reaches the browser bundle (`check:dist` passes and
+the bundle has no SDK); an AI or rule candidate never confirms a link; recheck records and
+`data/` rows are still entered only after the two-role recheck below.
+
 ## Rechecks waiting (2)
 
 The two demo cases whose evidence a person must open on the official pages are H.R. 748
@@ -213,11 +236,11 @@ internal sign-off; agents never sign up, log in or upload.
 - research-ingest is decided again after the app runs (D-020). Its requirements exist; it has
   no design and no tasks, and `src/ingest/` does not exist.
 - Known issues in the screens and tooling, from the task reports:
-  - At scanner position 0 the clause nodes cover the version nodes in the first and the last
-    column, so those two versions' names and dates are not visible until the scanner moves
-    (they stay reachable by Tab and by a screen reader). That is the designed first scene
-    (D-013). The line labels no longer cover the middle version's name (`174a9ce`). Look at the
-    scene again with real data and decide whether to move the clause nodes aside at position 0.
+  - At scanner position 0 the clause nodes sit on the version nodes of their column (the
+    designed first scene, D-013). Since `1064609` the version nodes are drawn above them, so
+    the versions' names and dates are readable before the scanner moves, and a clause node
+    comes forward while it has keyboard focus. The layout is unchanged. Not yet checked in a
+    browser: look at the scene with `npm run dev:fixtures` and again with real data.
   - Two clause nodes in the same column overlap, and lines that enter the same node overlap.
     A line label can still overlap another in the same column and lane when every gap between
     columns is already used. A version with four or more dates overflows its node box. Box

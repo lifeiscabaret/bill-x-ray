@@ -290,6 +290,31 @@
     "promiseFactSentence": "Promise fact sentence",
     "promiseFactSentenceHint": "Optional. One sentence in your own words for what the article reports.",
     "banner": "Entered by you. Bill X-Ray compared the texts. Links stay Not verified until the team checks them on the official pages.",
-    "bannerCopied": "Rows copied unchanged from a sample keep the checks recorded for them; changing a row removes its check."
+    "bannerCopied": "Rows copied unchanged from a sample keep the checks recorded for them; changing a row removes its check.",
+    "candidate": {
+      "heading": "Extractor and evidence gate",
+      "hint": "Step 1 proposes candidates from the promise statement. Step 2 is the evidence gate: a candidate becomes a link only with an official source, a clause anchor and an original-language excerpt that a person opened.",
+      "stage1": "Step 1 · Extractor",
+      "stage2": "Step 2 · Evidence gate",
+      "originRule": "Candidate from the rule-based extractor",
+      "originAi": "Candidate from the AI extractor ({model})",
+      "none": "No candidate in this text: no bill number or law name next to a deadline or an action.",
+      "billNumbers": "Bill or act number",
+      "lawNames": "Law name",
+      "deadline": "Deadline as written",
+      "action": "Action as written",
+      "notStated": "Not stated",
+      "gateCandidate": "Evidence gate: Not verified. A candidate is not a link.",
+      "gateBlocked": "Evidence gate: Blocked",
+      "blockedHeading": "Blocked before step 2",
+      "reason": {
+        "quote_empty": "The proposal quotes nothing.",
+        "quote_too_long": "The quote is longer than 300 characters.",
+        "quote_not_verbatim": "The quote is not in the text word for word.",
+        "offset_mismatch": "The quote does not start where the proposal says.",
+        "field_not_in_quote": "A value is not in the quote: {detail}",
+        "no_reference": "The proposal names no bill number and no law name."
+      }
+    }
   }
 }

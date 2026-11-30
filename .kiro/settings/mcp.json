@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "bill-xray-official-records": {
+      "command": "npx",
+      "args": ["tsx", "scripts/mcp/official-records.ts"],
+      "env": {
+        "ASSEMBLY_OPEN_API_KEY": "${ASSEMBLY_OPEN_API_KEY}",
+        "LAW_GO_KR_OC": "${LAW_GO_KR_OC}",
+        "BIGKINDS_ACCESS_KEY": "${BIGKINDS_ACCESS_KEY}"
+      },
+      "disabled": false,
+      "autoApprove": ["govinfo_document"]
+    }
+  }
+}
