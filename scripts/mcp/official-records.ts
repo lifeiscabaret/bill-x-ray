@@ -163,6 +163,11 @@ function scrub(text: string, env: Record<string, string | undefined>): string {
 /** HTML to plain text, keeping line breaks; good enough to read clause text, not a parser. */
 export function htmlToText(html: string): string {
   return html
+    // law.go.kr XML puts article text in CDATA; unwrap it and escape its own < > & so the tag
+    // strip below keeps marks such as "<개정 2026. 3. 17.>" and the decode step restores them.
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_m, inner: string) =>
+      inner.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+    )
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "")
     .replace(/<br\s*\/?>|<\/(?:p|div|h\d|li|tr|pre)>/gi, "\n")
     .replace(/<[^>]+>/g, "")

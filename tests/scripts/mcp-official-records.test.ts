@@ -137,6 +137,10 @@ describe("helpers", () => {
   it("htmlToText keeps line breaks and entities", () => {
     expect(htmlToText("<p>A&amp;B</p><p>C&nbsp;D</p>")).toBe("A&B\nC\u00a0D");
   });
+  it("htmlToText keeps CDATA text, including angle-bracket marks inside it", () => {
+    const xml = "<조문단위><조문내용><![CDATA[제9조(가) 본문 <개정 2026. 1. 2.> A&B]]></조문내용></조문단위>";
+    expect(htmlToText(xml)).toBe("제9조(가) 본문 <개정 2026. 1. 2.> A&B");
+  });
   it("passages counts every match", () => {
     expect(passages("ab ab ab", "ab", 1000).matches).toBe(3);
     expect(passages("abc", undefined, 2)).toEqual({ matches: null, text: "ab" });
