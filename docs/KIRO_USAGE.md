@@ -275,13 +275,26 @@ by unit:
 - GitHub's list of repository events shows a push to `main` by this account on 2026-11-23
   and one by `seunghow` on 2026-11-23. The event payload does not say which commits each
   push carried, so this draft does not attribute commits to a push.
+- Author and committer of the commits on the branch `feat/ai-mcp-kiro` (`5f5d615` to
+  `ee8aca2`, read from GitHub), made by a Kiro Crew chat on this account's machine (see
+  "Branch feat/ai-mcp-kiro" above). Merged pull requests #1 and #2 into `main` (`c030537`,
+  `ccbea21`).
+- Nothing else is claimed for this account.
+
+### kyk02405
+
+- Author and committer of three commits, read from GitHub, merged through pull request #1:
+  `f26eede` (README credit line, run steps, the built-code list and the sources list),
+  `0b2816b` (the Kiro IDE hook check in `docs/HANDOFF.md` driven through the agent, and the
+  matching sentence in this file) and `ede847e` (the accessibility check sheet starts the
+  app with `npm run dev:fixtures`).
 - Nothing else is claimed for this account.
 
 ## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
 
 Work done by a Kiro Crew chat after D-022, under the new decision D-025, one commit per task.
 Each commit ran the full checks: `npm test`, `validate:data`, `check:copy`, `check:repo`,
-`build` and `check:dist`. The suite went from 1019 tests in 32 files to 1083 in 40.
+`build` and `check:dist`. The suite went from 1019 tests in 32 files to 1084 in 40. The branch was merged into `main` by pull request #2.
 
 | Commit | What it adds | Run so far |
 |---|---|---|
@@ -289,9 +302,10 @@ Each commit ran the full checks: `npm test`, `validate:data`, `check:copy`, `che
 | `4d5fcdf` | `src/ai/`: the extractor interface, a rule-based extractor, replay of recorded output and the guard that drops any proposal whose quote is not in the text word for word or that claims a value its quote does not contain | Unit and property tests |
 | `68c340b` | `scripts/ai/extract.ts`: the offline model run (Bedrock Converse behind an injectable client), strict reply parsing, the same guard, quotes of other outlets never written (D-016) | Tests with a fake model. Never run against a model |
 | `2d78d72` | `src/ui/CandidateList.tsx`: step 1 (extractor) and step 2 (evidence gate) side by side in the promise section of "Scan your own bill"; a candidate always reads "Not verified", a dropped proposal reads "Blocked" | Component tests. Not checked in a browser |
-| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Never started by Kiro, never called live |
+| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Called live on 2026-11-30 through an MCP client script (not Kiro IDE): `assembly_bill`, `bigkinds_search`, `law_search` and `law_text` answered with HTTP 200. `assembly_bill` with the default service code found the member bill 2205453 but not the committee alternative 2215103. Not yet started by Kiro IDE |
 | `0340c5c` | `.kiro/agents/source-verifier.md`: read-only custom agent over the MCP server, no file writes and no shell | Not run |
 | `1064609` | First scene: version nodes drawn above the clause nodes stacked on them at scanner position 0 (D-013 geometry unchanged) | Rule test on `styles.css`. Not checked in a browser |
+| `ee8aca2` | `law_text` keeps the article text that the law.go.kr XML holds in CDATA; before the fix the first live call returned the body but no match | A test with a synthetic body, then the live call above |
 
 Two defects were caught by the unit tests written with the code, not by a property: the rule
 extractor missed a Korean law name followed by a particle (반도체특별법을), and the sentence
