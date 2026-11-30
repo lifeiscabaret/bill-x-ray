@@ -3,6 +3,8 @@
     "heading": "Same number. Different body.",
     "tagline": "Follow the clause, not just the bill number.",
     "modes": "Mode",
+    "language": "Language",
+    "otherLanguage": "한국어",
     "reduceMotion": "Reduce motion",
     "error": "Something went wrong reading this case",
     "sampleFailed": "This sample did not pass its checks",

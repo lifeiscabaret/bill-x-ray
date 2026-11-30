@@ -1,9 +1,27 @@
 import en from "./en.json";
+import ko from "./ko.json";
 
 export type Params = Record<string, string | number>;
+export type Language = "en" | "ko";
+
+const DICTIONARIES: Record<Language, unknown> = { en, ko };
+let current: Language = "en";
+
+/** English is the default (ui-copy.md); the Korean toggle switches every string at once. */
+export function setLanguage(language: Language): void {
+  current = language;
+}
+
+export function getLanguage(): Language {
+  return current;
+}
 
 function lookup(key: string): string | undefined {
-  let node: unknown = en;
+  return lookupIn(DICTIONARIES[current], key) ?? (current === "en" ? undefined : lookupIn(en, key));
+}
+
+function lookupIn(dictionary: unknown, key: string): string | undefined {
+  let node: unknown = dictionary;
   for (const part of key.split(".")) {
     if (typeof node !== "object" || node === null || !Object.hasOwn(node, part)) return undefined;
     node = (node as Record<string, unknown>)[part];
