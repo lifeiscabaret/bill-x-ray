@@ -8,6 +8,8 @@ its later versions and follow-up documents, keeps the path of the bill number an
 versions apart from the path of each clause, and opens the official source behind every
 line it draws.
 
+Built at Seoul Economic Daily, founded in 1960.
+
 Submitted by Seoul Economic Daily (Organization)
 
 ## Status
@@ -27,6 +29,44 @@ What is finished, what is left and what waits on a decision is in
 [docs/HANDOFF.md](docs/HANDOFF.md). The specs are in `.kiro/specs/`, and the steering files
 in `.kiro/steering/` describe the product, the stack and the folder layout.
 
+## Run it locally
+
+You need Git and Node 22 LTS. The app needs no account, API key or login.
+
+```sh
+git clone https://github.com/lifeiscabaret/bill-x-ray.git
+cd bill-x-ray
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:4748. With no case data loaded, the app opens on the "Scan your own
+bill" form.
+
+To see the scan screen now, run `npm run dev:fixtures` instead. It adds the "United States"
+and "Korea" buttons, which load two synthetic sample cases from `tests/fixtures/samples/`
+(invented text, links on example.org). They are for looking at the screen only and do not
+go into a built site: `npm run check:dist` fails on them.
+
+The tests and checks listed under "Status" run offline.
+[docs/HANDOFF.md](docs/HANDOFF.md) says what each one does.
+
+## What was built for this hackathon
+
+The repository was started on 2026-11-22 (first commit `2313a53`). Everything in it was
+committed from that day on. What existed before is listed under "Pre-existing work".
+
+| Path | What it holds |
+|---|---|
+| `src/contract/`, `src/compare/` | The data contract (types, schema, evidence gate, path status) and the sentence-level text comparison |
+| `src/ui/`, `src/i18n/` | The scan screen, the evidence panel, the "Scan your own bill" form and the interface strings |
+| `scripts/` | The command-line checks (`validate:data`, `check:copy`, `check:repo`, `check:dist`) and a one-off worksheet script |
+| `tests/` | Unit, component and property tests, and the synthetic fixture cases |
+| `.kiro/` | Specs, steering files and hooks |
+| `docs/` | The decision log, deploy runbook, handoff note, how Kiro was used, and the accessibility check sheet |
+
+The app is a static Vite + React + TypeScript single-page app.
+
 ## Pre-existing work
 
 The optional promise field follows the structure of an existing Seoul Economic Daily
@@ -39,6 +79,24 @@ Two planning notes (a handover note and a mockup work order) were written on 202
 first eight .kiro files were prepared outside Kiro on 2026-11-22 and committed as received,
 apart from one title; later changes to them were made in Kiro. How Kiro was used is
 described in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (draft).
+
+## Sources and materials used
+
+- **Official legal texts.** The demo cases rest on official originals only: bill, statute
+  and public-law pages that a person opens and checks before a row is loaded
+  ([docs/DECISIONS.md](docs/DECISIONS.md), D-002 and D-006; which sources count as official
+  is in [`.kiro/steering/legal-sources.md`](.kiro/steering/legal-sources.md)). The app links
+  to them and does not fetch them. No case data is loaded yet (see "Status").
+- **Seoul Economic Daily articles.** Short excerpts may appear (D-016).
+- **Other outlets' news.** Outlet, date, title, link and our own sentence only. No
+  excerpt appears in this repository or on the screen (D-016).
+- **Synthetic test data.** `tests/fixtures/` holds invented cases for the tests and for
+  `npm run dev:fixtures`.
+- **Open-source libraries.** React and React DOM (MIT), zod (MIT) and diff (BSD-3-Clause)
+  are in the app. Vite, Vitest, TypeScript, tsx, fast-check, Testing Library and jsdom
+  build and test it. The list is in `package.json` and `package-lock.json`.
+
+The rights wording for the texts and news excerpts above is under "License".
 
 ## License
 
