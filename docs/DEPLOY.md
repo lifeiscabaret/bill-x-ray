@@ -1,9 +1,9 @@
 # Deploying Bill X-Ray
 
-This runbook is for the person who puts the app online. It follows D-018: only the built
-`dist/` folder is uploaded, directly to the company's Cloudflare account, at its default
-address, with no custom domain and no paid feature. The site stays up until the award
-announcement, 2027-02-04 KST.
+This runbook is for the person who puts the app online. It follows D-018 as changed by
+D-026: only the built `dist/` folder is uploaded, by a person, to the company AWS account,
+and the site is served at https://bx.sedaily.ai through CloudFront. The site stays up until
+the award announcement, 2027-02-04 KST.
 
 **Agents never sign up, log in or upload.** Every step that needs a person is marked
 **(person)**. Agents may prepare files and run the checks in step 1, nothing more.
@@ -13,8 +13,8 @@ name, in any record of this work.
 
 ## What you need
 
-- **(person)** Access to the company Cloudflare account, through the shared company
-  mailbox. Nobody uses a personal account for this site.
+- **(person)** The AWS CLI v2, signed in to the company AWS account with rights to S3,
+  CloudFront, the certificate list in `us-east-1` and the Route 53 zone of `sedaily.ai`.
 - Node 22 and the repository checked out on `main`, with no uncommitted changes
   (`git status` prints nothing).
 - Read access to the private research folder, which lies outside this repository. It holds
@@ -78,68 +78,81 @@ copy that was live without problems is the one to restore if an upload goes wron
 
 ## 4. (person) Upload only `dist/`
 
-Use the company Cloudflare account and its default `workers.dev` address. Do not add a
-custom domain, do not turn on any paid feature, and do not turn on logs, access rules or
-other options that the account offers after the upload.
+The site is a private S3 bucket that only one CloudFront distribution can read, the same
+set-up as the ATLAS Lineage demo. Do not turn on a firewall, access logs, analytics or any
+other option that the account offers.
 
-1. Open a terminal in an **empty folder outside the repository**. Wrangler, Cloudflare's
-   command-line tool, may write files into the folder it runs in, and none of them belong
-   in this repository.
-2. Log in with the company account:
+The first upload also creates these resources, once:
 
-   ```powershell
-   npx wrangler login
-   ```
+- An S3 bucket `bill-x-ray-demo-<account id>` in `ap-northeast-2`, with Block Public Access
+  on and object ownership enforced for the bucket owner.
+- An origin access control and a CloudFront distribution with the alternate domain name
+  `bx.sedaily.ai`, the company `*.sedaily.ai` certificate from `us-east-1`, the managed
+  `CachingOptimized` cache policy and `SecurityHeadersPolicy` response headers policy,
+  `PriceClass_200`, HTTP/2 and HTTP/3, no WAF, no logging, and an error response that answers
+  a 403 from the bucket with `/index.html` and status 404.
+- A bucket policy that lets only that distribution read objects (`s3:GetObject` with an
+  `AWS:SourceArn` condition).
+- Route 53 `A` and `AAAA` alias records for `bx.sedaily.ai`, added with the `CREATE` action,
+  which fails instead of replacing a record that already exists. Never use `UPSERT` in this
+  zone: the records of other services are in it.
+- Tags on the bucket and the distribution: `Service=bill-x-ray`, `Project=Bill-X-Ray`,
+  `ServiceName=Bill-X-Ray`, `CostCenter=sedaily-ai`, `Environment=prod`.
 
-   This opens a browser. Sign in there. `npx` downloads Wrangler into its own cache, not
-   into the repository.
-3. Upload the built folder. Give the path to `dist/` and today's date:
+Every upload, the first one included, then does three things:
 
-   ```powershell
-   npx wrangler deploy <path to the dist folder> --name bill-xray --compatibility-date <today, yyyy-mm-dd>
-   ```
+1. Upload the files in `assets/` with `Cache-Control: public, max-age=31536000, immutable`.
+   Their names change with every build, so a long cache is safe.
+2. Upload `index.html` last, with `Cache-Control: no-cache`.
+3. Clear the CloudFront cache with an invalidation of `/*`, and wait until the distribution
+   reports `Deployed`.
 
-   Run it in an ordinary interactive terminal. Wrangler only accepts a folder path in
-   interactive mode. If it asks to create files, change settings or add anything other
-   than uploading this folder, answer no and ask the product owner.
-4. Wrangler prints the live address, in the form
-   `https://bill-xray.<account subdomain>.workers.dev`. Copy it into the sign-off record
-   (step 8).
-5. Log out so the session is not left open:
+Set each file's content type yourself (`text/html; charset=utf-8`, `text/javascript`,
+`text/css`). The AWS CLI on Windows can take a wrong type from the system settings, and a
+browser refuses a module script that is not served as JavaScript.
 
-   ```powershell
-   npx wrangler logout
-   ```
+The live address is https://bx.sedaily.ai/. Copy it into the sign-off record (step 8).
 
-Never use the `--temporary` option. It makes a throw-away account that is meant for
-agents, and the site would not be in the company account.
+### Updating the site
 
-## 5. (person, a different person) Check the live page for analytics
+Once the resources exist, any team member with access to the company AWS account can put a
+new build online. Run step 1 first, keep a copy (step 3), and afterwards have someone else do
+steps 5 and 6 and keep the record of step 8. From the repository root, on macOS or Linux:
+
+```bash
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+BUCKET="bill-x-ray-demo-$ACCOUNT"
+DIST_ID=$(aws cloudfront list-distributions --query "DistributionList.Items[?Aliases.Items[0]=='bx.sedaily.ai'].Id" --output text)
+aws s3 cp dist/assets "s3://$BUCKET/assets" --recursive --exclude "*" --include "*.js" --content-type "text/javascript; charset=utf-8" --cache-control "public, max-age=31536000, immutable"
+aws s3 cp dist/assets "s3://$BUCKET/assets" --recursive --exclude "*" --include "*.css" --content-type "text/css; charset=utf-8" --cache-control "public, max-age=31536000, immutable"
+aws s3 cp dist/index.html "s3://$BUCKET/index.html" --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+INV=$(aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" --query Invalidation.Id --output text)
+aws cloudfront wait invalidation-completed --distribution-id "$DIST_ID" --id "$INV"
+```
+
+In PowerShell the same commands work with `$ACCOUNT = aws sts ...` in place of
+`ACCOUNT=$(aws sts ...)`, and likewise for `BUCKET`, `DIST_ID` and `INV`. If a build puts a
+file type other than `.js` and `.css` into `assets/`, add one `aws s3 cp` line for it with
+its content type. Old asset files stay in the bucket; they are small and harmless.
+
+## 5. (person, a different person) Check the live page
 
 Do this right after every upload, and every time the site is uploaded again. The person
 who uploaded does not do it.
 
-1. Fetch the live HTML and search it:
+1. Fetch the live HTML, search it and hash it:
 
    ```powershell
-   $html = (Invoke-WebRequest -Uri "<live address>" -Headers @{ Accept = "text/html" }).Content
-   $html -match "beacon.min.js"
-   $html -match "cloudflareinsights"
+   curl.exe -s --max-time 30 -o live.html https://bx.sedaily.ai/
+   Select-String -Path live.html -SimpleMatch -Pattern "beacon.min.js", "cloudflareinsights"
+   (Get-FileHash live.html -Algorithm SHA256).Hash
    ```
 
-   Both lines must print `False`. If the fetch returns error 1010, Cloudflare has refused
-   a default automated client before the site ran. Add a descriptive `User-Agent` header
-   to the same command and fetch again. Never turn any Cloudflare check off.
-2. If either prints `True`, Cloudflare Web Analytics is adding a script. In the Cloudflare
-   dashboard open **Web Analytics**, choose **Manage site** for this site, and set the
-   automatic setup to **Disable**. Wait a few minutes.
-3. Fetch again with the same commands. Both lines must now print `False`.
-4. If a script is still there, or the site does not appear under Web Analytics, stop. Do
-   not give the address to anyone, tell the product owner, and, if the site is already
-   public, take it down as described under "Keeping the site up" until it is fixed.
-5. Optional but useful: compute the SHA-256 of the live page (`$html`) and of
-   `dist/index.html`. They should normally match. If they differ, find out why before
-   going on.
+   The second command must print nothing. CloudFront adds no script, so a match means the
+   build itself carries one: take the site down (step 7) and tell the product owner.
+2. The hash must equal the `index.html sha256` of step 1. If it differs, the cache may still
+   hold the previous page: wait for the invalidation to finish and fetch again. If it still
+   differs, stop and find out why before giving the address to anyone.
 
 Write the result and the role of the person who checked in the sign-off record.
 
@@ -163,22 +176,21 @@ The site stays up until **2027-02-04 KST**. Fill in these two lines in the sign-
 before the first upload:
 
 - Opens the live address once a week and checks that it loads: ______ (role A or B)
-- Can take the site down, and has the company Cloudflare access to do it: ______ (role A
-  or B)
+- Can take the site down, and has the company AWS access to do it: ______ (role A or B)
 
 A personal name may go only into a record the company keeps outside this repository.
 
-To take the site down, **(person)** open the company Cloudflare dashboard, go to
-**Workers & Pages**, select the Worker, open **Settings**, then **Domains & Routes**, and
-disable the `workers.dev` address. This can be undone by enabling it again. Do not delete
-the Worker before 2027-02-04 KST unless the product owner says so.
+To take the site down, **(person)** open the CloudFront console, select the distribution
+whose alternate domain name is `bx.sedaily.ai`, and choose **Disable**. This can be undone by
+enabling it again. Do not delete the distribution, the bucket or the DNS records before
+2027-02-04 KST unless the product owner says so.
 
 ## Rolling back
 
 To go back to the last good build, **(person)** upload the saved copy from step 3 the same
-way as in step 4, then repeat step 5 and step 6. The Cloudflare dashboard also keeps
-earlier versions of the Worker under **Deployments**, where a rollback can be chosen
-directly. Check the result with step 5 and step 6 either way.
+way as in step 4 (the files in `assets/`, then `index.html`, then the invalidation), then
+repeat step 5 and step 6. The bucket keeps no earlier versions, so the saved copies are the
+only way back.
 
 ## 8. Sign-off record
 

@@ -229,18 +229,15 @@ by its real path.
 
 ## Deployment
 
-`docs/DEPLOY.md` is written and has not been executed (D-018). A person deploys it after the
-internal sign-off; agents never sign up, log in or upload.
+`docs/DEPLOY.md` describes the upload. D-026 moved the site from Cloudflare's default address
+(D-018) to https://bx.sedaily.ai on the company AWS account, because `sedaily.ai` is served by
+Route 53. A person deploys after the internal sign-off; agents never sign up, log in or upload.
 
-- Note for the sign-off: Cloudflare's own page about the default `workers.dev` address
-  describes it as meant for personal or hobby projects that are not business-critical, and
-  recommends a custom domain for production
-  ([workers.dev routing](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)).
-  D-018 chose the default address and no domain; the sign-off should say so knowingly.
 - The site stays up until 2027-02-04 KST.
-- After each deploy, a second person fetches the live HTML and searches it for
-  `beacon.min.js` and `cloudflareinsights`. If either appears, turn Web Analytics off and
-  fetch again.
+- After each deploy, a second person fetches the live HTML, searches it for `beacon.min.js`
+  and `cloudflareinsights`, and compares its SHA-256 with `dist/index.html`.
+- Any team member with access to the company AWS account can upload a new build with the
+  commands in `docs/DEPLOY.md`, "Updating the site".
 - Run the pre-deploy commands (`npm test`, `npm run validate:data`, `npm run check:copy`,
   `npm run check:repo`, `npm run build`, `npm run check:dist`) again once demo data is in,
   because `check:dist` reads the case data back out of the bundle.
