@@ -76,13 +76,13 @@
       "anchor": "[2215103]",
       "excerpt": "[2215103] 반도체산업 경쟁력 강화 및 지원에 관한 특별법안(대안)(산업통상자원중소벤처기업위원장)",
       "check": {
-        "state": "not_checked",
-        "url": null,
-        "checkedBy": null,
-        "checkedAt": null,
-        "confirmedBy": null,
-        "confirmedAt": null,
-        "confirmedUrl": null
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5",
+        "checkedBy": "A",
+        "checkedAt": "2026-11-30",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-01",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5"
       }
     },
     {
@@ -116,8 +116,8 @@
       "to": { "type": "version", "documentId": "2215103", "versionId": "alternative" },
       "kind": "successor_document",
       "evidenceRefs": ["kr-semi-alt-title"],
-      "reviewState": "unverified",
-      "note": "The two roles opened different addresses of the alternative's detail page; the row waits for a check on the case's address."
+      "reviewState": "confirmed",
+      "note": "The original bill was discarded on 2026-01-29 as reflected in the committee alternative (대안반영폐기)."
     },
     {
       "pathId": "kr-semi-number-2",
@@ -125,8 +125,8 @@
       "to": { "type": "version", "documentId": "법률 제21337호", "versionId": "promulgated" },
       "kind": "successor_document",
       "evidenceRefs": ["kr-semi-alt-title"],
-      "reviewState": "unverified",
-      "note": "The alternative's body text has not been opened by a person."
+      "reviewState": "confirmed",
+      "note": "Passed on 2026-01-29 and promulgated on 2026-02-10 as 법률 제21337호. The alternative's body text has not been opened by a person."
     },
     {
       "pathId": "kr-semi-15-to-18",

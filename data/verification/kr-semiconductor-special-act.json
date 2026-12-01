@@ -26,6 +26,19 @@
     "note": "Page 25 of the original bill. Role A's first copy (2026-11-30) held a sentence that is not on this page; role A copied it again on 2026-12-01 and it matched role B. The bill's summary calls this article 안 제33조; the body numbers it 제34조."
   },
   {
+    "recheckId": "kr-semi-rc-alt-title",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-alt-title" },
+    "sourceUrl": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5",
+    "anchor": "[2215103]",
+    "excerpt": "[2215103] 반도체산업 경쟁력 강화 및 지원에 관한 특별법안(대안)(산업통상자원중소벤처기업위원장)",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-11-30",
+    "confirm": { "by": "B", "at": "2026-12-01", "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5", "result": "matched" },
+    "note": "The title line at the top of the alternative's detail page. Role B first opened billDetailPage.do (2026-11-30) and opened this address again on 2026-12-01; the line is the same."
+  },
+  {
     "recheckId": "kr-semi-rc-e18",
     "caseId": "kr-semiconductor-special-act",
     "target": { "researchId": null, "evidenceId": "kr-semi-e18" },
