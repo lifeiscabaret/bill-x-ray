@@ -1,6 +1,6 @@
 # How Kiro was used (draft)
 
-*Draft, updated 2026-11-24. It describes the repository at the commit that adds this
+*Draft, updated 2026-12-01. It describes the repository at the commit that adds this
 revision. It rests on the files and history in this repository and, for the Kiro Crew
 section, on the Kiro Crew work ledger, chat history and task reports kept outside it. Every
 claim below names a path or a commit hash that can be checked with `git log -- <path>` or
@@ -14,14 +14,14 @@ that was not used says "not used". Nothing here is claimed for something that wa
 
 - The application exists. It is a static Vite + React + TypeScript app: `src/contract/`
   (data contract), `src/compare/` (text comparison), `src/ui/` (screens) and `src/i18n/`
-  (interface strings), with `scripts/` for the command-line checks and `tests/`. It runs
-  locally. It is not deployed.
-- Tests: 1019 tests in 32 test files, run with `npm test`, measured on
-  2026-11-24 before the commit that adds this revision. Checks: `npm run validate:data`,
-  `check:copy`, `check:repo`, `check:dist` and `build`.
-- No demo case is loaded. `data/cases/` and `data/verification/` hold only placeholders,
-  because the two evidence rechecks that the loading gate needs are done by people and are
-  still pending (`docs/HANDOFF.md`).
+  (interface strings), with `scripts/` for the command-line checks and `tests/`. Since
+  2026-12-01 `src/compare/align.ts` holds the clause alignment engine (D-027). The first
+  build is online at https://bx.sedaily.ai (D-026).
+- Tests: 1,154 tests in 47 test files, run with `npm test` on 2026-12-01. Checks:
+  `npm run validate:data`, `check:copy`, `check:repo`, `check:dist`, `build` and
+  `align:demo` (4 of 4).
+- Two demo cases are loaded: `data/cases/` and `data/verification/` hold the U.S. and
+  Korean cases with their two-role recheck records (roles A and B, 2026-11-30 and 12-01).
 - Application code was written by Kiro Crew worker chats. Each top-level task of the two
   task lists went to a worker chat, and a few chats also took a follow-up fix or the next
   task (the scan-screen 5 chat also did scan-screen 6, for example). The task lists are
@@ -36,14 +36,14 @@ that was not used says "not used". Nothing here is claimed for something that wa
 | Topic the rules ask about | Status | Where to check |
 |---|---|---|
 | Kiro Crew | Used. Its chats are driven through Kiro CLI | The Kiro Crew section below; the commits listed there |
-| Kiro IDE | No record of use. Local Kiro IDE logs on the machine used hold no mention of this repository or of its hooks | Nothing in the repository; see "Agent hooks" |
+| Kiro IDE | Used on 2026-11-30 by a team member (kyk02405) to check the four hooks and the MCP server | Records and screenshots kept outside the repository; see "Agent hooks" and "MCP in Kiro IDE" |
 | Kiro CLI directly, Kiro Web | No separate record | None |
 | Custom agents | One read-only agent defined on 2026-11-27 (D-025): `source-verifier`. Defined, run not confirmed. The Kiro Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents) | `.kiro/agents/source-verifier.md`; see "Branch feat/ai-mcp-kiro" |
-| Agent hooks | Four hooks defined, all command actions. Defined, run not confirmed | `.kiro/hooks/*.json`; see "Agent hooks" |
-| Spec-driven development | Used. Three specs: all have requirements, two have a design and a task list | `.kiro/specs/`; see "Spec-driven development" |
-| Steering docs | Used. Seven steering files | `.kiro/steering/`; see "Steering docs" |
-| MCP | One development server defined on 2026-11-27 (D-025): `bill-xray-official-records`. Tested over a fake network and an in-memory MCP client; not yet started by Kiro and never called against the live sources | `.kiro/settings/mcp.json`, `scripts/mcp/official-records.ts`; see "Branch feat/ai-mcp-kiro" |
-| Property-based testing | Used. fast-check runs in thirteen test files | `git grep -l fast-check -- tests`; see "Property-based testing" |
+| Agent hooks | Five hooks, all command actions. The first four started in Kiro IDE on an agent edit and were logged as completed on 2026-11-30 (command results not recorded). The fifth, `alignment-check` (2026-12-01), has not yet run in Kiro IDE. `tests/kiro/config.test.ts` checks that every hook command is an npm script | `.kiro/hooks/*.json`; see "Agent hooks" |
+| Spec-driven development | Used. Four specs: all have requirements, three have a design and a task list. The `sequence-alignment` spec was committed before any of its code | `.kiro/specs/`; see "Spec-driven development" and "Branch feat/sequence-alignment" |
+| Steering docs | Used. Eight steering files; `alignment.md` (2026-12-01) is included only for the alignment files | `.kiro/steering/`; see "Steering docs" |
+| MCP | One development server defined on 2026-11-27 (D-025): `bill-xray-official-records`. Started by Kiro IDE on 2026-11-30 (connected, tools listed, no call from Kiro IDE). Called live through an MCP client on 2026-11-30 and 2026-12-01: `assembly_bill` was fixed to find committee alternatives, and `bigkinds_search` found the Seoul Economic Daily articles of the news trace | `.kiro/settings/mcp.json`, `scripts/mcp/official-records.ts`; see "MCP in Kiro IDE" and the two branch sections |
+| Property-based testing | Used. fast-check runs in fifteen test files, including six properties of the alignment engine | `git grep -l fast-check -- tests`; see "Property-based testing" |
 | Kiro powers | Not used | No power is configured in the repository |
 
 ## Spec-driven development
@@ -156,15 +156,41 @@ when the script it needed existed, so that it stops using agent credits.
 | `ui-wording-check` | `src/ui/` components, `src/i18n/` | `npm run --silent check:copy` | `6ce6f06` | `b5ddbd9` |
 | `publish-guard` | internal research and handover material, environment files | `npm run --silent check:repo` | `6ce6f06` | `69c411f` |
 
-**Status of all four: defined, run not confirmed.** Kiro Crew does not run a project's hooks
-(the product owner, and a Kiro Crew notice that a worker chat saw), so the Kiro Crew chats
-could not have started them. The scripts behind the four commands were run by hand in the
-chats, and the task reports record those runs. No record was found that any hook started in
-Kiro IDE: the search covered Kiro IDE's local logs and data, Kiro CLI's local data and part
-of the user's `.kiro` folder on the machine used. The newest Kiro IDE log folder there is
-dated 2026-11-07, before this repository existed. The check in Kiro IDE is a task for a team
-member (D-024) and is described in `docs/HANDOFF.md`. This section is updated when it is
-done.
+**Status of all four: each started in Kiro IDE and was logged as completed; whether each
+check passed was not recorded.** Kiro Crew does not run a project's hooks, so the Kiro Crew
+chats could not have started them; the scripts behind the four commands were run by hand in
+those chats, and the task reports record those runs.
+
+The check in Kiro IDE (D-024, steps in `docs/HANDOFF.md`) was done by kyk02405 on
+2026-11-30 on their own computer. The Agent Hooks panel listed all four with `PostFileSave`.
+The Kiro agent then edited files six times, and each edit started one hook, which Kiro's
+session record logged as `ContextualHookInvoked`, `hookActionType=runCommand`,
+`status=completed`:
+
+| Time (KST) | Hook | Agent edit |
+|---|---|---|
+| 11:17:08 | `ui-wording-check` | blank line at the end of `src/ui/App.tsx` |
+| 11:19:08 | `evidence-gate-check` | blank line at the end of `src/contract/index.ts` |
+| 11:19:13 | `research-data-check` | a test file created in `data/verification/` |
+| 11:19:16 | `research-data-check` | second edit of that file |
+| 11:19:19 | `publish-guard` | a test environment file created |
+| 11:19:27 | `publish-guard` | second edit of that file |
+
+Hooks were paired with edits by time order. The Output panel shows the same six
+`ContextualHookInvoked` lines without hook names. This Kiro version kept neither the exit
+code nor the printed lines of the hook commands, in the Output panel or on disk, so this
+file does not claim that any check passed. A save made by hand in the editor was not tried.
+The test files were not committed. The screenshots and the event list are kept outside the
+repository.
+
+## MCP in Kiro IDE
+
+On 2026-11-30 at 20:24 KST, after a full restart of Kiro IDE with this repository open,
+the MCP Servers panel showed `bill-xray-official-records` with a green check, and Kiro's MCP
+log recorded `mcp.connect.ok` and `mcp.listTools.ok` (kyk02405, screenshots kept outside the
+repository). Before `main` held `.kiro/settings/mcp.json` on that computer the panel was
+empty. No tool of the server was called from Kiro IDE, and a connection does not show that
+the keys are valid; the live calls are the ones listed under "Branch feat/ai-mcp-kiro".
 
 ## Kiro Crew
 
@@ -176,7 +202,8 @@ commits can be checked here.
 it, so the Kiro Crew chats ran through Kiro CLI. `kiro-cli` 3.1.0 is installed on the
 machine used. The harness set in this Kiro Crew's configuration today is KAS, described in
 the documentation as kiro-cli's v3 engine. Its setting on 2026-11-22 and 2026-11-23 was not
-checked. There is no separate record of Kiro IDE or Kiro Web use.
+checked. Kiro IDE was used once, for the hook and MCP check below; there is no record of
+Kiro Web use.
 
 **Phase 1, 2026-11-22 to the morning of 2026-11-23.** One Kiro Crew chat did the work
 directly, with no conductor and no worker chats. That covers the repository start
@@ -226,7 +253,12 @@ paths and internal file names.
 fast-check is a dev dependency (`package.json`). Thirteen test files use it (the thirteenth,
 `tests/ai/properties.test.ts`, was added with D-025), and
 `tests/helpers/scanModel.ts` holds a generator they share. Run `git grep -l fast-check --
-tests` to list them. The properties come from the designs: for example, one status per path,
+tests` to list them. Since 2026-12-01 `tests/compare/align.properties.test.ts` holds the six
+properties of the alignment design (§8): a text aligned with itself is matched whole, spans
+start and end on token boundaries, unrelated units do not move the root, segments rebuild
+both span texts, the same input gives the same output, and no score field leaves the
+engine. All six passed on their first run; the alignment defects of that day were found on
+the official texts instead (see "Experiments"). The properties come from the designs: for example, one status per path,
 no confirmed path on failing evidence, and joining the `equal` and `delete` segments of a
 comparison rebuilds the earlier text. They sit in `tests/contract/properties.test.ts`,
 `tests/compare/properties.test.ts`, the gate and recheck tests, and several files under
@@ -275,13 +307,35 @@ by unit:
 - GitHub's list of repository events shows a push to `main` by this account on 2026-11-23
   and one by `seunghow` on 2026-11-23. The event payload does not say which commits each
   push carried, so this draft does not attribute commits to a push.
+- Author and committer of the commits on the branch `feat/ai-mcp-kiro` (`5f5d615` to
+  `ee8aca2`, read from GitHub), made by a Kiro Crew chat on this account's machine (see
+  "Branch feat/ai-mcp-kiro" above). Merged pull requests #1 and #2 into `main` (`c030537`,
+  `ccbea21`).
+- Author of the commits of `feat/sequence-alignment` other than `4210828`, made the same
+  way (see "Branch feat/sequence-alignment"); merged it through pull request #5.
+  Role B of the two-role recheck of both demo cases.
+- Nothing else is claimed for this account.
+
+### kyk02405
+
+- Author and committer of three commits, read from GitHub, merged through pull request #1:
+  `f26eede` (README credit line, run steps, the built-code list and the sources list),
+  `0b2816b` (the Kiro IDE hook check in `docs/HANDOFF.md` driven through the agent, and the
+  matching sentence in this file) and `ede847e` (the accessibility check sheet starts the
+  app with `npm run dev:fixtures`).
+- Ran the Kiro IDE check of the four hooks and the MCP server on 2026-11-30 (see "Agent
+  hooks" and "MCP in Kiro IDE"); the records are kept outside the repository.
+- Author of `4210828`: the five official texts in `data/sources/`, fetched with
+  `npm run align:fetch`. Author of pull request #4 (D-026, the deployment at
+  https://bx.sedaily.ai, signed off by role A), merged by this account. Role A of the
+  two-role recheck of both demo cases.
 - Nothing else is claimed for this account.
 
 ## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
 
 Work done by a Kiro Crew chat after D-022, under the new decision D-025, one commit per task.
 Each commit ran the full checks: `npm test`, `validate:data`, `check:copy`, `check:repo`,
-`build` and `check:dist`. The suite went from 1019 tests in 32 files to 1083 in 40.
+`build` and `check:dist`. The suite went from 1019 tests in 32 files to 1084 in 40. The branch was merged into `main` by pull request #2.
 
 | Commit | What it adds | Run so far |
 |---|---|---|
@@ -289,9 +343,10 @@ Each commit ran the full checks: `npm test`, `validate:data`, `check:copy`, `che
 | `4d5fcdf` | `src/ai/`: the extractor interface, a rule-based extractor, replay of recorded output and the guard that drops any proposal whose quote is not in the text word for word or that claims a value its quote does not contain | Unit and property tests |
 | `68c340b` | `scripts/ai/extract.ts`: the offline model run (Bedrock Converse behind an injectable client), strict reply parsing, the same guard, quotes of other outlets never written (D-016) | Tests with a fake model. Never run against a model |
 | `2d78d72` | `src/ui/CandidateList.tsx`: step 1 (extractor) and step 2 (evidence gate) side by side in the promise section of "Scan your own bill"; a candidate always reads "Not verified", a dropped proposal reads "Blocked" | Component tests. Not checked in a browser |
-| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Never started by Kiro, never called live |
+| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Called live on 2026-11-30 through an MCP client script (not Kiro IDE): `assembly_bill`, `bigkinds_search`, `law_search` and `law_text` answered with HTTP 200. `assembly_bill` with the default service code found the member bill 2205453 but not the committee alternative 2215103. Started by Kiro IDE on 2026-11-30 without a tool call (see "MCP in Kiro IDE") |
 | `0340c5c` | `.kiro/agents/source-verifier.md`: read-only custom agent over the MCP server, no file writes and no shell | Not run |
 | `1064609` | First scene: version nodes drawn above the clause nodes stacked on them at scanner position 0 (D-013 geometry unchanged) | Rule test on `styles.css`. Not checked in a browser |
+| `ee8aca2` | `law_text` keeps the article text that the law.go.kr XML holds in CDATA; before the fix the first live call returned the body but no match | A test with a synthetic body, then the live call above |
 
 Two defects were caught by the unit tests written with the code, not by a property: the rule
 extractor missed a Korean law name followed by a particle (반도체특별법을), and the sentence
@@ -299,23 +354,70 @@ splitter cut "H.R. 748" at the period after "H.R.". Two existing tests also stop
 the count of top-level dictionary groups and the rule that the reduced-motion override stays
 the last rule of `styles.css`. The new code was changed to fit them; the tests were not.
 
+## Branch feat/sequence-alignment (2026-12-01, D-027, D-028)
+
+Work of one Kiro Crew chat with role B, and of role A for the person steps, merged into
+`main` by pull request #5. The spec came first: `297bc94` holds the requirements, the design,
+the task list, the `alignment.md` steering file and D-027, and no code.
+
+| Commit | What it adds | Checked by |
+|---|---|---|
+| `297bc94` | `.kiro/specs/sequence-alignment/`, `.kiro/steering/alignment.md`, D-027 | Before any code |
+| `7c45421` | `src/compare/align.ts`: Smith-Waterman with offsets into the original text; properties 1 to 6 | 17 tests; all 41 original Korean articles give the same root as the Python prototype, in 0.7 s instead of 23 s |
+| `a90f177` | `scripts/align/`: splitters for GovInfo HTML, 국가법령정보센터 XML and the 의안정보시스템 viewer text; `align:fetch`, `align:build`, `align:demo`; the `alignment-check` hook; `tests/kiro/config.test.ts` | `align:demo` 4 of 4 on a test fetch outside the repository |
+| `d959a8c` | `.gitattributes`: no line-ending conversion in `data/sources/`, so the SHA-256 pins hold on Windows | Before role A's fetch |
+| `4210828` | `data/sources/`: the five official texts with URL, date and SHA-256, fetched by role A (kyk02405) with `align:fetch` | Byte for byte the test fetch; `align:build` changed nothing |
+| `3dbfcd3`, `655321f` | `data/cases/` and `data/verification/`: both demo cases; all six paths pass the two-role check | `validate:data` 0 issues |
+| `e2a3fee` | MCP `assembly_bill` uses the 열린국회정보 service that lists committee alternatives | Live call: 2205453 and 2215103 with the recheck's dates |
+| `d9b7d4a` | `src/compare/align.worker.ts`, `alignClient.ts`: alignment off the page, 5 s limit | WebKit, in a throwaway build: root in 89 ms while a page timer ran |
+| `9036280` | `scripts/ai/trace-news.ts`, `data/news/`, D-028: a Bedrock model proposes news claims, the verbatim guard keeps quotes found in the article, the alignment finds the bill article, the recheck confirms | 13 tests with a fake model, then seven live runs (below) |
+
+### Experiments
+
+**Alignment against simpler baselines (2026-12-01, prototype, 41 Korean articles).** A
+word-overlap score picks the same article as the alignment for 38 of the 41; a search for
+the section number `4980I` finds SEC. 503 of P.L. 116-94 as the alignment does. The claim is
+therefore not that only alignment finds these roots. What alignment adds is the exact span
+on both sides, which the screen needs because every mark carries its official text, and
+that it needs no search term chosen in advance.
+
+**Defects found on the official texts, not by the tests.** Every unit test and property passed
+before the engine met the real documents. Then: a 제31조 title that wraps onto a second line
+ended the Korean bill at 제30조; the appropriations divisions of P.L. 116-94 write `Sec. 101.`
+and were not split; the word comparison split Korean into syllables and matched the 전 of
+전력수급기본계획 with the 전 of 「전기사업법」; the evidence anchor `SEC. 503. …` did not
+link to the unit anchor `Div. N SEC. 503`. Each was fixed with a test of its own
+(`a90f177`, `3dbfcd3`).
+
+**News trace, seven live runs** (Claude Sonnet 5.5 on Bedrock, `us.anthropic.claude-sonnet-5-5`,
+us-east-1; two Seoul Economic Daily articles of 2026-01-29, one Korean and one English; 14
+calls, 12,083 input and 13,329 output tokens in total, plus one connection check).
+Runs 1 to 4 used one search phrase per claim: the English "52-hour workweek exemption"
+claim reached 제34조 in 2 of 4 runs, and one Korean run lost a correct claim because the model
+named the law from the headline. The model rejects a `temperature` setting, so runs vary.
+Three changes followed: up to three phrases per claim with a majority vote, rarer and
+shorter-article words weighted higher, and law names not in the quote removed instead of
+dropping the claim. In runs 5 to 7 the four claims that two roles had checked (52-hour
+exemption and power and water supply, in both languages) reached the checked articles
+every time. Broader claims ("designating clusters", "fiscal support") still point at
+different articles from run to run and stay engine candidates on screen. Run 7 is published
+in `data/news/`.
+
 ## Not used
 
 - **Custom agents:** one is defined (`source-verifier`, above) and has not been run. The Kiro
   Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents).
-- **MCP:** one development server is defined (above). Kiro has not started it yet, and it
-  needs keys and a one-time approval of their variable names in Kiro's "Mcp Approved Env
-  Vars" setting.
 - **Kiro powers:** not used.
-- **Kiro IDE and Kiro Web:** no record of use (see "Agent hooks" and the Kiro Crew section).
+- **Kiro Web:** no record of use.
 
 ## To update
 
-- Whether the four hooks run in Kiro IDE (a team member, D-024; see `docs/HANDOFF.md`).
-  Until then each hook is "defined, run not confirmed".
-- The first live start of the MCP server in Kiro and the first `source-verifier` run, with the
+- Whether each hook command passes when Kiro IDE starts it (the exit code was not recorded).
+- The first tool call through the MCP server from Kiro and the first `source-verifier` run, with the
   tool results kept outside the repository.
-- The first offline model run of `scripts/ai/extract.ts`, its model id and date, and a measured
-  comparison with the rule-based extractor on sentences a person labelled.
+- The first offline model run of `scripts/ai/extract.ts` (the promise extractor; the news
+  trace of D-028 is a separate script and has run), and a measured comparison with the
+  rule-based extractor on sentences a person labelled.
+- Whether `alignment-check` runs in Kiro IDE.
 - Which properties caught a defect that a unit test did not.
 - A measured comparison of spec-driven and chat-driven work, if one can be made.
