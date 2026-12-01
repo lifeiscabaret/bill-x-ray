@@ -3,6 +3,7 @@
 import { t } from "../../i18n/t";
 import { traceFor, type Genome } from "./data";
 import type { Pick } from "./GeneMap";
+import { artName, docName } from "./names";
 import { hrefOf } from "./router";
 
 export function GeneReadout({ genome, pick, empty }: { genome: Genome; pick: Pick | null; empty: string }) {
@@ -16,12 +17,12 @@ export function GeneReadout({ genome, pick, empty }: { genome: Genome; pick: Pic
           <span className={`chip chip--${b.fate === "new" ? "new" : "moved"}`}>{t(`explore.gene.fate.${b.fate === "new" ? "new" : "linked"}`)}</span>
         </p>
         <p className="readout__line">
-          <span className="readout__doc">{t("explore.gene.finalShort")}</span> <strong>{b.anchor}</strong> {b.title}
+          <span className="readout__doc">{t("explore.gene.finalShort")}</span> <strong>{artName(b.anchor)}</strong> {b.title}
         </p>
         {b.fate === "new" ? (
           <p className="readout__hint">{t("explore.gene.newHint")}</p>
         ) : (
-          <p className="readout__hint">{t("explore.gene.fromHint", { from: b.from.join(", ") })}</p>
+          <p className="readout__hint">{t("explore.gene.fromHint", { from: b.from.map(artName).join(", ") })}</p>
         )}
       </div>
     );
@@ -37,17 +38,17 @@ export function GeneReadout({ genome, pick, empty }: { genome: Genome; pick: Pic
         <span className={`chip chip--${b.checked ? "checked" : "candidate"}`}>{t(b.checked ? "explore.status.checked" : "explore.status.candidate")}</span>
       </p>
       <p className="readout__line">
-        <span className="readout__doc">{t("explore.gene.originalShort")}</span> <strong>{b.anchor}</strong> {b.title}
+        <span className="readout__doc">{t("explore.gene.originalShort")}</span> <strong>{artName(b.anchor)}</strong> {b.title}
       </p>
       <p className="readout__arrow" aria-hidden="true">
         ↓
       </p>
       {to ? (
         <p className="readout__line">
-          <span className="readout__doc">{t("explore.gene.finalShort")}</span> <strong>{to.anchor}</strong> {to.title}
+          <span className="readout__doc">{t("explore.gene.finalShort")}</span> <strong>{artName(to.anchor)}</strong> {to.title}
         </p>
       ) : (
-        <p className="readout__line readout__line--none">{t("explore.gene.noneLine", { doc: genome.to.documentId })}</p>
+        <p className="readout__line readout__line--none">{t("explore.gene.noneLine", { doc: docName(genome.to.documentId) })}</p>
       )}
       {trace ? (
         <a className="readout__go" href={hrefOf({ page: "trace", id: trace.id })}>

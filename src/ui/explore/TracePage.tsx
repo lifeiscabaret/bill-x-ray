@@ -6,6 +6,7 @@ import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { AlignTrack } from "./AlignTrack";
 import { type AlignClause, absencePathFor, type Check, checkOf, passesOf, sourceRow, sourceUrlOf, TRACES, verdictOf } from "./data";
+import { artName, docName } from "./names";
 import { hrefOf } from "./router";
 
 const SCAN_MS = 1800;
@@ -32,7 +33,7 @@ function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc:
       </svg>
       {hit !== null && c.to ? (
         <span className="scan__flag" style={{ left: `${((hit + 0.5) / units) * 100}%` }}>
-          {bare(c.to.anchor)}
+          {artName(bare(c.to.anchor))}
         </span>
       ) : null}
     </div>
@@ -58,7 +59,7 @@ function CheckCard({ check, model }: { check: Check | null; model: ScanModel | n
       <ul className="checkcard__rows">
         {check.rows.map((e) => (
           <li key={e.evidenceId}>
-            <strong>{t("explore.check.row", { doc: e.documentId, anchor: e.anchor })}</strong>
+            <strong>{t("explore.check.row", { doc: docName(e.documentId), anchor: artName(e.anchor) })}</strong>
             <span className="checkcard__roles">
               {t("explore.check.roles", { a: e.check.checkedBy ?? "", aDate: e.check.checkedAt ?? "", b: e.check.confirmedBy ?? "", bDate: e.check.confirmedAt ?? "" })}
             </span>
@@ -86,27 +87,27 @@ function Pass({ c, model, n, run, last }: { c: AlignClause; model: ScanModel | n
         <span className="pass__n" aria-hidden="true">
           {n}
         </span>
-        <p className="pass__what">{t("explore.trace.scanning", { doc: searched.documentId, units: searched.units })}</p>
+        <p className="pass__what">{t("explore.trace.scanning", { doc: docName(searched.documentId), units: searched.units })}</p>
       </header>
       <ScanStrip c={c} units={searched.units} doc={searched.documentId} run={run} />
       <div className="pass__result">
         <p className={`stamp stamp--${verdict}`}>{t(`explore.verdict.${verdict}`)}</p>
         {c.result === "root_found" && c.to ? (
-          <p className="pass__found">{t("explore.engine.found", { units: searched.units, doc: c.to.documentId, anchor: c.to.anchor })}</p>
+          <p className="pass__found">{t("explore.engine.found", { units: searched.units, doc: docName(c.to.documentId), anchor: artName(c.to.anchor) })}</p>
         ) : (
-          <p className="pass__found">{t("explore.engine.none", { doc: searched.documentId, units: searched.units })}</p>
+          <p className="pass__found">{t("explore.engine.none", { doc: docName(searched.documentId), units: searched.units })}</p>
         )}
       </div>
       {moved && c.to ? (
         <div className="jump">
-          <span className="jump__from">{c.from.anchor}</span>
+          <span className="jump__from">{artName(c.from.anchor)}</span>
           <span className="jump__arrow" aria-hidden="true" />
-          <span className="jump__to">{bare(c.to.anchor)}</span>
-          <p className="jump__note">{t("explore.engine.numberChanged", { from: c.from.anchor, to: c.to.anchor })}</p>
+          <span className="jump__to">{artName(bare(c.to.anchor))}</span>
+          <p className="jump__note">{t("explore.engine.numberChanged", { from: artName(c.from.anchor), to: artName(c.to.anchor) })}</p>
         </div>
       ) : null}
       {c.result === "root_found" && c.to && c.segments.length > 0 ? (
-        <AlignTrack segments={c.segments} fromLabel={t("explore.ladder.side", { doc: c.from.documentId, anchor: c.from.anchor })} toLabel={t("explore.ladder.side", { doc: c.to.documentId, anchor: c.to.anchor })} />
+        <AlignTrack segments={c.segments} fromLabel={t("explore.ladder.side", { doc: docName(c.from.documentId), anchor: artName(c.from.anchor) })} toLabel={t("explore.ladder.side", { doc: docName(c.to.documentId), anchor: artName(c.to.anchor) })} />
       ) : null}
       <CheckCard check={check} model={model} />
       {!last ? <p className="pass__next">{t("explore.trace.next")}</p> : null}
@@ -146,7 +147,7 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
           <section className="specimen">
             <p className="specimen__label">{t("explore.step.source")}</p>
             <p className="specimen__where">
-              <strong>{t("explore.ladder.side", { doc: first.from.documentId, anchor: row?.anchor ?? first.from.anchor })}</strong>
+              <strong>{t("explore.ladder.side", { doc: docName(first.from.documentId), anchor: artName(row?.anchor ?? first.from.anchor) })}</strong>
               {url ? (
                 <a href={url} target="_blank" rel="noreferrer">
                   {t("explore.check.open")}

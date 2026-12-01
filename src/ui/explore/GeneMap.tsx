@@ -5,6 +5,7 @@
 import type { CSSProperties, KeyboardEvent } from "react";
 import { t } from "../../i18n/t";
 import type { FromBand, Genome, ToBand } from "./data";
+import { artName, docName } from "./names";
 
 export type Side = "from" | "to";
 export interface Pick {
@@ -19,6 +20,27 @@ const TOP = [40, 64] as const;
 const BOTTOM = [296, 320] as const;
 
 export const shortNo = (anchor: string) => anchor.replace(/^제/, "").replace(/조$/, "");
+
+function StrandLabel({ genome, side }: { genome: Genome; side: Side }) {
+  const doc = docName((side === "from" ? genome.from : genome.to).documentId);
+  const n = side === "from" ? genome.counts.total : genome.counts.toTotal;
+  return (
+    <div className={`film__strandlabel film__strandlabel--${side}`}>
+      <strong>{t(side === "from" ? "explore.gene.fromLabel" : "explore.gene.toLabel", { doc })}</strong> {t("explore.gene.units", { n })}
+    </div>
+  );
+}
+
+/** The names of the two strands: above and below a horizontal map, side by side above a vertical one. */
+export function StrandLabels({ genome, vertical, at }: { genome: Genome; vertical: boolean; at: "top" | "bottom" }) {
+  if (at === "bottom") return vertical ? null : <StrandLabel genome={genome} side="to" />;
+  return (
+    <div className={`film__labels${vertical ? " film__labels--side" : ""}`}>
+      <StrandLabel genome={genome} side="from" />
+      {vertical ? <StrandLabel genome={genome} side="to" /> : null}
+    </div>
+  );
+}
 
 /** The pick a band belongs to, and the anchors on the other strand it is tied to. */
 export function relatedOf(g: Genome, p: Pick | null): { from: Set<string>; to: Set<string> } {
@@ -90,16 +112,16 @@ export function GeneMap({
 
   const labelFrom = (b: FromBand) =>
     b.fate === "none"
-      ? t("explore.gene.aria.fromNone", { anchor: b.anchor, title: b.title })
-      : t(`explore.gene.aria.from${b.fate === "kept" ? "Kept" : "Moved"}`, { anchor: b.anchor, title: b.title, to: b.to ?? "" });
+      ? t("explore.gene.aria.fromNone", { anchor: artName(b.anchor), title: b.title })
+      : t(`explore.gene.aria.from${b.fate === "kept" ? "Kept" : "Moved"}`, { anchor: artName(b.anchor), title: b.title, to: artName(b.to) });
   const labelTo = (b: ToBand) =>
-    b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: b.anchor, title: b.title }) : t("explore.gene.aria.toLinked", { anchor: b.anchor, title: b.title, from: b.from.join(", ") });
+    b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: artName(b.anchor), title: b.title }) : t("explore.gene.aria.toLinked", { anchor: artName(b.anchor), title: b.title, from: b.from.map(artName).join(", ") });
 
   const vb = vertical ? `0 0 ${ACROSS} ${ALONG}` : `0 0 ${ALONG} ${ACROSS}`;
   const showNo = (b: { a: number; b: number }, on: boolean) => on || (b.b - b.a) * ALONG >= 13;
 
   return (
-    <svg className={`gene${lit ? " gene--lit" : ""}${vertical ? " gene--vertical" : ""}`} viewBox={vb} role="group" aria-label={t("explore.gene.aria.map", { from: genome.from.documentId, to: genome.to.documentId })}>
+    <svg className={`gene${lit ? " gene--lit" : ""}${vertical ? " gene--vertical" : ""}`} viewBox={vb} role="group" aria-label={t("explore.gene.aria.map", { from: docName(genome.from.documentId), to: docName(genome.to.documentId) })}>
       <defs>
         <linearGradient id="gene-sweep" x1={vertical ? "0" : "0"} y1="0" x2={vertical ? "0" : "1"} y2={vertical ? "1" : "0"}>
           <stop offset="0" stopColor="#9fe6ff" stopOpacity="0" />

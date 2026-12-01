@@ -5,9 +5,10 @@ import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { useOrientation } from "../useOrientation";
 import { checkOf, mainGenome, NEWS } from "./data";
-import { GeneMap, type Pick } from "./GeneMap";
+import { GeneMap, type Pick, StrandLabels } from "./GeneMap";
 import { GeneReadout } from "./GeneReadout";
 import { Legend } from "./Legend";
+import { artName } from "./names";
 import { go, hrefOf } from "./router";
 
 const TOUR_MS = 2800;
@@ -89,29 +90,9 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
       </section>
 
       <section className="film film--hero" aria-label={t("explore.home.mapLabel")}>
-        <div className={`film__labels${vertical ? " film__labels--side" : ""}`}>
-          <div className={`film__labels${vertical ? " film__labels--side" : ""}`}>
-            <div className="film__strandlabel film__strandlabel--from">
-              <strong>{t("explore.gene.fromLabel", { doc: genome.from.documentId })}</strong> {t("explore.gene.units", { n: c.total })}
-            </div>
-            {vertical ? (
-              <div className="film__strandlabel film__strandlabel--to">
-                <strong>{t("explore.gene.toLabel", { doc: genome.to.documentId })}</strong> {t("explore.gene.units", { n: c.toTotal })}
-              </div>
-            ) : null}
-          </div>
-          {vertical ? (
-            <div className="film__strandlabel film__strandlabel--to">
-              <strong>{t("explore.gene.toLabel", { doc: genome.to.documentId })}</strong> {t("explore.gene.units", { n: c.toTotal })}
-            </div>
-          ) : null}
-        </div>
+        <StrandLabels genome={genome} vertical={vertical} at="top" />
         <GeneMap genome={genome} vertical={vertical} active={active} onHover={setHover} onPick={(p) => go({ page: "genome", anchor: p.side === "from" ? p.anchor : `to:${p.anchor}` })} sweep />
-        {vertical ? null : (
-          <div className="film__strandlabel film__strandlabel--to">
-            <strong>{t("explore.gene.toLabel", { doc: genome.to.documentId })}</strong> {t("explore.gene.units", { n: c.toTotal })}
-          </div>
-        )}
+        <StrandLabels genome={genome} vertical={vertical} at="bottom" />
         <div className="film__readout">
           <GeneReadout genome={genome} pick={active} empty={t("explore.home.readoutEmpty")} />
         </div>
@@ -142,7 +123,7 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
             <span className="door__quote">
               <mark>{headline.quote}</mark>
               <span className="door__result">
-                {headline.located.anchor} · {t("explore.verdict.not_found")}
+                {artName(headline.located.anchor)} · {t("explore.verdict.not_found")}
                 {headlineChecked ? ` · ${t("explore.status.checked")}` : ""}
               </span>
             </span>

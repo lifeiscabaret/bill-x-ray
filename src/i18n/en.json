@@ -321,6 +321,11 @@
   },
   "explore": {
     "brand": "BILL X-RAY",
+    "name": {
+      "art": "Art. {n}",
+      "artSub": "Art. {n}-{sub}",
+      "act": "Act No. {n}"
+    },
     "headline": "Did that clause make it into the final law?",
     "lede": "Bill numbers change at every stage. Bill X-Ray follows the words of a clause instead, with the sequence alignment biologists use to find a gene after it has moved and mutated.",
     "navLabel": "Features",

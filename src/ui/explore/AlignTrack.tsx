@@ -57,7 +57,7 @@ export function AlignTrack({ segments, fromLabel, toLabel }: { segments: Segment
 
       <div className="track__film">
         <p className="track__side track__side--from">{fromLabel}</p>
-        <svg className={`track__svg${on !== null ? " is-lit" : ""}`} viewBox={`0 0 ${W} 150`} aria-hidden="true">
+        <svg className={`track__svg${on !== null ? " is-lit" : ""}`} viewBox={`0 0 ${W} 150`} preserveAspectRatio="none" aria-hidden="true">
           {segments.map((s, i) => {
             const [a0, a1] = top[i]!;
             const [b0, b1] = bot[i]!;

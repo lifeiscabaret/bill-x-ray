@@ -5,9 +5,10 @@ import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { useOrientation } from "../useOrientation";
 import { mainGenome } from "./data";
-import { type Filter, GeneMap, type Pick } from "./GeneMap";
+import { type Filter, GeneMap, type Pick, StrandLabels } from "./GeneMap";
 import { GeneReadout } from "./GeneReadout";
 import { Legend } from "./Legend";
+import { artName, docName } from "./names";
 import { go } from "./router";
 
 const FILTERS: Filter[] = ["all", "moved", "kept", "none", "new"];
@@ -34,7 +35,7 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
       <header className="page__head">
         <p className="page__eyebrow">{t("explore.nav.genome")}</p>
         <h1 className="page__title">{t("explore.genome.title")}</h1>
-        <p className="page__lede">{t("explore.genome.lede", { from: genome.from.documentId, to: genome.to.documentId, total: c.total, toTotal: c.toTotal })}</p>
+        <p className="page__lede">{t("explore.genome.lede", { from: docName(genome.from.documentId), to: docName(genome.to.documentId), total: c.total, toTotal: c.toTotal })}</p>
       </header>
 
       <div className="filters" role="group" aria-label={t("explore.genome.filterLabel")}>
@@ -48,22 +49,9 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
 
       <div className="genome">
         <section className="film" aria-label={t("explore.home.mapLabel")}>
-          <div className={`film__labels${vertical ? " film__labels--side" : ""}`}>
-            <div className="film__strandlabel film__strandlabel--from">
-              <strong>{t("explore.gene.fromLabel", { doc: genome.from.documentId })}</strong> {t("explore.gene.units", { n: c.total })}
-            </div>
-            {vertical ? (
-              <div className="film__strandlabel film__strandlabel--to">
-                <strong>{t("explore.gene.toLabel", { doc: genome.to.documentId })}</strong> {t("explore.gene.units", { n: c.toTotal })}
-              </div>
-            ) : null}
-          </div>
+          <StrandLabels genome={genome} vertical={vertical} at="top" />
           <GeneMap genome={genome} vertical={vertical} active={hover ?? picked} filter={filter} onHover={setHover} onPick={pick} />
-          {vertical ? null : (
-            <div className="film__strandlabel film__strandlabel--to">
-              <strong>{t("explore.gene.toLabel", { doc: genome.to.documentId })}</strong> {t("explore.gene.units", { n: c.toTotal })}
-            </div>
-          )}
+          <StrandLabels genome={genome} vertical={vertical} at="bottom" />
           <div className="film__bar">
             <Legend />
             <p className="film__hint">{t("explore.genome.hint")}</p>
@@ -80,8 +68,8 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
           <caption className="visually-hidden">{t("explore.genome.caption")}</caption>
           <thead>
             <tr>
-              <th scope="col">{t("explore.genome.colFrom", { doc: genome.from.documentId })}</th>
-              <th scope="col">{t("explore.genome.colTo", { doc: genome.to.documentId })}</th>
+              <th scope="col">{t("explore.genome.colFrom", { doc: docName(genome.from.documentId) })}</th>
+              <th scope="col">{t("explore.genome.colTo", { doc: docName(genome.to.documentId) })}</th>
               <th scope="col">{t("explore.genome.colCheck")}</th>
             </tr>
           </thead>
@@ -92,13 +80,13 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
                 <tr key={b.anchor} className={`table__row--${b.fate}${b.checked ? " table__row--checked" : ""}`}>
                   <th scope="row">
                     <button type="button" className="linkish" onClick={() => pick({ side: "from", anchor: b.anchor })}>
-                      <strong>{b.anchor}</strong> {b.title}
+                      <strong>{artName(b.anchor)}</strong> {b.title}
                     </button>
                   </th>
                   <td>
                     {to ? (
                       <>
-                        <strong>{to.anchor}</strong> {to.title} <span className={`chip chip--${b.fate}`}>{t(`explore.gene.fate.${b.fate}`)}</span>
+                        <strong>{artName(to.anchor)}</strong> {to.title} <span className={`chip chip--${b.fate}`}>{t(`explore.gene.fate.${b.fate}`)}</span>
                       </>
                     ) : (
                       <span className="chip chip--none">{t("explore.gene.fate.none")}</span>

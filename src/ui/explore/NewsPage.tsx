@@ -4,6 +4,7 @@
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { checkOf, NEWS, type NewsArticle, type NewsClaim, traceFor } from "./data";
+import { artName } from "./names";
 import { go, hrefOf } from "./router";
 
 type Relation = "same" | "different";
@@ -54,7 +55,7 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
             <span className="votes__label">{t("explore.news.votes", { n: votes.length })}</span>
             {votes.map((v, i) => (
               <span key={i} className={`vote${v === c.located.anchor ? " vote--kept" : ""}`}>
-                {v ?? t("explore.news.voteNone")}
+                {v ? artName(v) : t("explore.news.voteNone")}
               </span>
             ))}
           </p>
@@ -64,7 +65,7 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
         <span className="flow__label">{t("explore.news.inBill")}</span>
         {c.located.anchor ? (
           <p>
-            <strong>{c.located.anchor}</strong> {c.located.title}
+            <strong>{artName(c.located.anchor)}</strong> {c.located.title}
           </p>
         ) : (
           <p className="flow__muted">{t("explore.news.notLocated")}</p>
@@ -73,7 +74,7 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
       {c.located.anchor ? (
         <li className={`flow__node flow__node--law flow__node--${c.located.finalResult === "root_found" ? "found" : "none"}`}>
           <span className="flow__label">{t("explore.news.inLaw")}</span>
-          <p>{c.located.finalResult === "root_found" ? t("explore.news.finalRoot", { anchor: c.located.finalAnchor ?? "" }) : t("explore.news.finalNone")}</p>
+          <p>{c.located.finalResult === "root_found" ? t("explore.news.finalRoot", { anchor: artName(c.located.finalAnchor) }) : t("explore.news.finalNone")}</p>
         </li>
       ) : null}
       <li className={`flow__node flow__node--status flow__node--${confirmed ? "checked" : "candidate"}`}>
@@ -146,7 +147,7 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
                       <button key={i} type="button" className={`claimchip${ok ? " claimchip--checked" : ""}`} aria-pressed={i === at} onClick={() => pick(i)}>
                         <span className="claimchip__dot" aria-hidden="true" />
                         {x.provision}
-                        {x.located.anchor ? <span className="claimchip__anchor">{x.located.anchor}</span> : null}
+                        {x.located.anchor ? <span className="claimchip__anchor">{artName(x.located.anchor)}</span> : null}
                       </button>
                     );
                   })}

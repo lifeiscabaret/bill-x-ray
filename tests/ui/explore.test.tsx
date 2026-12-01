@@ -6,6 +6,7 @@ import { mutationCounts } from "../../src/ui/explore/AlignTrack";
 import { type AlignClause, ALIGNMENTS, genomeOf, mutationOf, verdictOf } from "../../src/ui/explore/data";
 import { Explorer } from "../../src/ui/explore/Explorer";
 import { relatedOf } from "../../src/ui/explore/GeneMap";
+import { artName, docName } from "../../src/ui/explore/names";
 import { relationOf } from "../../src/ui/explore/NewsPage";
 import { hrefOf, parseRoute } from "../../src/ui/explore/router";
 
@@ -63,9 +64,9 @@ describe("dashboard", () => {
   it("names an article on the map when the pointer is on it", async () => {
     at("");
     const map = screen.getByRole("region", { name: t("explore.home.mapLabel") });
-    const band = within(map).getByRole("button", { name: new RegExp(`^${t("explore.gene.originalShort")} 제15조 `) });
+    const band = within(map).getByRole("button", { name: /^Original Art\. 15 / });
     await userEvent.hover(band);
-    expect(map.textContent).toContain("제18조");
+    expect(map.textContent).toContain("Art. 18");
     expect(map.textContent).toContain(t("explore.status.checked"));
   });
 });
@@ -74,7 +75,7 @@ describe("root finder", () => {
   it("answers 제15조 from the engine and the checked path, with the mutations named", () => {
     at("#/trace/kr15");
     const answer = screen.getByRole("region", { name: t("explore.verdict.carried_changed") });
-    expect(answer.textContent).toContain("제18조");
+    expect(answer.textContent).toContain("Art. 18 of Act No. 21337");
     expect(answer.textContent).toContain(t("explore.check.confirmed"));
     expect(answer.textContent).toContain(t("explore.track.count.substitution", { n: 4 }));
     expect(answer.querySelectorAll("del").length).toBeGreaterThan(0);
@@ -109,7 +110,7 @@ describe("from the news", () => {
     at("#/news");
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
     expect(path.textContent).toContain(t("explore.news.relation.same"));
-    expect(path.textContent).toContain("제34조");
+    expect(path.textContent).toContain("Art. 34");
     await userEvent.click(screen.getByRole("button", { name: /반도체클러스터 지정/ }));
     expect(path.textContent).toContain(t("explore.news.candidate"));
     expect(path.textContent).not.toContain(t("explore.news.relation.same"));
@@ -134,8 +135,8 @@ describe("gene map", () => {
     at(`#/genome/${encodeURIComponent("제34조")}`);
     const side = screen.getByRole("complementary", { name: t("explore.genome.sideLabel") });
     expect(side.textContent).toContain(t("explore.gene.fate.none"));
-    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${t("explore.gene.originalShort")} 제15조 `) }));
-    expect(side.textContent).toContain("제18조");
+    await userEvent.click(screen.getByRole("button", { name: /^Original Art\. 15 / }));
+    expect(side.textContent).toContain("Art. 18");
     expect(decodeURIComponent(window.location.hash)).toBe("#/genome/제15조");
   });
 
@@ -150,6 +151,15 @@ describe("cases", () => {
   it("keeps the earlier scan screen and the form on their own route", () => {
     at("#/cases");
     expect(screen.getByRole("button", { name: t("mode.own") })).toBeTruthy();
+  });
+});
+
+describe("display names", () => {
+  it("writes article and act numbers in the reader's language and leaves other identifiers alone", () => {
+    expect([artName("제15조"), artName("제15조의2"), artName("제18조(산업기반시설)"), artName("SEC. 503"), artName(null)]).toEqual(["Art. 15", "Art. 15-2", "Art. 18(산업기반시설)", "SEC. 503", ""]);
+    expect([docName("법률 제21337호"), docName("H.R. 748"), docName("2205453")]).toEqual(["Act No. 21337", "H.R. 748", "2205453"]);
+    setLanguage("ko");
+    expect([artName("제15조의2"), docName("법률 제21337호")]).toEqual(["제15조의2", "법률 제21337호"]);
   });
 });
 
