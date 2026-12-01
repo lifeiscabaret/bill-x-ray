@@ -61,8 +61,9 @@ changed between the clause and its root, so that I can quote the change.
 
 #### Acceptance Criteria
 
-1. WHEN `root_found`, THE Engine SHALL return Segments of the Span, each marked `same` or
-   `changed`, built with the existing word comparison (`compareTexts`).
+1. WHEN `root_found`, THE Engine SHALL return Segments of the Span, each marked `same`,
+   `changed` or `space` (only whitespace differs), compared word by word, a word being a
+   run of non-space characters.
 2. Joining the source side of the Segments SHALL rebuild the source text of the Span, and
    joining the target side SHALL rebuild the target text of the Span.
 

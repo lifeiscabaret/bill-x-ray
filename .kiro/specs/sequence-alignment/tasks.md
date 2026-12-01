@@ -22,27 +22,41 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     prototype for all 41, in 0.7 s (the prototype took 23 s).
 
 - [ ] 2. Official sources and units
-  - Writes: `data/sources/`, `scripts/align/units.ts`, `tests/scripts/align-units.test.ts`
-  - [ ] 2.1 (person, role A) Fetch the five raw documents and record URL, date, SHA-256 in
-    `manifest.json`
-  - [ ] 2.2 Splitters for the three formats into units (anchor, title, text)
+  - Writes: `data/sources/`, `scripts/align/units.ts`, `scripts/align/sources.ts`,
+    `scripts/align/fetch.ts`, `tests/scripts/align-units.test.ts`
+  - [ ] 2.1 (person, role A) Run `npm run align:fetch` (needs `LAW_GO_KR_OC`); it writes the
+    five raw documents and `manifest.json` with URL, KST date and SHA-256 into `data/sources/`
+  - [x] 2.2 Splitters for the three formats into units (anchor, title, text)
   - Done when: KR bill gives 41 articles, KR law 44, P.L. 116-94 SEC. 503 is one unit,
     and a hash mismatch fails the script.
+  - Result (2026-12-01): on a test fetch into a scratch folder, outside the repository: KR
+    bill 41 articles, KR law 44, H.R. 748 ih 2 sections, enrolled 287, P.L. 116-94 1,027 with
+    `Div. N SEC. 503` as one unit. Two splitter defects were found on the real texts and
+    fixed: a 제31조 title that wraps onto the next line ended the bill at 제30조, and the
+    appropriations divisions of P.L. 116-94 write `Sec. 101.` and were not split at all.
 
 - [ ] 3. Build script and demo
-  - Depends on: 1, 2 · Writes: `scripts/align/build.ts`, `scripts/align/demo.ts`,
-    `data/alignment/`, `package.json` (scripts `align:build`, `align:demo`)
-  - [ ] 3.1 Write the Alignment_File of each sample, linking `verifiedPathId` from the case
+  - Depends on: 1, 2 · Writes: `scripts/align/run.ts`, `scripts/align/build.ts`,
+    `scripts/align/demo.ts`, `data/alignment/`, `package.json` (scripts)
+  - [x] 3.1 Write the Alignment_File of each sample, linking `verifiedPathId` from the case
     file when a path joins the same anchors
-  - [ ] 3.2 `align:demo` prints the four results and exits 1 on any difference from
+  - [x] 3.2 `align:demo` prints the four results and exits 1 on any difference from
     `expected.json`
   - Done when: `npm run align:demo` exits 0 offline with no keys.
+  - Result (2026-12-01): 4 of 4 as expected, in under 2 s, against the scratch fetch. The
+    files in `data/alignment/` were built from that fetch; after 2.1, `align:build` must
+    rebuild them with no difference. `verifiedPathId` is null until the case files exist.
 
-- [ ] 4. Kiro checks
-  - Writes: `.kiro/hooks/alignment-check.json`, `.kiro/steering/alignment.md`
-  - [ ] 4.1 Hook on `src/compare/align.ts` and `scripts/align/` runs the alignment tests
-  - [ ] 4.2 Steering file with Requirement 3
+- [x] 4. Kiro checks
+  - Writes: `.kiro/hooks/alignment-check.json`, `.kiro/steering/alignment.md`,
+    `tests/kiro/config.test.ts`, `package.json` (script `test:align`)
+  - [x] 4.1 Hook on `src/compare/align*.ts`, `scripts/align/` and `expected.json` runs
+    `npm run --silent test:align`
+  - [x] 4.2 Steering file with Requirement 3
   - Done when: the hook file passes the `.kiro` config test.
+  - Result: `tests/kiro/config.test.ts` checks all five hooks (each command is an npm
+    script, each matcher compiles), the MCP config and the steering and agent references.
+    Not yet run in Kiro IDE (role A).
 
 - [ ] 5. Worker for pasted texts
   - Depends on: 1 · Writes: `src/compare/align.worker.ts`

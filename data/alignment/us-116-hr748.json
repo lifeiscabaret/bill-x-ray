@@ -1,0 +1,217 @@
+{
+ "caseId": "us-116-hr748",
+ "engine": {
+  "name": "smith-waterman",
+  "version": "1",
+  "tokens": "en-word"
+ },
+ "note": "Engine candidates from local sequence alignment. A pair reads as checked only when verifiedPathId names a path that passed the two-role recheck.",
+ "clauses": [
+  {
+   "from": {
+    "documentId": "H.R. 748",
+    "versionId": "ih",
+    "anchor": "SEC. 2"
+   },
+   "searched": [
+    {
+     "documentId": "H.R. 748",
+     "versionId": "enr",
+     "units": 287
+    }
+   ],
+   "result": "no_root",
+   "to": null,
+   "spans": null,
+   "segments": [],
+   "texts": null,
+   "verifiedPathId": null
+  },
+  {
+   "from": {
+    "documentId": "H.R. 748",
+    "versionId": "ih",
+    "anchor": "SEC. 2"
+   },
+   "searched": [
+    {
+     "documentId": "P.L. 116-94",
+     "versionId": "enacted",
+     "units": 1027
+    }
+   ],
+   "result": "root_found",
+   "to": {
+    "documentId": "P.L. 116-94",
+    "versionId": "enacted",
+    "anchor": "Div. N SEC. 503"
+   },
+   "spans": {
+    "from": [
+     0,
+     2045
+    ],
+    "to": [
+     0,
+     2054
+    ]
+   },
+   "segments": [
+    [
+     "same",
+     "(a) In General.--Chapter 43 of the Internal Revenue Code of 1986 is \namended by striking section 4980I.\n (b) Conforming "
+    ],
+    [
+     "changed",
+     "Amendment.--Section ",
+     "Amendments.--\n (1) Section "
+    ],
+    [
+     "same",
+     "6051 of such Code is amended--\n "
+    ],
+    [
+     "changed",
+     "(1) in paragraph (14) of subsection (a), ",
+     "(A) "
+    ],
+    [
+     "same",
+     "by striking"
+    ],
+    [
+     "space",
+     " \n ",
+     " "
+    ],
+    [
+     "same",
+     "``section 4980I(d)(1)'' "
+    ],
+    [
+     "changed",
+     "",
+     "in \n subsection (a)(14) "
+    ],
+    [
+     "same",
+     "and inserting ``subsection (g)'', and\n "
+    ],
+    [
+     "changed",
+     "(2)",
+     "(B)"
+    ],
+    [
+     "same",
+     " by adding at the end the "
+    ],
+    [
+     "changed",
+     "following:",
+     "following new \n subsection:"
+    ],
+    [
+     "same",
+     "\n ``(g) Applicable Employer-Sponsored"
+    ],
+    [
+     "space",
+     " ",
+     " \n"
+    ],
+    [
+     "same",
+     "Coverage.--For purposes of"
+    ],
+    [
+     "space",
+     " \n",
+     " "
+    ],
+    [
+     "same",
+     "subsection (a)(14)--\n ``(1) In general.--The term `applicable employer-sponsored \n coverage' means, with respect to any employee, coverage under \n any group health plan made available to the employee by an \n employer which is excludable from the employee's gross income \n under section 106, or would be so excludable if it were \n employer-provided coverage (within the meaning of such section \n 106).\n ``(2) Exceptions.--The term `applicable employer-sponsored \n coverage' shall not include--\n ``(A) any coverage (whether through insurance or \n otherwise) described in section 9832(c)(1) (other than \n subparagraph (G) thereof) or for long-term care,\n ``(B) any coverage under a separate policy, \n certificate, or contract of insurance which provides \n benefits substantially all of which are for treatment"
+    ],
+    [
+     "space",
+     " \n of ",
+     " of \n "
+    ],
+    [
+     "same",
+     "the mouth (including any organ or structure within"
+    ],
+    [
+     "space",
+     " \n the ",
+     " the \n "
+    ],
+    [
+     "same",
+     "mouth) or for treatment of the eye, or\n ``(C) any coverage described in section 9832(c)(3) \n the payment for which is not excludable from gross \n income and for which a deduction under section 162(l)"
+    ],
+    [
+     "space",
+     " \n is ",
+     " is \n "
+    ],
+    [
+     "same",
+     "not allowable.\n ``(3) Coverage includes employee paid portion.--Coverage \n shall be treated as applicable employer-sponsored coverage \n without regard to whether the employer or employee pays for the \n coverage.\n ``(4) Governmental plans included.--Applicable employer-\n sponsored coverage shall include coverage under any group"
+    ],
+    [
+     "space",
+     " \n health ",
+     " health \n "
+    ],
+    [
+     "same",
+     "plan established and maintained primarily for its"
+    ],
+    [
+     "space",
+     " \n civilian ",
+     " civilian \n "
+    ],
+    [
+     "same",
+     "employees by the Government of the United States, by"
+    ],
+    [
+     "space",
+     " \n the ",
+     " the \n "
+    ],
+    [
+     "same",
+     "government of any State or political subdivision thereof,"
+    ],
+    [
+     "space",
+     " \n ",
+     " "
+    ],
+    [
+     "same",
+     "or by"
+    ],
+    [
+     "space",
+     " ",
+     " \n "
+    ],
+    [
+     "same",
+     "any agency or instrumentality of any such government"
+    ]
+   ],
+   "texts": {
+    "from": "(a) In General.--Chapter 43 of the Internal Revenue Code of 1986 is \namended by striking section 4980I.\n (b) Conforming Amendment.--Section 6051 of such Code is amended--\n (1) in paragraph (14) of subsection (a), by striking \n ``section 4980I(d)(1)'' and inserting ``subsection (g)'', and\n (2) by adding at the end the following:\n ``(g) Applicable Employer-Sponsored Coverage.--For purposes of \nsubsection (a)(14)--\n ``(1) In general.--The term `applicable employer-sponsored \n coverage' means, with respect to any employee, coverage under \n any group health plan made available to the employee by an \n employer which is excludable from the employee's gross income \n under section 106, or would be so excludable if it were \n employer-provided coverage (within the meaning of such section \n 106).\n ``(2) Exceptions.--The term `applicable employer-sponsored \n coverage' shall not include--\n ``(A) any coverage (whether through insurance or \n otherwise) described in section 9832(c)(1) (other than \n subparagraph (G) thereof) or for long-term care,\n ``(B) any coverage under a separate policy, \n certificate, or contract of insurance which provides \n benefits substantially all of which are for treatment \n of the mouth (including any organ or structure within \n the mouth) or for treatment of the eye, or\n ``(C) any coverage described in section 9832(c)(3) \n the payment for which is not excludable from gross \n income and for which a deduction under section 162(l) \n is not allowable.\n ``(3) Coverage includes employee paid portion.--Coverage \n shall be treated as applicable employer-sponsored coverage \n without regard to whether the employer or employee pays for the \n coverage.\n ``(4) Governmental plans included.--Applicable employer-\n sponsored coverage shall include coverage under any group \n health plan established and maintained primarily for its \n civilian employees by the Government of the United States, by \n the government of any State or political subdivision thereof, \n or by any agency or instrumentality of any such government",
+    "to": "(a) In General.--Chapter 43 of the Internal Revenue Code of 1986 is \namended by striking section 4980I.\n (b) Conforming Amendments.--\n (1) Section 6051 of such Code is amended--\n (A) by striking ``section 4980I(d)(1)'' in \n subsection (a)(14) and inserting ``subsection (g)'', and\n (B) by adding at the end the following new \n subsection:\n ``(g) Applicable Employer-Sponsored \nCoverage.--For purposes of subsection (a)(14)--\n ``(1) In general.--The term `applicable employer-sponsored \n coverage' means, with respect to any employee, coverage under \n any group health plan made available to the employee by an \n employer which is excludable from the employee's gross income \n under section 106, or would be so excludable if it were \n employer-provided coverage (within the meaning of such section \n 106).\n ``(2) Exceptions.--The term `applicable employer-sponsored \n coverage' shall not include--\n ``(A) any coverage (whether through insurance or \n otherwise) described in section 9832(c)(1) (other than \n subparagraph (G) thereof) or for long-term care,\n ``(B) any coverage under a separate policy, \n certificate, or contract of insurance which provides \n benefits substantially all of which are for treatment of \n the mouth (including any organ or structure within the \n mouth) or for treatment of the eye, or\n ``(C) any coverage described in section 9832(c)(3) \n the payment for which is not excludable from gross \n income and for which a deduction under section 162(l) is \n not allowable.\n ``(3) Coverage includes employee paid portion.--Coverage \n shall be treated as applicable employer-sponsored coverage \n without regard to whether the employer or employee pays for the \n coverage.\n ``(4) Governmental plans included.--Applicable employer-\n sponsored coverage shall include coverage under any group health \n plan established and maintained primarily for its civilian \n employees by the Government of the United States, by the \n government of any State or political subdivision thereof, or by \n any agency or instrumentality of any such government"
+   },
+   "verifiedPathId": null
+  }
+ ],
+ "maps": []
+}

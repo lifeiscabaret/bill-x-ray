@@ -1,4 +1,4 @@
-import { compareTexts } from "./diff";
+import { diffArrays } from "diff";
 
 // Clause tracing by local sequence alignment (spec sequence-alignment, D-027). Pure: no DOM,
 // no Node, nothing from src/contract/. The score stays inside this module (D-012): no
@@ -19,7 +19,11 @@ export interface Unit {
   text: string;
 }
 
-export type AlignSegment = ["same", string] | ["changed", string, string];
+/**
+ * `same`: identical on both sides. `changed`: words differ. `space`: only whitespace differs, which
+ * comes from line breaks in a source viewer, not from the law; the screen shows it as same.
+ */
+export type AlignSegment = ["same", string] | ["changed", string, string] | ["space", string, string];
 
 export interface AlignLimits {
   /** Source tokens × all unit tokens. Above it the engine refuses (design §5). */
@@ -48,6 +52,8 @@ const MISMATCH = -1;
 const GAP = -1;
 // shortcut: set from two cases (design §4), not measured on labelled pairs.
 const ROOT_COVER = 0.35;
+const SEGMENT_EDITS = 5_000;
+const SEGMENT_MS = 500;
 
 const SYLLABLE = /[\uAC00-\uD7A3]/;
 const CIRCLED = /[\u2460-\u2473]/;
@@ -62,7 +68,8 @@ export function schemeOf(text: string): TokenScheme {
 export function tokenize(text: string, scheme: TokenScheme = schemeOf(text)): Token[] {
   const out: Token[] = [];
   if (scheme === "en-word") {
-    for (const m of text.matchAll(/[A-Za-z0-9]+/g)) {
+    // A paragraph marker such as "(a)" or "(12)" is one token, so a span keeps its brackets.
+    for (const m of text.matchAll(/\([A-Za-z0-9]{1,4}\)|[A-Za-z0-9]+/g)) {
       out.push({ t: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length });
     }
     return out;
@@ -117,20 +124,29 @@ function localAlign(a: Int32Array, b: Int32Array): Local | null {
   return best > 0 ? { score: best, a: [bsi, bi], b: [bsj, bj] } : null;
 }
 
-/** Same and changed stretches of two span texts (design §6). */
+/**
+ * Same and changed stretches of two span texts (design §6). A word is a run of non-space
+ * characters, so a Korean word such as 「전기사업법」 stays whole. The screen comparison
+ * (`compareTexts`) splits Korean into syllables, which matched single syllables across
+ * different words here (2026-12-01).
+ */
 export function segmentsOf(from: string, to: string): AlignSegment[] | null {
-  const r = compareTexts(from, to);
-  if (!r.ok) return null;
+  const words = (s: string) => s.match(/\S+|\s+/g) ?? [];
+  const changes = diffArrays(words(from), words(to), { maxEditLength: SEGMENT_EDITS, timeout: SEGMENT_MS });
+  if (changes === undefined) return null;
   const out: AlignSegment[] = [];
   let del = "", ins = "";
   const flush = () => {
-    if (del || ins) out.push(["changed", del, ins]);
+    if (del || ins) out.push(del.replace(/\s+/g, "") === ins.replace(/\s+/g, "") ? ["space", del, ins] : ["changed", del, ins]);
     del = ins = "";
   };
-  for (const s of r.segments) {
-    if (s.op === "equal") { flush(); out.push(["same", s.text]); }
-    else if (s.op === "delete") del += s.text;
-    else ins += s.text;
+  for (const c of changes) {
+    const text = c.value.join("");
+    if (c.added) ins += text;
+    else if (c.removed) del += text;
+    // A lone space between two changes belongs to the change, so "a b" -> "c d" is one stretch.
+    else if (/^\s+$/.test(text) && (del || ins)) { del += text; ins += text; }
+    else { flush(); out.push(["same", text]); }
   }
   flush();
   return out;

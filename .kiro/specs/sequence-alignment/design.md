@@ -27,7 +27,8 @@ original text, so that a span maps back to the text a person can quote.
 - **Korean** (any Hangul in the text): one token per character after normalization.
   Whitespace and circled numbers (①–⑳) are dropped; `·` (U+00B7) and `・` (U+30FB) become
   `ㆍ` (U+318D), the form the official viewers copy. Punctuation stays a token.
-- **English** (no Hangul): one token per run of letters or digits, lower-cased.
+- **English** (no Hangul): one token per run of letters or digits, lower-cased; a
+  paragraph marker such as `(a)` is one token, so a span keeps its brackets.
 
 shortcut: one character per Korean token aligns syllables, not words. It found the right
 roots in the prototype; `Intl.Segmenter` words are a later option.
@@ -53,6 +54,11 @@ shortcut: 0.35 is set from two cases, not measured on labelled pairs. Any unit u
 That is the safe direction: a missed root shows as "no root found", never as a false
 match. Revisit with a third case.
 
+First build in TypeScript (2026-12-01), with titles and numbers left out of the unit text:
+37 of the 41 original articles get a root and 4 do not (제16조, 제18조 국제협력, 제30조,
+제34조); 5 of the 37 roots keep their article number. These are engine candidates; only
+제15조 → 제18조 and the absence of 제34조 have been checked by two roles.
+
 The score and `cover` never leave the engine (D-012).
 
 ## 5. Limits
@@ -64,11 +70,20 @@ The score and `cover` never leave the engine (D-012).
 
 ## 6. Segments
 
-For a `root_found` pair, the two span texts go through `compareTexts` (word level,
-`src/compare/diff.ts`). Runs of `equal` become `["same", text]`; a run of `delete` and
-`insert` between two equal runs becomes `["changed", before, after]`. Joining the first
+For a `root_found` pair, the two span texts are split into words (runs of non-space
+characters, and runs of whitespace) and compared with jsdiff `diffArrays`. Equal runs
+become `["same", text]`; a run of deletions and insertions between two equal runs becomes
+`["changed", before, after]`. The first build used `compareTexts`, the screen's word
+comparison; it splits Korean into syllables and matched the 전 of 전력수급기본계획 with the
+전 of 「전기사업법」, so the ladder showed broken words. Whole words fixed it (2026-12-01). Joining the first
 text of every segment rebuilds the source span; joining `same` text and the `after` text of
 `changed` rebuilds the target span (Requirement 2.2).
+
+A `changed` run whose two sides differ only in whitespace becomes `["space", before, after]`.
+Found while checking the engine on the official Korean bill (2026-12-01): the 의안정보시스템
+viewer returns text line by line, and a line break may fall inside a word ("반도체산업" /
+"의 발전") or between words ("반영하여야" / "한다"), so no join rule rebuilds the spaces. The
+screen shows `space` as same; tokens ignore whitespace, so the root is not affected.
 
 ## 7. Files
 

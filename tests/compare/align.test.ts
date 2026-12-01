@@ -94,6 +94,12 @@ describe("findRoot", () => {
 });
 
 describe("segmentsOf", () => {
+  it("marks a whitespace-only difference as space, not as a change", () => {
+    const s = segmentsOf("반도체산업 의 발전", "반도체산업의 발전");
+    expect(s?.some((x) => x[0] === "changed")).toBe(false);
+    expect(s?.some((x) => x[0] === "space")).toBe(true);
+  });
+
   it("rebuilds both texts", () => {
     const s = segmentsOf("설치에 관해 필요한", "설치에 관하여 필요한");
     expect(s).not.toBeNull();
