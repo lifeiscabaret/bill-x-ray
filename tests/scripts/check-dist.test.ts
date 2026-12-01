@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -306,9 +306,16 @@ describe("check:dist as a command", () => {
   const cmd = (args: string[], env: Record<string, string> = {}) =>
     spawnSync(process.execPath, ["--import", "tsx", "scripts/check-dist.ts", ...args], { cwd: root, encoding: "utf8", env: { ...process.env, ...env } });
 
+  // The command counts the real data/cases/, so the clean bundle carries as many cases.
+  const repoCases = readdirSync(join(root, "data", "cases")).filter((n) => n.endsWith(".json")).length;
+  const repoClean = (): Record<string, string> => {
+    const cases = Array.from({ length: Math.max(1, repoCases) }, (_, i) => literal({ ...bundledCase(), caseId: `example-case-${i + 1}` }));
+    return { "index.html": html, "assets/app.js": `${cases.map((l, i) => `var c${i}=${l};`).join("")}export{c0 as default};` };
+  };
+
   it("exits 0 on a clean dist, 1 on a finding, 2 on a usage error", { timeout: 120_000 }, () => {
-    expect(cmd(["--dir", makeDist(clean())]).status).toBe(0);
-    expect(cmd(["--dir", makeDist({ ...clean(), "assets/app.js.map": "{}" })]).status).toBe(1);
+    expect(cmd(["--dir", makeDist(repoClean())]).status).toBe(0);
+    expect(cmd(["--dir", makeDist({ ...repoClean(), "assets/app.js.map": "{}" })]).status).toBe(1);
     expect(cmd(["--extra-patterns", join(root, "package.json")]).status).toBe(2);
   });
 });

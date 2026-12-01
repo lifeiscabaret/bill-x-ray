@@ -59,6 +59,16 @@ describe("runTrace", () => {
   });
 });
 
+describe("verifiedPath across a division prefix", () => {
+  it("links a unit anchor Div. N SEC. 503 to evidence written SEC. 503. TITLE.", () => {
+    const c = kase();
+    Object.assign(c.evidence[1]!, { documentId: "P.L. 116-94", versionId: "enacted", anchor: "SEC. 503. REPEAL OF EXCISE TAX." });
+    const from = { documentId: "2205453", versionId: "original", anchor: "제15조" };
+    expect(verifiedPath(c, from, { documentId: "P.L. 116-94", versionId: "enacted", anchor: "Div. N SEC. 503" })).toBe("kr-15-18");
+    expect(verifiedPath(c, from, { documentId: "P.L. 116-94", versionId: "enacted", anchor: "Div. N SEC. 50" })).toBeNull();
+  });
+});
+
 describe("verifiedPath", () => {
   it("does not match 제1조 against 제15조 or 제18조의2 against 제18조", () => {
     const c = kase();

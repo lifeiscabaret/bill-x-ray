@@ -45,7 +45,10 @@ the `scan-screen` plan: one top-level task is one working session, finished when
   - Done when: `npm run align:demo` exits 0 offline with no keys.
   - Result (2026-12-01): 4 of 4 as expected, in under 2 s, against the scratch fetch. The
     files in `data/alignment/` were built from that fetch; after 2.1, `align:build` must
-    rebuild them with no difference. `verifiedPathId` is null until the case files exist.
+    rebuild them with no difference. With the two case files in `data/cases/`, KR 제15조 →
+    제18조 links to `kr-semi-15-to-18` and the SEC. 503 root to `us-hr748-separate-law`;
+    linking SEC. 503 needed the division prefix of the unit anchor to be ignored, because the
+    page heading does not repeat it.
 
 - [x] 4. Kiro checks
   - Writes: `.kiro/hooks/alignment-check.json`, `.kiro/steering/alignment.md`,

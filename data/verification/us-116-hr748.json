@@ -1,0 +1,67 @@
+[
+  {
+    "recheckId": "us-hr748-rc-e1",
+    "caseId": "us-116-hr748",
+    "target": { "researchId": null, "evidenceId": "us-hr748-e1" },
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-116hr748ih/html/BILLS-116hr748ih.htm",
+    "anchor": "SEC. 2. REPEAL OF EXCISE TAX ON HIGH COST EMPLOYER-SPONSORED HEALTH COVERAGE.",
+    "excerpt": "(a) In General.--Chapter 43 of the Internal Revenue Code of 1986 is amended by striking section 4980I.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-11-30",
+    "confirm": { "by": "B", "at": "2026-11-30", "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr748ih/html/BILLS-116hr748ih.htm", "result": "matched" },
+    "note": "Each role opened the page and copied the heading and subsection (a) separately; the copies are the same."
+  },
+  {
+    "recheckId": "us-hr748-rc-e2",
+    "caseId": "us-116-hr748",
+    "target": { "researchId": null, "evidenceId": "us-hr748-e2" },
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-116hr748enr/html/BILLS-116hr748enr.htm",
+    "anchor": "SECTION 1. SHORT TITLE.",
+    "excerpt": "This Act may be cited as the ``Coronavirus Aid, Relief, and Economic Security Act'' or the ``CARES Act''.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-11-30",
+    "confirm": { "by": "B", "at": "2026-11-30", "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr748enr/html/BILLS-116hr748enr.htm", "result": "matched" },
+    "note": "Same text in both copies. Role A's worksheet showed the double quote marks garbled by its own formatting; the page has `` and ''."
+  },
+  {
+    "recheckId": "us-hr748-rc-e3",
+    "caseId": "us-116-hr748",
+    "target": { "researchId": null, "evidenceId": "us-hr748-e3" },
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-116hr748enr/html/BILLS-116hr748enr.htm",
+    "anchor": "An Act",
+    "excerpt": "To amend the Internal Revenue Code of 1986 to repeal the excise tax on high cost employer-sponsored health coverage.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-11-30",
+    "confirm": { "by": "B", "at": "2026-11-30", "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr748enr/html/BILLS-116hr748enr.htm", "result": "matched" },
+    "note": "The long title under \"An Act\" at the top of the enrolled text, before SECTION 1."
+  },
+  {
+    "recheckId": "us-hr748-rc-e4",
+    "caseId": "us-116-hr748",
+    "target": { "researchId": null, "evidenceId": "us-hr748-e4" },
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/PLAW-116publ94/html/PLAW-116publ94.htm",
+    "anchor": "SEC. 503. REPEAL OF EXCISE TAX ON HIGH COST EMPLOYER-SPONSORED HEALTH COVERAGE.",
+    "excerpt": "(a) In General.--Chapter 43 of the Internal Revenue Code of 1986 is amended by striking section 4980I.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-11-30",
+    "confirm": { "by": "B", "at": "2026-11-30", "url": "https://www.govinfo.gov/content/pkg/PLAW-116publ94/html/PLAW-116publ94.htm", "result": "matched" },
+    "note": "Division N. The page breaks the heading after EMPLOYER-SPONSORED; the anchor is written on one line."
+  },
+  {
+    "recheckId": "us-hr748-rc-e5",
+    "caseId": "us-116-hr748",
+    "target": { "researchId": null, "evidenceId": "us-hr748-e5" },
+    "sourceUrl": "https://www.govinfo.gov/content/pkg/PLAW-116publ94/html/PLAW-116publ94.htm",
+    "anchor": "SEC. 503. (c) Effective Date.",
+    "excerpt": "(c) Effective Date.--The amendments made by this section shall apply to taxable years beginning after December 31, 2019.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-11-30",
+    "confirm": { "by": "B", "at": "2026-11-30", "url": "https://www.govinfo.gov/content/pkg/PLAW-116publ94/html/PLAW-116publ94.htm", "result": "matched" },
+    "note": "133 STAT. 3120. Role B's copy also held the page's editorial marker <<NOTE: 26 USC 6051 note.>> after (c); it is not part of the law's text and is left out here."
+  }
+]

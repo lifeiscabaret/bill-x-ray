@@ -47,7 +47,8 @@ describe("validate:data on empty folders", () => {
   it("exits 0 on this repository's own folders, through the real command", () => {
     const r = spawnSync("npx", ["tsx", "scripts/validate-data.ts"], { cwd: repoRoot, encoding: "utf8", shell: true });
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain("0 case file(s), 0 verification file(s)");
+    // The two rechecked samples are in data/ since 2026-12-01; every file must pass.
+    expect(r.stdout).toMatch(/\d+ case file\(s\), \d+ verification file\(s\), 0 block issue\(s\), 0 warning\(s\)/);
   }, 120_000);
 });
 

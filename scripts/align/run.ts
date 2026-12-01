@@ -69,8 +69,13 @@ function get(sources: Map<string, LoadedSource>, id: string): LoadedSource {
   return s;
 }
 
+// An evidence anchor is written as on the page ("SEC. 503. REPEAL OF …", "제18조(…)"); a unit
+// anchor may carry the division the splitter added ("Div. N SEC. 503"), which the page heading
+// does not repeat.
 const anchorMatches = (evidenceAnchor: string, unitAnchor: string) =>
-  evidenceAnchor === unitAnchor || (evidenceAnchor.startsWith(unitAnchor) && !/^[0-9의]/.test(evidenceAnchor.slice(unitAnchor.length)));
+  [unitAnchor, unitAnchor.replace(/^Div\. [A-Z]+ /, "")].some(
+    (a) => evidenceAnchor === a || (evidenceAnchor.startsWith(a) && !/^[0-9의]/.test(evidenceAnchor.slice(a.length))),
+  );
 
 /** The checked clause path between the same two anchors, if the case file holds one. */
 export function verifiedPath(c: Case | null, from: DocRef & { anchor: string }, to: DocRef & { anchor: string }): string | null {
