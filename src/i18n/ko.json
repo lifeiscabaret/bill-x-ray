@@ -318,5 +318,97 @@
         "no_reference": "제안에 법안 번호도 법률 이름도 없습니다."
       }
     }
+  },
+  "explore": {
+    "brand": "BILL X-RAY",
+    "headline": "법이 통과됐대요. 처음에 말 많던 그 조항, 정말 들어갔을까요?",
+    "lede": "법안 번호는 단계마다 바뀌고, 같은 번호에 전혀 다른 내용이 담기기도 해요. Bill X-Ray는 번호가 아니라 조문의 글자를 따라가요. 생물학자가 돌연변이를 겪고 자리를 옮긴 유전자를 찾을 때 쓰는 서열 정렬로요.",
+    "tabsLabel": "화면",
+    "tab": {
+      "questions": "질문으로 찾기",
+      "news": "기사 한 줄로 찾기",
+      "map": "법 전체 지도",
+      "cases": "사례 자세히 보기 · 내 법안"
+    },
+    "questionsLabel": "질문",
+    "q": {
+      "kr15": "반도체특별법 원안의 전력·용수 지원 조항, 최종 법에 들어갔을까?",
+      "kr15Tag": "한국 · 번호가 세 번 바뀐 법",
+      "kr34": "같은 법 원안의 연구개발 인력 근로시간 특례, 최종 법에 들어갔을까?",
+      "kr34Tag": "한국 · 뉴스에 가장 많이 나온 조항",
+      "us2": "미국 H.R. 748의 건강보험세 폐지 조항, 어디서 법이 됐을까?",
+      "us2Tag": "미국 · 번호는 그대로, 몸이 바뀐 법"
+    },
+    "step": {
+      "source": "찾을 조문",
+      "engine": "엔진이 찾은 결과",
+      "check": "사람 확인"
+    },
+    "verdict": {
+      "carried": "그대로 들어감",
+      "carried_changed": "들어감 · 문장 일부 바뀜",
+      "separate_law": "별도 법에서 같은 글자로 확인",
+      "not_found": "이 최종본에서 발견되지 않음"
+    },
+    "engine": {
+      "found": "{units}개 조문과 하나씩 정렬해 보니, {doc}의 {anchor}이(가) 같은 뿌리예요.",
+      "none": "{doc}의 {units}개 조문 어디에도 이어지는 구간이 없어요.",
+      "numberChanged": "번호가 {from}에서 {to}(으)로 바뀌었어요. 번호로 찾았다면 놓쳤을 조문이에요."
+    },
+    "check": {
+      "confirmedLabel": "확인됨.",
+      "confirmed": "두 사람이 각자 공식 원문을 열어 같은 글자를 확인했어요.",
+      "absence": "두 사람이 각자 이 최종본 전문에서 '{terms}'을(를) 찾았고, 나오지 않았어요.",
+      "none": "아직 사람이 확인하지 않은 엔진 후보예요.",
+      "row": "{doc} · {anchor}",
+      "roles": "역할 {a} {aDate} · 역할 {b} {bDate}",
+      "open": "공식 원문 열기"
+    },
+    "ladder": {
+      "title": "두 원문을 맞대어 본 결과",
+      "side": "{doc} {anchor}",
+      "nothing": "(없음)",
+      "legend": "보통 글자는 두 글이 같은 부분이에요. 빨강은 앞 글에만, 초록은 뒤 글에만 있는 글자예요."
+    },
+    "missing": "이 질문의 엔진 결과가 없어요.",
+    "news": {
+      "intro": "AI가 서울경제 기사 문장을 읽고 어떤 조항 이야기인지 제안해요. 그다음 엔진이 공식 원안에서 그 조문을 찾아 최종 법과 맞대어 봐요. AI의 해석은 제안일 뿐이고, 기록은 공식 원문과 사람 확인이에요.",
+      "source": "{publisher} · {date}",
+      "open": "기사 열기",
+      "quoteWithheld": "200자가 넘는 문장이라 여기에는 싣지 않았어요.",
+      "reportSays": "기사 내용",
+      "inBill": "원안에서",
+      "inLaw": "최종 법에서",
+      "claim": {
+        "included": "{provision}: 포함됐다",
+        "not_included": "{provision}: 빠졌다",
+        "changed": "{provision}: 바뀌었다",
+        "unclear": "{provision}: 분명하지 않음"
+      },
+      "located": "{anchor} {title}",
+      "notLocated": "엔진이 맞는 조문을 찾지 못했어요",
+      "finalRoot": "{anchor}에 뿌리가 있어요",
+      "finalNone": "뿌리를 찾지 못했어요",
+      "relation": {
+        "same": "확인됨: 기사 내용과 원문 기록이 같은 방향이에요",
+        "different": "확인됨: 원문 기록이 기사 내용과 달라요"
+      },
+      "checked": "두 사람이 확인함",
+      "candidate": "엔진 후보 · 아직 사람이 확인하지 않음",
+      "run": "AI 실행: {model}, {date}. 화면은 이 기록된 실행 결과를 보여 줘요."
+    },
+    "map": {
+      "intro": "{from}의 조문 {total}개 전부를 엔진이 {to}에 맞대어 본 지도예요.",
+      "stats": "뿌리를 찾은 조문 {found}개 · 번호를 지킨 조문 {kept}개 · 뿌리를 못 찾은 조문 {none}개 · 두 사람이 확인한 조문 {checked}개",
+      "caption": "원안 조문과 최종 법의 뿌리",
+      "colFrom": "원안 {doc}",
+      "colTo": "최종 {doc}",
+      "colCheck": "확인",
+      "noRoot": "뿌리를 찾지 못함",
+      "sameNumber": "번호 그대로",
+      "checked": "확인됨",
+      "candidate": "엔진 후보"
+    },
+    "note": "엔진과 AI의 결과는 후보예요. '확인됨'은 두 사람이 공식 원문을 열어 같은 글자를 확인한 곳에만 표시해요. 점수는 표시하지 않아요."
   }
 }

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { checkDist, findCases, normalize, run, type DistFile, type Limits } from "../../scripts/check-dist";
+import { checkDist, findCases, normalize, readNewsHosts, run, type DistFile, type Limits } from "../../scripts/check-dist";
 import { readMatcher } from "../../scripts/check-repo";
 import { parseCase, type Case } from "../../src/contract";
 import { minimalCase } from "../contract/helpers";
@@ -299,6 +299,29 @@ describe("check:dist output and usage", () => {
 
   it("normalizes case, whitespace, backslashes and \\u escapes", () => {
     expect(normalize('A b\\n\\"c"\\u0041')).toBe('ab"c"a');
+  });
+});
+
+describe("news article hosts (D-028)", () => {
+  it("allows only Seoul Economic Daily hosts named in data/news, and nothing else", () => {
+    const d = tmp();
+    writeFileSync(join(d, "a.json"), JSON.stringify({ articles: [
+      { publisher: "서울경제", url: "https://www.sedaily.com/article/1" },
+      { publisher: "Seoul Economic Daily", url: "https://en.sedaily.com/x" },
+      { publisher: "Other Daily", url: "https://other.example/x" },
+      { publisher: "서울경제", url: "https://sedaily.com.evil.example/x" },
+    ] }));
+    writeFileSync(join(d, "b.json"), "not json");
+    expect(readNewsHosts(d)).toEqual(["en.sedaily.com", "www.sedaily.com"]);
+    expect(readNewsHosts(join(d, "missing"))).toEqual([]);
+  });
+
+  it("passes a bundle that links to an allowed article host and still flags another host", () => {
+    const js = appJs('var u="https://www.sedaily.com/article/1";var v="https://other.example/x";');
+    const files: DistFile[] = [{ path: "index.html", text: html, size: html.length }, { path: "assets/app.js", text: js, size: js.length }];
+    const r = checkDist(files, { matcher, referenceDate: "2026-12-01", expectedCases: 1, newsHosts: ["www.sedaily.com"] });
+    const hosts = r.findings.filter((f) => f.code === "foreign_host");
+    expect(hosts).toHaveLength(1);
   });
 });
 

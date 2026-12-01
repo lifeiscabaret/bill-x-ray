@@ -51,27 +51,28 @@ describe("ko.json", () => {
 describe("language toggle", () => {
   it("opens in English and switches every string to Korean and back", async () => {
     render(<LanguageRoot start="en" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.app.heading);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
     await userEvent.click(screen.getByRole("button", { name: "Language: 한국어" }));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.app.heading);
-    expect(screen.getByRole("button", { name: ko.mode.own })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.explore.headline);
+    expect(screen.getByRole("button", { name: ko.explore.tab.cases })).toBeTruthy();
     expect(document.documentElement.lang).toBe("ko");
     await userEvent.click(screen.getByRole("button", { name: "언어: English" }));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.app.heading);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
   });
 
-  it("opens in Korean with ?lang=ko and in English otherwise", () => {
+  it("opens in Korean during development, and in English with ?lang=en", () => {
     expect(initialLanguage("?lang=ko")).toBe("ko");
-    expect(initialLanguage("")).toBe("en");
-    expect(initialLanguage("?lang=fr")).toBe("en");
+    expect(initialLanguage("?lang=en")).toBe("en");
+    expect(initialLanguage("")).toBe("ko");
+    expect(initialLanguage("?lang=fr")).toBe("ko");
     render(<LanguageRoot start="ko" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.app.heading);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.explore.headline);
   });
 
-  it("comes after the app in the tab order, so the app's designed order is unchanged", () => {
+  it("comes after the screens in the tab order", () => {
     const { container } = render(<LanguageRoot start="en" />);
     const focusable = [...container.querySelectorAll<HTMLElement>("button, input, a[href], [tabindex]:not([tabindex='-1'])")];
     expect(focusable.at(-1)?.className).toBe("language-toggle");
-    expect(focusable[0]?.closest(".app__modes")).not.toBeNull();
+    expect(focusable[0]?.closest(".explore__tabs")).not.toBeNull();
   });
 });

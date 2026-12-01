@@ -3,11 +3,18 @@
 // toggle comes after the app in the page and sits in the top corner on screen.
 import { useEffect, useState } from "react";
 import { getLanguage, setLanguage, t, type Language } from "../i18n/t";
-import { App } from "./App";
+import { Explorer } from "./explore/Explorer";
 
-/** `?lang=ko` opens in Korean; English stays the default. */
+/**
+ * The language a page opens in. During development the team reads the screen in Korean, so
+ * Korean is the default and `?lang=en` opens in English; the final build keeps English only
+ * (D-027). `?lang=ko` still works.
+ */
+export const DEVELOPMENT_DEFAULT: Language = "ko";
+
 export function initialLanguage(search: string = window.location.search): Language {
-  return new URLSearchParams(search).get("lang") === "ko" ? "ko" : "en";
+  const asked = new URLSearchParams(search).get("lang");
+  return asked === "en" || asked === "ko" ? asked : DEVELOPMENT_DEFAULT;
 }
 
 export function LanguageRoot({ start = initialLanguage() }: { start?: Language }) {
@@ -29,7 +36,7 @@ export function LanguageRoot({ start = initialLanguage() }: { start?: Language }
   return (
     <>
       {/* `key` remounts the app so every component reads the strings of the new language. */}
-      <App key={language} />
+      <Explorer key={language} />
       <button
         type="button"
         className="language-toggle"

@@ -3,8 +3,9 @@ import en from "../../src/i18n/en.json";
 import { t } from "../../src/i18n/t";
 
 describe("en.json", () => {
-  it("has the eleven groups and the first-screen copy", () => {
-    expect(Object.keys(en)).toEqual(["app", "mode", "scanner", "kind", "status", "need", "issue", "dateKind", "timing", "panel", "form"]);
+  it("has the twelve groups and the first-screen copy", () => {
+    // "explore" (2026-12-01) holds the strings of the explorer screens.
+    expect(Object.keys(en)).toEqual(["app", "mode", "scanner", "kind", "status", "need", "issue", "dateKind", "timing", "panel", "form", "explore"]);
     expect(t("app.heading")).toBe("Same number. Different body.");
     expect(t("app.tagline")).toBe("Follow the clause, not just the bill number.");
   });
