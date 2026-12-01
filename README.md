@@ -60,7 +60,9 @@ committed from that day on. What existed before is listed under "Pre-existing wo
 |---|---|
 | `src/contract/`, `src/compare/` | The data contract (types, schema, evidence gate, path status) and the sentence-level text comparison |
 | `src/ui/`, `src/i18n/` | The scan screen, the evidence panel, the "Scan your own bill" form and the interface strings |
+| `src/ai/` | The extraction step (D-025): a rule-based extractor, replay of recorded model output and the guard that keeps only quotes found word for word in the text. Candidates only; they never confirm a link |
 | `scripts/` | The command-line checks (`validate:data`, `check:copy`, `check:repo`, `check:dist`) and a one-off worksheet script |
+| `scripts/ai/`, `scripts/mcp/` | Development tools that never reach the built site (D-025): the offline model extraction run, and an MCP server that fetches official records from GovInfo, the National Law Information Center, the National Assembly Open API and BigKinds (metadata only). Keys come from environment variables |
 | `tests/` | Unit, component and property tests, and the synthetic fixture cases |
 | `.kiro/` | Specs, steering files and hooks |
 | `docs/` | The decision log, deploy runbook, handoff note, how Kiro was used, and the accessibility check sheet |
@@ -94,7 +96,9 @@ described in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (draft).
   `npm run dev:fixtures`.
 - **Open-source libraries.** React and React DOM (MIT), zod (MIT) and diff (BSD-3-Clause)
   are in the app. Vite, Vitest, TypeScript, tsx, fast-check, Testing Library and jsdom
-  build and test it. The list is in `package.json` and `package-lock.json`.
+  build and test it. The development tools under `scripts/ai/` and `scripts/mcp/` use the
+  AWS SDK Bedrock Runtime client (Apache-2.0) and the MCP TypeScript SDK (MIT); neither is in
+  the built site. The list is in `package.json` and `package-lock.json`.
 
 The rights wording for the texts and news excerpts above is under "License".
 
@@ -115,6 +119,6 @@ See [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (draft).
 
 ## Team and roles
 
-Contributors are named by GitHub account only (seunghow, lifeiscabaret). The "Team and
+Contributors are named by GitHub account only (seunghow, lifeiscabaret, kyk02405). The "Team and
 roles" section of [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) lists who did what, with commit
 hashes and paths, and says what the repository does not show.
