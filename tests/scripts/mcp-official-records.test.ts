@@ -86,7 +86,7 @@ describe("keys never leave the server", () => {
   it("assembly_bill redacts KEY and keeps the JSON rows", async () => {
     const { f, calls } = fakeFetch(() => ({ body: JSON.stringify({ rows: [{ BILL_NO: "2205453" }] }), type: "application/json" }));
     const r = await callTool("assembly_bill", { billNo: "2205453" }, deps(f));
-    expect(calls[0]!.url).toContain("/portal/openapi/nzmimeepazxkubdpn?KEY=ASSEMBLYKEY123");
+    expect(calls[0]!.url).toContain("/portal/openapi/TVBPMBILL11?KEY=ASSEMBLYKEY123");
     expect(calls[0]!.url).toContain("AGE=22&BILL_NO=2205453");
     expect(r.content[0]!.text).not.toContain("ASSEMBLYKEY123");
     expect(payload(r).data.rows[0].BILL_NO).toBe("2205453");

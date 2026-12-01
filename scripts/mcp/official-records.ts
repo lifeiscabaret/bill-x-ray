@@ -25,7 +25,10 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 
 export const SERVER_NAME = "bill-xray-official-records";
 export const SERVER_VERSION = "0.1.0";
-export const DEFAULT_ASSEMBLY_BILL_SERVICE = "nzmimeepazxkubdpn";
+// TVBPMBILL11 (의안정보 통합) lists member bills and committee alternatives alike. The first
+// default, nzmimeepazxkubdpn, lists member bills only: called live on 2026-12-01 it found
+// 2205453 but answered "해당하는 데이터가 없습니다" for the committee alternative 2215103.
+export const DEFAULT_ASSEMBLY_BILL_SERVICE = "TVBPMBILL11";
 export const DEFAULT_BIGKINDS_API_URL = "https://tools.kinds.or.kr/search/news";
 export const DEFAULT_MAX_CHARS = 20_000;
 const SECRET_PARAMS = ["KEY", "OC", "api_key", "access_key"];
@@ -92,7 +95,7 @@ export const TOOLS: readonly ToolDef[] = [
   {
     name: "assembly_bill",
     description:
-      "Look up a Korean National Assembly bill by its 7-digit bill number on the 열린국회정보 Open API (needs ASSEMBLY_OPEN_API_KEY). Returns the raw JSON rows.",
+      "Look up a Korean National Assembly bill by its 7-digit bill number on the 열린국회정보 Open API (needs ASSEMBLY_OPEN_API_KEY): member bills and committee alternatives, with proposal and decision dates and the detail page link. Returns the raw JSON rows.",
     inputSchema: {
       type: "object",
       properties: {
