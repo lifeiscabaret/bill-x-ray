@@ -47,11 +47,12 @@ Proposed on 2026-11-22 for the mockup build. Change the stack here, not ad hoc i
 - `npm run ingest -- --research <dir>`: research ingest; writes `data/cases/`, `docs/load-report.md` and `docs/DECISIONS.md`. Deferred until the app runs (D-020); demo cases go into `data/` directly
 - `npm run build`: static build into `dist/`
 
-## Deployment (D-018)
-Only `dist/` goes online, uploaded by a person to the company's Cloudflare account at its
-default address, with no domain bought. Agents never sign up or deploy. After each
-deployment, check that the live HTML has no `beacon.min.js` or `cloudflareinsights`; if it
-does, turn Web Analytics off. The site stays up until 2027-02-04 KST.
+## Deployment (D-018, D-026)
+Only `dist/` goes online, uploaded by a person to the company AWS account and served at
+https://bx.sedaily.ai through CloudFront (D-026 replaced the Cloudflare default address of
+D-018). Agents never sign up or deploy. After each deployment, check that the live HTML has
+no `beacon.min.js` or `cloudflareinsights` and that its SHA-256 matches `dist/index.html`.
+The site stays up until 2027-02-04 KST.
 
 ## Hooks
 Hooks start as agent prompts. When the script a hook needs exists, switch that hook to a

@@ -85,9 +85,9 @@ the UI is distinctive and functional enough. Two countries in one app is not Ske
   the company's representative (`docs/DECISIONS.md` D-007).
 - Code license: MIT, copyright holder Seoul Economic Daily (D-005).
 - The Korean sample stays in the demo only if its evidence is confirmed under D-006.
-- Deployment (D-018): only `dist/`, uploaded directly to the company's Cloudflare account at
-  its default address, with no domain, kept until the award announcement (2027-02-04 KST).
-  A person signs up and deploys after the internal sign-off. Agents never sign up or
+- Deployment (D-018, D-026): only `dist/`, uploaded by a person to the company AWS account and
+  served at https://bx.sedaily.ai through CloudFront, kept until the award announcement
+  (2027-02-04 KST). A person deploys after the internal sign-off. Agents never sign up or
   deploy.
 - Order of work (D-020): the `tasks.md` files of data-contract and scan-screen first, then
   implementation. research-ingest waits until the app runs.
