@@ -21,11 +21,13 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     the 44 of the enacted law, the engine gives the same root or no-root as the Python
     prototype for all 41, in 0.7 s (the prototype took 23 s).
 
-- [ ] 2. Official sources and units
+- [x] 2. Official sources and units
   - Writes: `data/sources/`, `scripts/align/units.ts`, `scripts/align/sources.ts`,
     `scripts/align/fetch.ts`, `tests/scripts/align-units.test.ts`
-  - [ ] 2.1 (person, role A) Run `npm run align:fetch` (needs `LAW_GO_KR_OC`); it writes the
+  - [x] 2.1 (person, role A) Run `npm run align:fetch` (needs `LAW_GO_KR_OC`); it writes the
     five raw documents and `manifest.json` with URL, KST date and SHA-256 into `data/sources/`
+    Done by role A on 2026-12-01 (`4210828`). The five files are byte for byte the ones of the
+    earlier test fetch, and `align:build` on them changed nothing in `data/alignment/`.
   - [x] 2.2 Splitters for the three formats into units (anchor, title, text)
   - Done when: KR bill gives 41 articles, KR law 44, P.L. 116-94 SEC. 503 is one unit,
     and a hash mismatch fails the script.
@@ -35,7 +37,7 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     fixed: a 제31조 title that wraps onto the next line ended the bill at 제30조, and the
     appropriations divisions of P.L. 116-94 write `Sec. 101.` and were not split at all.
 
-- [ ] 3. Build script and demo
+- [x] 3. Build script and demo
   - Depends on: 1, 2 · Writes: `scripts/align/run.ts`, `scripts/align/build.ts`,
     `scripts/align/demo.ts`, `data/alignment/`, `package.json` (scripts)
   - [x] 3.1 Write the Alignment_File of each sample, linking `verifiedPathId` from the case
