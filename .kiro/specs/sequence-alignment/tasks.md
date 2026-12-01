@@ -64,6 +64,12 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     Not yet run in Kiro IDE (role A).
 
 - [ ] 5. Worker for pasted texts
-  - Depends on: 1 · Writes: `src/compare/align.worker.ts`
+  - Depends on: 1 · Writes: `src/compare/align.worker.ts`, `src/compare/alignClient.ts`,
+    `tests/compare/align.worker.test.ts`
   - Done when: a 20-million-cell input returns without blocking the page in a real
     browser, and a larger one returns `too_costly`.
+  - Result (2026-12-01): unit tests for the worker's handler, the answer, the 5 s time
+    limit and a missing Worker. In a throwaway Vite build opened in WebKit (Safari's engine),
+    the worker found 제18조 for the 제15조 span in 89 ms while a page timer kept running, and
+    a 36-million-cell input came back `too_costly`. Not yet timed at 20 million cells, and
+    not yet wired into "Scan your own bill" (role A, screen work).
