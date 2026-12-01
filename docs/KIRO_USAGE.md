@@ -36,13 +36,13 @@ that was not used says "not used". Nothing here is claimed for something that wa
 | Topic the rules ask about | Status | Where to check |
 |---|---|---|
 | Kiro Crew | Used. Its chats are driven through Kiro CLI | The Kiro Crew section below; the commits listed there |
-| Kiro IDE | No record of use. Local Kiro IDE logs on the machine used hold no mention of this repository or of its hooks | Nothing in the repository; see "Agent hooks" |
+| Kiro IDE | Used on 2026-11-30 by a team member (kyk02405) to check the four hooks and the MCP server | Records and screenshots kept outside the repository; see "Agent hooks" and "MCP in Kiro IDE" |
 | Kiro CLI directly, Kiro Web | No separate record | None |
 | Custom agents | One read-only agent defined on 2026-11-27 (D-025): `source-verifier`. Defined, run not confirmed. The Kiro Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents) | `.kiro/agents/source-verifier.md`; see "Branch feat/ai-mcp-kiro" |
-| Agent hooks | Four hooks defined, all command actions. Defined, run not confirmed | `.kiro/hooks/*.json`; see "Agent hooks" |
+| Agent hooks | Four hooks defined, all command actions. Each started in Kiro IDE on an agent edit and was logged as completed on 2026-11-30; the command results were not recorded | `.kiro/hooks/*.json`; see "Agent hooks" |
 | Spec-driven development | Used. Three specs: all have requirements, two have a design and a task list | `.kiro/specs/`; see "Spec-driven development" |
 | Steering docs | Used. Seven steering files | `.kiro/steering/`; see "Steering docs" |
-| MCP | One development server defined on 2026-11-27 (D-025): `bill-xray-official-records`. Tested over a fake network and an in-memory MCP client; not yet started by Kiro and never called against the live sources | `.kiro/settings/mcp.json`, `scripts/mcp/official-records.ts`; see "Branch feat/ai-mcp-kiro" |
+| MCP | One development server defined on 2026-11-27 (D-025): `bill-xray-official-records`. Tested over a fake network and an in-memory MCP client. Started by Kiro IDE on 2026-11-30, connected and listed its tools; no tool was called from Kiro IDE | `.kiro/settings/mcp.json`, `scripts/mcp/official-records.ts`; see "MCP in Kiro IDE" and "Branch feat/ai-mcp-kiro" |
 | Property-based testing | Used. fast-check runs in thirteen test files | `git grep -l fast-check -- tests`; see "Property-based testing" |
 | Kiro powers | Not used | No power is configured in the repository |
 
@@ -156,15 +156,41 @@ when the script it needed existed, so that it stops using agent credits.
 | `ui-wording-check` | `src/ui/` components, `src/i18n/` | `npm run --silent check:copy` | `6ce6f06` | `b5ddbd9` |
 | `publish-guard` | internal research and handover material, environment files | `npm run --silent check:repo` | `6ce6f06` | `69c411f` |
 
-**Status of all four: defined, run not confirmed.** Kiro Crew does not run a project's hooks
-(the product owner, and a Kiro Crew notice that a worker chat saw), so the Kiro Crew chats
-could not have started them. The scripts behind the four commands were run by hand in the
-chats, and the task reports record those runs. No record was found that any hook started in
-Kiro IDE: the search covered Kiro IDE's local logs and data, Kiro CLI's local data and part
-of the user's `.kiro` folder on the machine used. The newest Kiro IDE log folder there is
-dated 2026-11-07, before this repository existed. The check in Kiro IDE is a task for a team
-member (D-024) and is described in `docs/HANDOFF.md`. This section is updated when it is
-done.
+**Status of all four: each started in Kiro IDE and was logged as completed; whether each
+check passed was not recorded.** Kiro Crew does not run a project's hooks, so the Kiro Crew
+chats could not have started them; the scripts behind the four commands were run by hand in
+those chats, and the task reports record those runs.
+
+The check in Kiro IDE (D-024, steps in `docs/HANDOFF.md`) was done by kyk02405 on
+2026-11-30 on their own computer. The Agent Hooks panel listed all four with `PostFileSave`.
+The Kiro agent then edited files six times, and each edit started one hook, which Kiro's
+session record logged as `ContextualHookInvoked`, `hookActionType=runCommand`,
+`status=completed`:
+
+| Time (KST) | Hook | Agent edit |
+|---|---|---|
+| 11:17:08 | `ui-wording-check` | blank line at the end of `src/ui/App.tsx` |
+| 11:19:08 | `evidence-gate-check` | blank line at the end of `src/contract/index.ts` |
+| 11:19:13 | `research-data-check` | a test file created in `data/verification/` |
+| 11:19:16 | `research-data-check` | second edit of that file |
+| 11:19:19 | `publish-guard` | a test environment file created |
+| 11:19:27 | `publish-guard` | second edit of that file |
+
+Hooks were paired with edits by time order. The Output panel shows the same six
+`ContextualHookInvoked` lines without hook names. This Kiro version kept neither the exit
+code nor the printed lines of the hook commands, in the Output panel or on disk, so this
+file does not claim that any check passed. A save made by hand in the editor was not tried.
+The test files were not committed. The screenshots and the event list are kept outside the
+repository.
+
+## MCP in Kiro IDE
+
+On 2026-11-30 at 20:24 KST, after a full restart of Kiro IDE with this repository open,
+the MCP Servers panel showed `bill-xray-official-records` with a green check, and Kiro's MCP
+log recorded `mcp.connect.ok` and `mcp.listTools.ok` (kyk02405, screenshots kept outside the
+repository). Before `main` held `.kiro/settings/mcp.json` on that computer the panel was
+empty. No tool of the server was called from Kiro IDE, and a connection does not show that
+the keys are valid; the live calls are the ones listed under "Branch feat/ai-mcp-kiro".
 
 ## Kiro Crew
 
@@ -176,7 +202,8 @@ commits can be checked here.
 it, so the Kiro Crew chats ran through Kiro CLI. `kiro-cli` 3.1.0 is installed on the
 machine used. The harness set in this Kiro Crew's configuration today is KAS, described in
 the documentation as kiro-cli's v3 engine. Its setting on 2026-11-22 and 2026-11-23 was not
-checked. There is no separate record of Kiro IDE or Kiro Web use.
+checked. Kiro IDE was used once, for the hook and MCP check below; there is no record of
+Kiro Web use.
 
 **Phase 1, 2026-11-22 to the morning of 2026-11-23.** One Kiro Crew chat did the work
 directly, with no conductor and no worker chats. That covers the repository start
@@ -288,6 +315,8 @@ by unit:
   `0b2816b` (the Kiro IDE hook check in `docs/HANDOFF.md` driven through the agent, and the
   matching sentence in this file) and `ede847e` (the accessibility check sheet starts the
   app with `npm run dev:fixtures`).
+- Ran the Kiro IDE check of the four hooks and the MCP server on 2026-11-30 (see "Agent
+  hooks" and "MCP in Kiro IDE"); the records are kept outside the repository.
 - Nothing else is claimed for this account.
 
 ## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
@@ -302,7 +331,7 @@ Each commit ran the full checks: `npm test`, `validate:data`, `check:copy`, `che
 | `4d5fcdf` | `src/ai/`: the extractor interface, a rule-based extractor, replay of recorded output and the guard that drops any proposal whose quote is not in the text word for word or that claims a value its quote does not contain | Unit and property tests |
 | `68c340b` | `scripts/ai/extract.ts`: the offline model run (Bedrock Converse behind an injectable client), strict reply parsing, the same guard, quotes of other outlets never written (D-016) | Tests with a fake model. Never run against a model |
 | `2d78d72` | `src/ui/CandidateList.tsx`: step 1 (extractor) and step 2 (evidence gate) side by side in the promise section of "Scan your own bill"; a candidate always reads "Not verified", a dropped proposal reads "Blocked" | Component tests. Not checked in a browser |
-| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Called live on 2026-11-30 through an MCP client script (not Kiro IDE): `assembly_bill`, `bigkinds_search`, `law_search` and `law_text` answered with HTTP 200. `assembly_bill` with the default service code found the member bill 2205453 but not the committee alternative 2215103. Not yet started by Kiro IDE |
+| `7734ec5` | `scripts/mcp/official-records.ts` and `.kiro/settings/mcp.json`: GovInfo, law.go.kr, 열린국회정보 and BigKinds (metadata only) tools; keys from the environment, hidden in every result | Tests over a fake network and an in-memory MCP client. Called live on 2026-11-30 through an MCP client script (not Kiro IDE): `assembly_bill`, `bigkinds_search`, `law_search` and `law_text` answered with HTTP 200. `assembly_bill` with the default service code found the member bill 2205453 but not the committee alternative 2215103. Started by Kiro IDE on 2026-11-30 without a tool call (see "MCP in Kiro IDE") |
 | `0340c5c` | `.kiro/agents/source-verifier.md`: read-only custom agent over the MCP server, no file writes and no shell | Not run |
 | `1064609` | First scene: version nodes drawn above the clause nodes stacked on them at scanner position 0 (D-013 geometry unchanged) | Rule test on `styles.css`. Not checked in a browser |
 | `ee8aca2` | `law_text` keeps the article text that the law.go.kr XML holds in CDATA; before the fix the first live call returned the body but no match | A test with a synthetic body, then the live call above |
@@ -317,17 +346,13 @@ the last rule of `styles.css`. The new code was changed to fit them; the tests w
 
 - **Custom agents:** one is defined (`source-verifier`, above) and has not been run. The Kiro
   Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents).
-- **MCP:** one development server is defined (above). Kiro has not started it yet, and it
-  needs keys and a one-time approval of their variable names in Kiro's "Mcp Approved Env
-  Vars" setting.
 - **Kiro powers:** not used.
-- **Kiro IDE and Kiro Web:** no record of use (see "Agent hooks" and the Kiro Crew section).
+- **Kiro Web:** no record of use.
 
 ## To update
 
-- Whether the four hooks run in Kiro IDE (a team member, D-024; see `docs/HANDOFF.md`).
-  Until then each hook is "defined, run not confirmed".
-- The first live start of the MCP server in Kiro and the first `source-verifier` run, with the
+- Whether each hook command passes when Kiro IDE starts it (the exit code was not recorded).
+- The first tool call through the MCP server from Kiro and the first `source-verifier` run, with the
   tool results kept outside the repository.
 - The first offline model run of `scripts/ai/extract.ts`, its model id and date, and a measured
   comparison with the rule-based extractor on sentences a person labelled.
