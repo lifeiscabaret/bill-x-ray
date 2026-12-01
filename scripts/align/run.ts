@@ -35,6 +35,9 @@ export interface ClauseResult {
   searched: (DocRef & { units: number })[];
   result: "root_found" | "no_root";
   to: (DocRef & { anchor: string }) | null;
+  /** Position of the root among the units of its own document (0-based), so a screen can show
+   * where in the document it sits; null when no root. */
+  toIndex: number | null;
   spans: { from: [number, number]; to: [number, number] } | null;
   segments: AlignSegment[];
   /** Source and root text of the spans, for the screen; null when no root. */
@@ -55,7 +58,14 @@ export interface AlignmentFile {
   engine: { name: "smith-waterman"; version: "1"; tokens: string };
   note: string;
   clauses: ClauseResult[];
-  maps: { from: DocRef; searched: DocRef & { units: number }; rows: MapRow[] }[];
+  maps: { from: DocRef; searched: DocRef & { units: number }; rows: MapRow[]; units: MapUnits }[];
+}
+
+/** Every unit on both sides in document order, with its length in characters, so a screen can
+ * draw both documents to scale. Titles come from the splitter; the engine never reads them. */
+export interface MapUnits {
+  from: { anchor: string; chars: number }[];
+  to: { anchor: string; title: string; chars: number }[];
 }
 
 // The build reads whole public laws; the browser limit is lower (design §5).
@@ -103,11 +113,12 @@ export function runTrace(t: Trace, sources: Map<string, LoadedSource>, c: Case |
   if (!r.ok) throw new Error(`${t.from.anchor}: ${r.reason}`);
   const from = { ...ref(src), anchor: unit.anchor };
   const searched = targets.map((s) => ({ ...ref(s), units: s.units.length }));
-  if (r.result === "no_root") return { from, searched, result: "no_root", to: null, spans: null, segments: [], texts: null, verifiedPathId: null };
+  if (r.result === "no_root") return { from, searched, result: "no_root", to: null, toIndex: null, spans: null, segments: [], texts: null, verifiedPathId: null };
   const hit = all[r.index];
   const to = { ...ref(hit.s), anchor: hit.u.anchor };
+  const toIndex = hit.s.units.indexOf(hit.u);
   return {
-    from, searched, result: "root_found", to, spans: r.spans, segments: r.segments ?? [],
+    from, searched, result: "root_found", to, toIndex, spans: r.spans, segments: r.segments ?? [],
     texts: { from: unit.text.slice(r.spans.from[0], r.spans.from[1]), to: hit.u.text.slice(r.spans.to[0], r.spans.to[1]) },
     verifiedPathId: verifiedPath(c, from, to),
   };
@@ -120,7 +131,11 @@ export function runMap(m: MapSpec, sources: Map<string, LoadedSource>): Alignmen
     if (!r.ok || r.result === "no_root") return { anchor: u.anchor, title: u.title, result: "no_root", to: null, toTitle: null };
     return { anchor: u.anchor, title: u.title, result: "root_found", to: r.anchor, toTitle: dst.units[r.index].title };
   });
-  return { from: ref(src), searched: { ...ref(dst), units: dst.units.length }, rows };
+  const units: MapUnits = {
+    from: src.units.map((u) => ({ anchor: u.anchor, chars: [...u.text].length })),
+    to: dst.units.map((u) => ({ anchor: u.anchor, title: u.title, chars: [...u.text].length })),
+  };
+  return { from: ref(src), searched: { ...ref(dst), units: dst.units.length }, rows, units };
 }
 
 export function readCase(caseId: string, root = "."): Case | null {

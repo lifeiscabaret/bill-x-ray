@@ -54,7 +54,7 @@ describe("language toggle", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
     await userEvent.click(screen.getByRole("button", { name: "Language: 한국어" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.explore.headline);
-    expect(screen.getByRole("button", { name: ko.explore.tab.cases })).toBeTruthy();
+    expect(screen.getByRole("link", { name: ko.explore.nav.cases })).toBeTruthy();
     expect(document.documentElement.lang).toBe("ko");
     await userEvent.click(screen.getByRole("button", { name: "언어: English" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
@@ -73,6 +73,6 @@ describe("language toggle", () => {
     const { container } = render(<LanguageRoot start="en" />);
     const focusable = [...container.querySelectorAll<HTMLElement>("button, input, a[href], [tabindex]:not([tabindex='-1'])")];
     expect(focusable.at(-1)?.className).toBe("language-toggle");
-    expect(focusable[0]?.closest(".explore__tabs")).not.toBeNull();
+    expect(focusable[0]?.closest(".topbar")).not.toBeNull();
   });
 });
