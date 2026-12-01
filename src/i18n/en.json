@@ -3,6 +3,8 @@
     "heading": "Same number. Different body.",
     "tagline": "Follow the clause, not just the bill number.",
     "modes": "Mode",
+    "language": "Language",
+    "otherLanguage": "한국어",
     "reduceMotion": "Reduce motion",
     "error": "Something went wrong reading this case",
     "sampleFailed": "This sample did not pass its checks",
@@ -316,5 +318,97 @@
         "no_reference": "The proposal names no bill number and no law name."
       }
     }
+  },
+  "explore": {
+    "brand": "BILL X-RAY",
+    "headline": "A law passed. Did the clause everyone argued about make it in?",
+    "lede": "Bill numbers change from stage to stage, and one number can carry a different body. Bill X-Ray follows the words of a clause instead, with the sequence alignment biologists use to find a gene after it mutates and moves.",
+    "tabsLabel": "Screens",
+    "tab": {
+      "questions": "Ask about a clause",
+      "news": "Start from a news sentence",
+      "map": "Map of the whole bill",
+      "cases": "Case details and your own bill"
+    },
+    "questionsLabel": "Questions",
+    "q": {
+      "kr15": "The original Semiconductor Special Act's power and water support clause: did it make it into the final law?",
+      "kr15Tag": "Korea · the number changed three times",
+      "kr34": "Its working-hours exemption for R&D staff: did that make it in?",
+      "kr34Tag": "Korea · the clause in the headlines",
+      "us2": "U.S. H.R. 748 set out to repeal a health-coverage tax. Where did that become law?",
+      "us2Tag": "United States · same number, different body"
+    },
+    "step": {
+      "source": "The clause we trace",
+      "engine": "What the alignment found",
+      "check": "Human check"
+    },
+    "verdict": {
+      "carried": "In the final text",
+      "carried_changed": "In the final text, worded differently",
+      "separate_law": "Same words, in a separate law",
+      "not_found": "Not found in this final version"
+    },
+    "engine": {
+      "found": "Aligned against all {units} units, one by one: the same root is {anchor} of {doc}.",
+      "none": "No stretch of text continues into any of the {units} units of {doc}.",
+      "numberChanged": "The number moved from {from} to {to}. Searching by number would have missed it."
+    },
+    "check": {
+      "confirmedLabel": "Confirmed.",
+      "confirmed": "Two people each opened the official pages and found the same words.",
+      "absence": "Two people each searched the whole final text for {terms} and found none.",
+      "none": "No person has checked this pair: it is an engine candidate.",
+      "row": "{doc} · {anchor}",
+      "roles": "role {a} {aDate} · role {b} {bDate}",
+      "open": "Open the official text"
+    },
+    "ladder": {
+      "title": "The two official texts, side by side",
+      "side": "{doc} {anchor}",
+      "nothing": "(nothing)",
+      "legend": "Plain text is the same in both. Red was in the first text, green is in the second."
+    },
+    "missing": "No engine result for this question.",
+    "news": {
+      "intro": "AI reads a Seoul Economic Daily sentence and proposes which provision it is about. The alignment then finds that provision in the official bill and checks it against the final law. The AI's reading is a proposal; the official text and the human check are the record.",
+      "source": "{publisher} · {date}",
+      "open": "Open the article",
+      "quoteWithheld": "The sentence is longer than 200 characters, so it is not quoted here.",
+      "reportSays": "The report says",
+      "inBill": "In the original bill",
+      "inLaw": "In the final law",
+      "claim": {
+        "included": "{provision}: included",
+        "not_included": "{provision}: not included",
+        "changed": "{provision}: changed",
+        "unclear": "{provision}: not clear"
+      },
+      "located": "{anchor} {title}",
+      "notLocated": "The engine found no matching article",
+      "finalRoot": "Its root is {anchor}",
+      "finalNone": "No root found",
+      "relation": {
+        "same": "Confirmed: the report and the official record point the same way",
+        "different": "Confirmed record differs from the report"
+      },
+      "checked": "Confirmed by two people",
+      "candidate": "Engine candidate, not yet checked by a person",
+      "run": "AI run: {model}, {date}. The screen shows this recorded run."
+    },
+    "map": {
+      "intro": "Every one of the {total} articles of {from}, aligned against {to} by the engine.",
+      "stats": "Root found: {found} · kept their number: {kept} · no root found: {none} · pairs checked by two people: {checked}",
+      "caption": "Articles of the original bill and their roots in the final law",
+      "colFrom": "Original {doc}",
+      "colTo": "Final {doc}",
+      "colCheck": "Check",
+      "noRoot": "No root found",
+      "sameNumber": "same number",
+      "checked": "Confirmed",
+      "candidate": "Engine candidate"
+    },
+    "note": "Engine and AI results are candidates. \"Confirmed\" appears only where two people opened the official pages and found the same words. No scores are shown."
   }
 }

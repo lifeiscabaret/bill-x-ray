@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./ui/App";
+import { LanguageRoot } from "./ui/LanguageRoot";
 import "./ui/styles.css";
 
 // Reduced motion starts from the operating system's setting; the "Reduce motion" toggle in
@@ -10,6 +10,6 @@ document.documentElement.dataset.motion = reduce ? "reduce" : "full";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <LanguageRoot />
   </StrictMode>,
 );

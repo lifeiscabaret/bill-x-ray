@@ -232,6 +232,11 @@ export interface CheckOptions {
   /** Number of case files the repository holds; fewer cases found in dist/ is a finding. */
   expectedCases?: number;
   limits?: Limits;
+  /**
+   * Hosts of the Seoul Economic Daily article links in data/news/ (D-028). The explorer links to
+   * the articles it quotes; any other host stays a finding.
+   */
+  newsHosts?: readonly string[];
 }
 export interface CheckResult {
   findings: Finding[];
@@ -239,7 +244,7 @@ export interface CheckResult {
 }
 
 export function checkDist(files: readonly DistFile[], options: CheckOptions): CheckResult {
-  const { matcher, extra = [], referenceDate, expectedCases = 0, limits = LIMITS } = options;
+  const { matcher, extra = [], referenceDate, expectedCases = 0, limits = LIMITS, newsHosts = [] } = options;
   const findings: Finding[] = [];
   const add = (f: Finding) => void findings.push(f);
   const internal = new RegExp(matcher);
@@ -251,7 +256,7 @@ export function checkDist(files: readonly DistFile[], options: CheckOptions): Ch
 
   // (f) case data found in the bundle
   const cases: { found: FoundCase; model: Case | null }[] = [];
-  const hosts = new Set<string>();
+  const hosts = new Set<string>(newsHosts.map((h) => h.toLowerCase()));
   for (const f of files) {
     for (const found of findCases(f)) {
       const result = parseCase(found.value, { referenceDate, origin: "bundled" });
@@ -395,6 +400,35 @@ const today = (): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+/**
+ * Hosts of the article links in data/news/*.json, for own-outlet articles only (D-016, D-028).
+ * A file that does not read as a news trace gives no host, so nothing is allowed by accident.
+ */
+export function readNewsHosts(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const out = new Set<string>();
+  for (const name of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+    let doc: unknown;
+    try {
+      doc = JSON.parse(readFileSync(join(dir, name), "utf8"));
+    } catch {
+      continue;
+    }
+    const articles = (doc as { articles?: unknown }).articles;
+    if (!Array.isArray(articles)) continue;
+    for (const a of articles as { url?: unknown; publisher?: unknown }[]) {
+      if (typeof a.url !== "string" || !/^(서울경제|Seoul Economic Daily)$/.test(String(a.publisher))) continue;
+      try {
+        const host = new URL(a.url).hostname.toLowerCase();
+        if (host === "sedaily.com" || host.endsWith(".sedaily.com")) out.add(host);
+      } catch {
+        // not a URL
+      }
+    }
+  }
+  return [...out].sort();
+}
+
 export interface RunOptions {
   root?: string;
   limits?: Limits;
@@ -434,7 +468,7 @@ export function run(argv: string[], env: Record<string, string | undefined>, o: 
   const casesDir = join(root, "data", "cases");
   const expectedCases = o.expectedCases ?? (existsSync(casesDir) ? readdirSync(casesDir).filter((n) => n.endsWith(".json")).length : 0);
   const files = readDist(dir, limits);
-  const { findings, casesFound } = checkDist(files, { matcher, extra, referenceDate: today(), expectedCases, limits });
+  const { findings, casesFound } = checkDist(files, { matcher, extra, referenceDate: today(), expectedCases, limits, newsHosts: readNewsHosts(join(root, "data", "news")) });
 
   let err = "";
   for (const f of findings) {
