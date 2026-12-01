@@ -7,16 +7,19 @@ the `scan-screen` plan: one top-level task is one working session, finished when
 
 ## Tasks
 
-- [ ] 1. Engine
+- [x] 1. Engine
   - Writes: `src/compare/align.ts`, `tests/compare/align.test.ts`,
     `tests/compare/align.properties.test.ts`
-  - [ ] 1.1 `tokenize` with offset map (design §2)
-  - [ ] 1.2 Smith-Waterman with start tracking, two rows (design §3)
-  - [ ] 1.3 `findRoot(source, units, limits)` with the root rule and limits (§4, §5)
-  - [ ] 1.4 `segmentsOf` on top of `compareTexts` (§6)
-  - [ ] 1.5 Properties 1 to 6 of design §8
+  - [x] 1.1 `tokenize` with offset map (design §2)
+  - [x] 1.2 Smith-Waterman with start tracking, two rows (design §3)
+  - [x] 1.3 `findRoot(source, units, limits)` with the root rule and limits (§4, §5)
+  - [x] 1.4 `segmentsOf` on top of `compareTexts` (§6)
+  - [x] 1.5 Properties 1 to 6 of design §8
   - Done when: unit tests and properties pass, and the module imports nothing from
     `src/contract/`, the DOM or Node.
+  - Result (2026-12-01): 17 tests pass. On the 41 articles of the original Korean bill against
+    the 44 of the enacted law, the engine gives the same root or no-root as the Python
+    prototype for all 41, in 0.7 s (the prototype took 23 s).
 
 - [ ] 2. Official sources and units
   - Writes: `data/sources/`, `scripts/align/units.ts`, `tests/scripts/align-units.test.ts`
