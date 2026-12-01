@@ -1,0 +1,424 @@
+{
+ "caseId": "kr-semiconductor-special-act",
+ "engine": {
+  "name": "smith-waterman",
+  "version": "1",
+  "tokens": "ko-char"
+ },
+ "note": "Engine candidates from local sequence alignment. A pair reads as checked only when verifiedPathId names a path that passed the two-role recheck.",
+ "clauses": [
+  {
+   "from": {
+    "documentId": "2205453",
+    "versionId": "original",
+    "anchor": "제15조"
+   },
+   "searched": [
+    {
+     "documentId": "법률 제21337호",
+     "versionId": "promulgated",
+     "units": 44
+    }
+   ],
+   "result": "root_found",
+   "to": {
+    "documentId": "법률 제21337호",
+    "versionId": "promulgated",
+    "anchor": "제18조"
+   },
+   "spans": {
+    "from": [
+     2,
+     192
+    ],
+    "to": [
+     2,
+     243
+    ]
+   },
+   "segments": [
+    [
+     "same",
+     "정부는 반도체산업의 발전을 위한 산업기반시설(천재지변 등 사고가 발생할 경우를 대비한 이중화 시설을 포함한다)의 원활한 공급을 위하여 전력망ㆍ용수망ㆍ도로망의 설치ㆍ확충에 "
+    ],
+    [
+     "changed",
+     "관해",
+     "관하여"
+    ],
+    [
+     "same",
+     " 필요한 사항을 "
+    ],
+    [
+     "changed",
+     "전력수급기본계획 ",
+     "「전기사업법」 제25조에 따른 전력수급기본계획, 「수도법」 제4조에 따른 국가수도기본계획 "
+    ],
+    [
+     "same",
+     "및 "
+    ],
+    [
+     "changed",
+     "국가수도기본계획, 국도ㆍ국지도 건설계획에 ",
+     "「도로법」 제6조에 따른 도로건설ㆍ관리계획에 "
+    ],
+    [
+     "same",
+     "각각 "
+    ],
+    [
+     "space",
+     "반영하여야한다.② ",
+     "반영하여야 한다.\n② "
+    ],
+    [
+     "same",
+     "제1항에 따른 "
+    ],
+    [
+     "changed",
+     "산업기반시설 지원에",
+     "산업기반시설의 설치ㆍ확충에"
+    ],
+    [
+     "same",
+     " 필요한 사항은 "
+    ],
+    [
+     "space",
+     "대통령령으로정한다.",
+     "대통령령으로 정한다."
+    ]
+   ],
+   "texts": {
+    "from": "정부는 반도체산업의 발전을 위한 산업기반시설(천재지변 등 사고가 발생할 경우를 대비한 이중화 시설을 포함한다)의 원활한 공급을 위하여 전력망ㆍ용수망ㆍ도로망의 설치ㆍ확충에 관해 필요한 사항을 전력수급기본계획 및 국가수도기본계획, 국도ㆍ국지도 건설계획에 각각 반영하여야한다.② 제1항에 따른 산업기반시설 지원에 필요한 사항은 대통령령으로정한다.",
+    "to": "정부는 반도체산업의 발전을 위한 산업기반시설(천재지변 등 사고가 발생할 경우를 대비한 이중화 시설을 포함한다)의 원활한 공급을 위하여 전력망ㆍ용수망ㆍ도로망의 설치ㆍ확충에 관하여 필요한 사항을 「전기사업법」 제25조에 따른 전력수급기본계획, 「수도법」 제4조에 따른 국가수도기본계획 및 「도로법」 제6조에 따른 도로건설ㆍ관리계획에 각각 반영하여야 한다.\n② 제1항에 따른 산업기반시설의 설치ㆍ확충에 필요한 사항은 대통령령으로 정한다."
+   },
+   "verifiedPathId": "kr-semi-15-to-18"
+  },
+  {
+   "from": {
+    "documentId": "2205453",
+    "versionId": "original",
+    "anchor": "제34조"
+   },
+   "searched": [
+    {
+     "documentId": "법률 제21337호",
+     "versionId": "promulgated",
+     "units": 44
+    }
+   ],
+   "result": "no_root",
+   "to": null,
+   "spans": null,
+   "segments": [],
+   "texts": null,
+   "verifiedPathId": null
+  }
+ ],
+ "maps": [
+  {
+   "from": {
+    "documentId": "2205453",
+    "versionId": "original"
+   },
+   "searched": {
+    "documentId": "법률 제21337호",
+    "versionId": "promulgated",
+    "units": 44
+   },
+   "rows": [
+    {
+     "anchor": "제1조",
+     "title": "목적",
+     "result": "root_found",
+     "to": "제1조",
+     "toTitle": "목적"
+    },
+    {
+     "anchor": "제2조",
+     "title": "정의",
+     "result": "root_found",
+     "to": "제2조",
+     "toTitle": "정의"
+    },
+    {
+     "anchor": "제3조",
+     "title": "국가 및 지방자치단체 등의 책무",
+     "result": "root_found",
+     "to": "제3조",
+     "toTitle": "국가 및 지방자치단체 등의 책무"
+    },
+    {
+     "anchor": "제4조",
+     "title": "다른 법률과의 관계",
+     "result": "root_found",
+     "to": "제4조",
+     "toTitle": "다른 법률과의 관계"
+    },
+    {
+     "anchor": "제5조",
+     "title": "반도체산업경쟁력강화위원회",
+     "result": "root_found",
+     "to": "제9조",
+     "toTitle": "반도체산업경쟁력강화특별위원회"
+    },
+    {
+     "anchor": "제6조",
+     "title": "반도체산업 경쟁력 강화 기본계획의 수립 등",
+     "result": "root_found",
+     "to": "제5조",
+     "toTitle": "반도체산업 경쟁력 강화 기본계획의 수립 등"
+    },
+    {
+     "anchor": "제7조",
+     "title": "반도체산업 경쟁력 강화 실행계획의 수립",
+     "result": "root_found",
+     "to": "제6조",
+     "toTitle": "반도체산업 경쟁력 강화 실행계획의 수립"
+    },
+    {
+     "anchor": "제8조",
+     "title": "반도체 혁신성장지원단",
+     "result": "root_found",
+     "to": "제10조",
+     "toTitle": "반도체혁신성장지원단"
+    },
+    {
+     "anchor": "제9조",
+     "title": "반도체산업의 현황조사 및 발전전망 예측",
+     "result": "root_found",
+     "to": "제7조",
+     "toTitle": "반도체산업의 현황조사 및 발전 전망 예측"
+    },
+    {
+     "anchor": "제10조",
+     "title": "반도체산업 기술개발사업 등의 추진",
+     "result": "root_found",
+     "to": "제16조",
+     "toTitle": "반도체산업 기술개발사업 등의 추진"
+    },
+    {
+     "anchor": "제11조",
+     "title": "반도체산업 경쟁력 강화 및 공급망 안정화 특별회계의 설치",
+     "result": "root_found",
+     "to": "제35조",
+     "toTitle": "반도체산업경쟁력강화특별회계의 설치ㆍ운용ㆍ관리"
+    },
+    {
+     "anchor": "제12조",
+     "title": "일반회계 또는 다른 특별회계 및 기금으로부터의 전입 등",
+     "result": "root_found",
+     "to": "제37조",
+     "toTitle": "일반회계 또는 다른 특별회계 및 기금으로부터의 전입 등"
+    },
+    {
+     "anchor": "제13조",
+     "title": "예산의 이월 등",
+     "result": "root_found",
+     "to": "제38조",
+     "toTitle": "예산의 이월 등"
+    },
+    {
+     "anchor": "제14조",
+     "title": "회계사무의 위탁",
+     "result": "root_found",
+     "to": "제39조",
+     "toTitle": "회계사무의 위탁"
+    },
+    {
+     "anchor": "제15조",
+     "title": "반도체산업 산업기반시설에 대한 지원",
+     "result": "root_found",
+     "to": "제18조",
+     "toTitle": "반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"
+    },
+    {
+     "anchor": "제16조",
+     "title": "반도체 위탁생산 산업발전 등 공급망 안정화에 대한 지원",
+     "result": "no_root",
+     "to": null,
+     "toTitle": null
+    },
+    {
+     "anchor": "제17조",
+     "title": "중소기업 등의 혁신발전 지원",
+     "result": "root_found",
+     "to": "제17조",
+     "toTitle": "중소기업 등의 혁신발전 지원"
+    },
+    {
+     "anchor": "제18조",
+     "title": "국제협력 등의 지원",
+     "result": "no_root",
+     "to": null,
+     "toTitle": null
+    },
+    {
+     "anchor": "제19조",
+     "title": "반도체클러스터의 지정",
+     "result": "root_found",
+     "to": "제11조",
+     "toTitle": "반도체클러스터의 지정"
+    },
+    {
+     "anchor": "제20조",
+     "title": "반도체클러스터 산업기반시설의 조성ㆍ운영 지원",
+     "result": "root_found",
+     "to": "제14조",
+     "toTitle": "반도체클러스터 산업기반시설의 조성ㆍ운영 지원"
+    },
+    {
+     "anchor": "제21조",
+     "title": "반도체클러스터 입주기관 지원",
+     "result": "root_found",
+     "to": "제15조",
+     "toTitle": "반도체클러스터 입주 기업ㆍ기관 등 지원"
+    },
+    {
+     "anchor": "제22조",
+     "title": "반도체클러스터 육성시책",
+     "result": "root_found",
+     "to": "제13조",
+     "toTitle": "반도체클러스터 육성시책"
+    },
+    {
+     "anchor": "제23조",
+     "title": "반도체클러스터의 지정 해제",
+     "result": "root_found",
+     "to": "제12조",
+     "toTitle": "반도체클러스터 지정의 변경 및 해제"
+    },
+    {
+     "anchor": "제24조",
+     "title": "반도체산업 인력의 양성 및 확보",
+     "result": "root_found",
+     "to": "제32조",
+     "toTitle": "반도체산업 인력의 양성 및 확보"
+    },
+    {
+     "anchor": "제25조",
+     "title": "반도체산업 전문인력 양성기관의 지정",
+     "result": "root_found",
+     "to": "제33조",
+     "toTitle": "반도체산업 전문인력 양성기관의 지정"
+    },
+    {
+     "anchor": "제26조",
+     "title": "반도체특성화대학 등의 지정",
+     "result": "root_found",
+     "to": "제34조",
+     "toTitle": "반도체 특성화대학 등의 지정"
+    },
+    {
+     "anchor": "제27조",
+     "title": "세제지원에 관한 특례",
+     "result": "root_found",
+     "to": "제31조",
+     "toTitle": "반도체산업 관련 기업에 대한 세제 지원"
+    },
+    {
+     "anchor": "제28조",
+     "title": "예비타당성조사에 관한 특례",
+     "result": "root_found",
+     "to": "제24조",
+     "toTitle": "예비타당성조사에 관한 특례"
+    },
+    {
+     "anchor": "제29조",
+     "title": "공기업ㆍ준정부기관 사업 예비타당성조사에 관한 특례",
+     "result": "root_found",
+     "to": "제25조",
+     "toTitle": "공기업ㆍ준정부기관 사업 예비타당성조사에 관한 특례"
+    },
+    {
+     "anchor": "제30조",
+     "title": "수도권 입지에 대한 특례",
+     "result": "no_root",
+     "to": null,
+     "toTitle": null
+    },
+    {
+     "anchor": "제31조",
+     "title": "반도체 소재ㆍ부품ㆍ장비 및 시스템반도체 산업 육성과 공급망내재화 촉진에 대한 특례",
+     "result": "root_found",
+     "to": "제29조",
+     "toTitle": "반도체 소재ㆍ부품ㆍ장비 및 시스템반도체 산업 육성과 공급망 내재화 촉진에 관한 특례"
+    },
+    {
+     "anchor": "제32조",
+     "title": "다른 법률에 따른 인ㆍ허가 등의 의제",
+     "result": "root_found",
+     "to": "제26조",
+     "toTitle": "다른 법률에 따른 인ㆍ허가 등의 의제"
+    },
+    {
+     "anchor": "제33조",
+     "title": "반도체산업 기술수출 승인 및 신고 등의 지원",
+     "result": "root_found",
+     "to": "제22조",
+     "toTitle": "반도체산업 기술 수출 승인 및 신고 등의 지원"
+    },
+    {
+     "anchor": "제34조",
+     "title": "근로시간 등에 대한 특례",
+     "result": "no_root",
+     "to": null,
+     "toTitle": null
+    },
+    {
+     "anchor": "제35조",
+     "title": "고용에 대한 지원",
+     "result": "root_found",
+     "to": "제20조",
+     "toTitle": "고용에 대한 재정지원 등"
+    },
+    {
+     "anchor": "제36조",
+     "title": "해외 우수인력의 발굴ㆍ유치 및 특례",
+     "result": "root_found",
+     "to": "제30조",
+     "toTitle": "해외 우수인력의 발굴ㆍ유치에 관한 특례"
+    },
+    {
+     "anchor": "제37조",
+     "title": "병역지정업체 선정 등에 대한 특례",
+     "result": "root_found",
+     "to": "제21조",
+     "toTitle": "병역지정업체 선정 등"
+    },
+    {
+     "anchor": "제38조",
+     "title": "자료 제출 및 검사 등",
+     "result": "root_found",
+     "to": "제41조",
+     "toTitle": "자료 제출 및 검사 등"
+    },
+    {
+     "anchor": "제39조",
+     "title": "권한의 위임 및 위탁",
+     "result": "root_found",
+     "to": "제42조",
+     "toTitle": "권한 등의 위임 및 위탁"
+    },
+    {
+     "anchor": "제40조",
+     "title": "적극행정 면책 특례",
+     "result": "root_found",
+     "to": "제43조",
+     "toTitle": "적극행정 면책 특례"
+    },
+    {
+     "anchor": "제41조",
+     "title": "과태료",
+     "result": "root_found",
+     "to": "제44조",
+     "toTitle": "과태료"
+    }
+   ]
+  }
+ ]
+}

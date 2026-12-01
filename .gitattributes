@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.webp binary
+# Official texts pinned by SHA-256 in data/sources/manifest.json: keep every byte as fetched.
+data/sources/** -text

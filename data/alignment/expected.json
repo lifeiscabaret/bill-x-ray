@@ -1,0 +1,32 @@
+{
+  "note": "Results the team claims for the clause alignment (spec sequence-alignment, Requirement 4.3). align:demo exits 1 when the engine gives anything else. Each claim was first checked by two roles on the official pages.",
+  "traces": [
+    {
+      "caseId": "kr-semiconductor-special-act",
+      "from": { "source": "kr-bill-2205453", "anchor": "제15조" },
+      "search": ["kr-law-21337"],
+      "expect": { "result": "root_found", "anchor": "제18조" }
+    },
+    {
+      "caseId": "kr-semiconductor-special-act",
+      "from": { "source": "kr-bill-2205453", "anchor": "제34조" },
+      "search": ["kr-law-21337"],
+      "expect": { "result": "no_root" }
+    },
+    {
+      "caseId": "us-116-hr748",
+      "from": { "source": "us-hr748-ih", "anchor": "SEC. 2" },
+      "search": ["us-hr748-enr"],
+      "expect": { "result": "no_root" }
+    },
+    {
+      "caseId": "us-116-hr748",
+      "from": { "source": "us-hr748-ih", "anchor": "SEC. 2" },
+      "search": ["us-plaw-116-94"],
+      "expect": { "result": "root_found", "anchor": "Div. N SEC. 503" }
+    }
+  ],
+  "maps": [
+    { "caseId": "kr-semiconductor-special-act", "from": "kr-bill-2205453", "search": "kr-law-21337" }
+  ]
+}

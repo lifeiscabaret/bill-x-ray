@@ -1,0 +1,161 @@
+{
+  "contractVersion": 1,
+  "caseId": "kr-semiconductor-special-act",
+  "title": "Semiconductor Special Act: different number, content carried or not found",
+  "jurisdiction": "KR",
+  "session": "제22대 국회",
+  "documents": [
+    {
+      "documentId": "2205453",
+      "versionId": "original",
+      "localEventLabel": "대안반영폐기",
+      "sourceUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+      "title": "반도체산업 경쟁력 강화 및 혁신성장을 위한 특별법안",
+      "publisher": "국회 의안정보시스템",
+      "sourceKind": "official",
+      "language": "ko"
+    },
+    {
+      "documentId": "2215103",
+      "versionId": "alternative",
+      "localEventLabel": "원안가결",
+      "sourceUrl": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5",
+      "title": "반도체산업 경쟁력 강화 및 지원에 관한 특별법안(대안)",
+      "publisher": "국회 의안정보시스템",
+      "sourceKind": "official",
+      "language": "ko"
+    },
+    {
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "localEventLabel": "제정",
+      "sourceUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+      "title": "반도체산업 경쟁력 강화 및 지원에 관한 특별법",
+      "publisher": "법제처 국가법령정보센터",
+      "sourceKind": "official",
+      "language": "ko"
+    }
+  ],
+  "evidence": [
+    {
+      "evidenceId": "kr-semi-e15",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제15조(반도체산업 산업기반시설에 대한 지원)",
+      "excerpt": "① 정부는 반도체산업의 발전을 위한 산업기반시설(천재지변 등 사고가 발생할 경우를 대비한 이중화 시설을 포함한다)의 원활한 공급을 위하여 전력망ㆍ용수망ㆍ도로망의 설치ㆍ확충에 관해 필요한 사항을 전력수급기본계획 및 국가수도기본계획, 국도ㆍ국지도 건설계획에 각각 반영하여야 한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-01",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-01",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-e34",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제34조(근로시간 등에 대한 특례)",
+      "excerpt": "① 반도체산업에 종사하는 자로서 신상품 또는 신기술의 연구개발 등의 업무에 종사하는 자 중 근로소득 수준, 업무 수행방법 등을 고려하여 필요하다고 인정하는 경우에는 「근로기준법」 등 관련 법령에도 불구하고 당사자 간 서면합의로 근로시간, 휴게와 휴일, 연장ㆍ야간 및 휴일 근로에 관하여 별도의 기준을 적용할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-01",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-01",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-alt-title",
+      "documentId": "2215103",
+      "versionId": "alternative",
+      "anchor": "[2215103]",
+      "excerpt": "[2215103] 반도체산업 경쟁력 강화 및 지원에 관한 특별법안(대안)(산업통상자원중소벤처기업위원장)",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5",
+        "checkedBy": "A",
+        "checkedAt": "2026-11-30",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-01",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2H5C1L2T0K4O1G5F1O7V3B6R8A0X5"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-e18",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제18조(반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충)",
+      "excerpt": "① 정부는 반도체산업의 발전을 위한 산업기반시설(천재지변 등 사고가 발생할 경우를 대비한 이중화 시설을 포함한다)의 원활한 공급을 위하여 전력망ㆍ용수망ㆍ도로망의 설치ㆍ확충에 관하여 필요한 사항을 「전기사업법」 제25조에 따른 전력수급기본계획, 「수도법」 제4조에 따른 국가수도기본계획 및 「도로법」 제6조에 따른 도로건설ㆍ관리계획에 각각 반영하여야 한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-11-30",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-11-30",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    }
+  ],
+  "events": [
+    { "eventId": "kr-semi-ev1", "documentId": "2205453", "versionId": "original", "eventKind": "introduced", "eventDate": "2024-11-11", "evidenceRefs": [] },
+    { "eventId": "kr-semi-ev2", "documentId": "2205453", "versionId": "original", "eventKind": "discarded", "eventDate": "2026-01-29", "evidenceRefs": [] },
+    { "eventId": "kr-semi-ev3", "documentId": "2215103", "versionId": "alternative", "eventKind": "passed", "eventDate": "2026-01-29", "evidenceRefs": [] },
+    { "eventId": "kr-semi-ev4", "documentId": "법률 제21337호", "versionId": "promulgated", "eventKind": "promulgated", "eventDate": "2026-02-10", "evidenceRefs": [] },
+    { "eventId": "kr-semi-ev5", "documentId": "법률 제21337호", "versionId": "promulgated", "eventKind": "effective", "eventDate": "2026-08-11", "evidenceRefs": [] }
+  ],
+  "paths": [
+    {
+      "pathId": "kr-semi-number-1",
+      "from": { "type": "version", "documentId": "2205453", "versionId": "original" },
+      "to": { "type": "version", "documentId": "2215103", "versionId": "alternative" },
+      "kind": "successor_document",
+      "evidenceRefs": ["kr-semi-alt-title"],
+      "reviewState": "confirmed",
+      "note": "The original bill was discarded on 2026-01-29 as reflected in the committee alternative (대안반영폐기)."
+    },
+    {
+      "pathId": "kr-semi-number-2",
+      "from": { "type": "version", "documentId": "2215103", "versionId": "alternative" },
+      "to": { "type": "version", "documentId": "법률 제21337호", "versionId": "promulgated" },
+      "kind": "successor_document",
+      "evidenceRefs": ["kr-semi-alt-title"],
+      "reviewState": "confirmed",
+      "note": "Passed on 2026-01-29 and promulgated on 2026-02-10 as 법률 제21337호. The alternative's body text has not been opened by a person."
+    },
+    {
+      "pathId": "kr-semi-15-to-18",
+      "from": { "type": "clause", "evidenceId": "kr-semi-e15" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-e18" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-e15", "kr-semi-e18"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제15조 of the original bill is 제18조 of the Act, with the plans named by their laws."
+    },
+    {
+      "pathId": "kr-semi-34-not-found",
+      "from": { "type": "clause", "evidenceId": "kr-semi-e34" },
+      "to": { "type": "version", "documentId": "법률 제21337호", "versionId": "promulgated" },
+      "kind": "not_included",
+      "evidenceRefs": ["kr-semi-e34", "kr-semi-e18"],
+      "reviewState": "confirmed",
+      "absenceCheck": {
+        "documentId": "법률 제21337호",
+        "versionId": "promulgated",
+        "scope": "whole_text",
+        "searchedFor": ["근로시간"],
+        "checkedBy": "A",
+        "checkedAt": "2026-11-30",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-11-30"
+      },
+      "note": "Not found in this final version. Role A also searched 근로기준법, with no result."
+    }
+  ],
+  "provenance": ["Two-role recheck of 2026-11-30 and 2026-12-01, recorded in data/verification/kr-semiconductor-special-act.json"]
+}
