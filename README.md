@@ -3,27 +3,53 @@
 **Same number. Different body.**
 **Follow the clause, not just the bill number.**
 
-Bill X-Ray is a tool for legislative reporters and data editors. It compares a bill with
-its later versions and follow-up documents, keeps the path of the bill number and its
-versions apart from the path of each clause, and opens the official source behind every
-line it draws.
+Bill X-Ray is a tool for legislative reporters and data editors. When a law passes, a
+reporter asks one question: did the clause everyone argued about make it into the final
+text? Bill numbers do not answer it. A bill can keep its number and change its whole body
+(U.S. H.R. 748), or change its number three times and keep, change or drop clauses on the
+way (the Korean Semiconductor Special Act: 5 of the 41 articles of the original bill keep
+their number in the enacted law).
+
+**Frankenstein: genome alignment stitched onto law.** Biologists find a gene after it has
+mutated, been renamed and moved to another organism by local sequence alignment
+(Smith-Waterman). Bill X-Ray runs the same alignment on clauses: it finds where a clause
+of an earlier version went in a later document by its text alone, never by its number or
+title, and returns the exact stretch of official text on both sides. A model reads Seoul
+Economic Daily reports (Korean and English, found through BigKinds) and proposes which
+provision a sentence is about; the alignment finds that provision in the official bill;
+two people check the official pages before anything reads as confirmed.
 
 Built at Seoul Economic Daily, founded in 1960.
 
 Submitted by Seoul Economic Daily (Organization)
 
+## For judges: where to check each criterion
+
+| Criterion | What to look at | How to check it yourself |
+|---|---|---|
+| Potential impact | The two cases and the question they answer | `data/cases/`, `data/verification/` (two-role recheck records); live site https://bx.sedaily.ai |
+| Technological implementation (Kiro) | Specs written before code, steering, five hooks, an MCP server, a custom agent, property-based tests | `.kiro/`, [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md); `npx vitest run tests/kiro` checks that every hook command and reference exists |
+| Innovation | Sequence alignment on law, and news claims traced to official clauses | `npm run align:demo` reproduces the four claims below offline, with no keys; spec in `.kiro/specs/sequence-alignment/` |
+| Design | The screen | `npm run dev` |
+| Honesty of results | Where a simple baseline does as well, and what the model gets wrong | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Experiments" |
+
+`npm run align:demo` checks, against official texts pinned by SHA-256 in `data/sources/`:
+the Korean original bill's 제15조 (power and water supply) has its root in 제18조 of the
+enacted law; its 제34조 (working-hours exemption) has no root there; H.R. 748's repeal of
+26 U.S.C. 4980I has no root in the enrolled H.R. 748 (the CARES Act); the same words are
+SEC. 503 of Division N of a separate law, P.L. 116-94. Each of the four was first checked
+by two people on the official pages.
+
 ## Status
 
-Mockup build, state of 2026-11-24.
+State of 2026-12-01.
 
-- The app runs locally (`npm run dev`, http://127.0.0.1:4748). It has the scan screen and
-  the "Scan your own bill" form. With no case data it opens on the form.
-- Tests and checks run offline: `npm test`, `npm run validate:data`, `npm run check:copy`,
-  `npm run check:repo`, `npm run check:dist` and `npm run build`.
-- No demo case is loaded. `data/cases/` and `data/verification/` hold only placeholders,
-  because the two evidence rechecks (the U.S. and the Korean sample) are still pending.
-- Nothing is deployed. The deploy runbook, [docs/DEPLOY.md](docs/DEPLOY.md), has not been
-  run.
+- The engine, the data and the checks are done: clause alignment, the news-claim trace,
+  two rechecked cases, `align:demo` (4 of 4), and 1,154 tests.
+- The screen is being rebuilt on top of them (2026-12-02 to 12-03). Until then the app shows
+  the earlier scan screen.
+- https://bx.sedaily.ai serves the build of commit `c030537` (first upload, 2026-12-01,
+  D-026). It is updated after the screen work, through [docs/DEPLOY.md](docs/DEPLOY.md).
 
 What is finished, what is left and what waits on a decision is in
 [docs/HANDOFF.md](docs/HANDOFF.md). The specs are in `.kiro/specs/`, and the steering files
@@ -40,16 +66,17 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:4748. With no case data loaded, the app opens on the "Scan your own
-bill" form.
+Open http://127.0.0.1:4748. The app loads the two rechecked cases from `data/cases/`.
 
-To see the scan screen now, run `npm run dev:fixtures` instead. It adds the "United States"
-and "Korea" buttons, which load two synthetic sample cases from `tests/fixtures/samples/`
-(invented text, links on example.org). They are for looking at the screen only and do not
-go into a built site: `npm run check:dist` fails on them.
+`npm run dev:fixtures` loads two synthetic cases from `tests/fixtures/samples/` instead
+(invented text, links on example.org), for screen work only; they never go into a built
+site (`npm run check:dist` fails on them).
 
-The tests and checks listed under "Status" run offline.
-[docs/HANDOFF.md](docs/HANDOFF.md) says what each one does.
+These run offline: `npm test`, `npm run align:demo`, `npm run validate:data`,
+`npm run check:copy`, `npm run check:repo`, `npm run check:dist` and `npm run build`.
+[docs/HANDOFF.md](docs/HANDOFF.md) says what each one does. `npm run align:fetch` (fetch the
+official texts again; needs `LAW_GO_KR_OC`) and `scripts/ai/` (model runs; need AWS
+Bedrock) are for the team and are not needed to check anything.
 
 ## What was built for this hackathon
 
@@ -58,11 +85,15 @@ committed from that day on. What existed before is listed under "Pre-existing wo
 
 | Path | What it holds |
 |---|---|
-| `src/contract/`, `src/compare/` | The data contract (types, schema, evidence gate, path status) and the sentence-level text comparison |
+| `src/contract/` | The data contract: types, schema, evidence gate, path status |
+| `src/compare/` | The sentence-level text comparison, and the clause alignment engine (`align.ts`, D-027) with its browser worker |
+| `scripts/align/` | Splitters for the three official formats, `align:fetch`, `align:build` and `align:demo` |
+| `data/cases/`, `data/verification/` | The two demo cases and their two-role recheck records |
+| `data/sources/`, `data/alignment/`, `data/news/` | Official texts pinned by SHA-256; the engine's results (candidates); the published news-claim trace (D-028) |
 | `src/ui/`, `src/i18n/` | The scan screen, the evidence panel, the "Scan your own bill" form and the interface strings |
 | `src/ai/` | The extraction step (D-025): a rule-based extractor, replay of recorded model output and the guard that keeps only quotes found word for word in the text. Candidates only; they never confirm a link |
 | `scripts/` | The command-line checks (`validate:data`, `check:copy`, `check:repo`, `check:dist`) and a one-off worksheet script |
-| `scripts/ai/`, `scripts/mcp/` | Development tools that never reach the built site (D-025): the offline model extraction run, and an MCP server that fetches official records from GovInfo, the National Law Information Center, the National Assembly Open API and BigKinds (metadata only). Keys come from environment variables |
+| `scripts/ai/`, `scripts/mcp/` | Development tools that never reach the built site (D-025, D-028): the offline model runs (promise extraction, and `trace-news.ts`, news claim to clause), and an MCP server that fetches official records from GovInfo, the National Law Information Center, the National Assembly Open API and BigKinds (metadata only). Keys come from environment variables |
 | `tests/` | Unit, component and property tests, and the synthetic fixture cases |
 | `.kiro/` | Specs, steering files and hooks |
 | `docs/` | The decision log, deploy runbook, handoff note, how Kiro was used, and the accessibility check sheet |
@@ -88,8 +119,12 @@ described in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (draft).
   and public-law pages that a person opens and checks before a row is loaded
   ([docs/DECISIONS.md](docs/DECISIONS.md), D-002 and D-006; which sources count as official
   is in [`.kiro/steering/legal-sources.md`](.kiro/steering/legal-sources.md)). The app links
-  to them and does not fetch them. No case data is loaded yet (see "Status").
-- **Seoul Economic Daily articles.** Short excerpts may appear (D-016).
+  to them and does not fetch them. The alignment reads copies kept in `data/sources/`, each
+  with its URL, fetch date and SHA-256: GovInfo (U.S. federal works), 국가법령정보센터 and
+  의안정보시스템 (Korean statutes and bills).
+- **Seoul Economic Daily articles.** Short excerpts may appear, at most 200 characters
+  (D-016). Articles were found through BigKinds metadata; full texts stay outside this
+  repository.
 - **Other outlets' news.** Outlet, date, title, link and our own sentence only. No
   excerpt appears in this repository or on the screen (D-016).
 - **Synthetic test data.** `tests/fixtures/` holds invented cases for the tests and for

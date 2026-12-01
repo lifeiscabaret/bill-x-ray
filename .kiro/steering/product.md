@@ -22,7 +22,8 @@ First-screen copy: **Same number. Different body.** / **Follow the clause, not j
 
 ## What makes it different
 Congress.gov, LegiScan and similar services already offer search, related bills, text
-versions and text diffs. Bill X-Ray keeps the number path and the clause path apart, lets
+versions and text diffs. A diff needs the two clauses to be paired first; Bill X-Ray's
+alignment finds the pair itself, across renumbering. It keeps the number path and the clause path apart, lets
 every line that reaches another document open its official source, and handles a new case
 the same way without code changes. The last point counts only once a real third case has
 been scanned.
@@ -47,7 +48,10 @@ outbound messages, payments and license changes. Development and agent work are 
 Never promise that a URL alone lets the tool trace a bill in any country.
 
 ## Team (work order §2)
-Two people, separate from the ATLAS Lineage team (no shared project or folders).
+Three contributors (GitHub accounts seunghow, lifeiscabaret, kyk02405); two of them carry
+roles A and B below. Separate from the ATLAS Lineage team (no shared project or folders).
+Since 2026-12-01 role B also owns the alignment engine, the model runs and the Kiro
+setup, and role A the screen build, data fetches and deployment.
 
 | Role | Owns | Checked by |
 |---|---|---|
@@ -69,10 +73,13 @@ errors; rehearse the demo.
 - Internal goal only: 4 of 5 English speakers with no legislative background name the
   difference within 15 seconds. Not advertised before it is measured.
 
-## Target category (not yet approved)
-Frankenstein: official legislative records, document version comparison and
-evidence-bound clause tracing stitched into one tool. Costume Contest is considered only if
-the UI is distinctive and functional enough. Two countries in one app is not Skeleton Crew.
+## Target category (D-027)
+Frankenstein: local sequence alignment from genomics (Smith-Waterman) stitched onto
+clause tracing in official legislative records. Clauses change, are renumbered and move
+between laws the way genes mutate and move between organisms; the alignment finds a
+clause's root by its text alone. Seoul Economic Daily reports (Korean and English, found
+through BigKinds) are the starting point (D-028). Two countries in one app is not Skeleton
+Crew.
 
 ## Non-negotiables
 - No scores for politicians, parties or bills, no evaluative words, and no framing in
