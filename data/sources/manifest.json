@@ -1,0 +1,55 @@
+{
+  "note": "Official texts for the clause alignment, fetched by a person with npm run align:fetch. Do not edit the raw files; a changed byte fails the SHA-256 check.",
+  "sources": [
+    {
+      "id": "us-hr748-ih",
+      "documentId": "H.R. 748",
+      "versionId": "ih",
+      "format": "govinfo-html",
+      "raw": "BILLS-116hr748ih.htm",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr748ih/html/BILLS-116hr748ih.htm",
+      "fetchedAt": "2026-12-01",
+      "sha256": "f8cc3cd272fa1d748a53a1b7fb1462868da91694f74b71c04013208ae29abdd7"
+    },
+    {
+      "id": "us-hr748-enr",
+      "documentId": "H.R. 748",
+      "versionId": "enr",
+      "format": "govinfo-html",
+      "raw": "BILLS-116hr748enr.htm",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-116hr748enr/html/BILLS-116hr748enr.htm",
+      "fetchedAt": "2026-12-01",
+      "sha256": "85dbab6746cceb7493d51747c2dbdc852385c8029f2691133a2bd08d1b398b4f"
+    },
+    {
+      "id": "us-plaw-116-94",
+      "documentId": "P.L. 116-94",
+      "versionId": "enacted",
+      "format": "govinfo-html",
+      "raw": "PLAW-116publ94.htm",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-116publ94/html/PLAW-116publ94.htm",
+      "fetchedAt": "2026-12-01",
+      "sha256": "984fd03c2104d00ef82c5e984d0787f8d783626ae5262b55b87c6db7261d7e75"
+    },
+    {
+      "id": "kr-bill-2205453",
+      "documentId": "2205453",
+      "versionId": "original",
+      "format": "likms-viewer-text",
+      "raw": "kr-bill-2205453.viewer.json",
+      "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+      "fetchedAt": "2026-12-01",
+      "sha256": "790392d3b6c08f77dd774660bbb233e3305197ae814b5c515dda23a774ae6be3"
+    },
+    {
+      "id": "kr-law-21337",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "format": "law-go-kr-xml",
+      "raw": "kr-law-21337.xml",
+      "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+      "fetchedAt": "2026-12-01",
+      "sha256": "f441885b09ac01896c03e388482365f87d99dae70266f08c0ac3db9b94ff7462"
+    }
+  ]
+}
