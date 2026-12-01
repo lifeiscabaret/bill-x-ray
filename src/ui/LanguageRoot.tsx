@@ -6,15 +6,24 @@ import { getLanguage, setLanguage, t, type Language } from "../i18n/t";
 import { Explorer } from "./explore/Explorer";
 
 /**
- * The language a page opens in. During development the team reads the screen in Korean, so
- * Korean is the default and `?lang=en` opens in English; the final build keeps English only
- * (D-027). `?lang=ko` still works.
+ * The language a page opens in: English, with Korean one click away on the toggle (D-030,
+ * replacing the Korean development default of D-029). `?lang=ko` opens in Korean, and the
+ * toggle writes the choice into the address so a reload or a shared link keeps it.
  */
-export const DEVELOPMENT_DEFAULT: Language = "ko";
+export const DEFAULT_LANGUAGE: Language = "en";
 
 export function initialLanguage(search: string = window.location.search): Language {
   const asked = new URLSearchParams(search).get("lang");
-  return asked === "en" || asked === "ko" ? asked : DEVELOPMENT_DEFAULT;
+  return asked === "en" || asked === "ko" ? asked : DEFAULT_LANGUAGE;
+}
+
+/** The address with the language set, keeping the path and the route hash. */
+export function addressWithLanguage(language: Language, loc: Pick<Location, "pathname" | "search" | "hash"> = window.location): string {
+  const params = new URLSearchParams(loc.search);
+  if (language === DEFAULT_LANGUAGE) params.delete("lang");
+  else params.set("lang", language);
+  const q = params.toString();
+  return `${loc.pathname}${q ? `?${q}` : ""}${loc.hash}`;
 }
 
 export function LanguageRoot({ start = initialLanguage() }: { start?: Language }) {
@@ -31,6 +40,7 @@ export function LanguageRoot({ start = initialLanguage() }: { start?: Language }
     const next: Language = language === "en" ? "ko" : "en";
     setLanguage(next);
     setLanguageState(next);
+    window.history.replaceState(window.history.state, "", addressWithLanguage(next));
   };
 
   return (

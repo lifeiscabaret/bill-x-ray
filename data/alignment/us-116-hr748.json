@@ -22,6 +22,7 @@
    ],
    "result": "no_root",
    "to": null,
+   "toIndex": null,
    "spans": null,
    "segments": [],
    "texts": null,
@@ -46,6 +47,7 @@
     "versionId": "enacted",
     "anchor": "Div. N SEC. 503"
    },
+   "toIndex": 806,
    "spans": {
     "from": [
      0,

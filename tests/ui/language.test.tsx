@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import en from "../../src/i18n/en.json";
 import ko from "../../src/i18n/ko.json";
 import { setLanguage, t } from "../../src/i18n/t";
-import { LanguageRoot, initialLanguage } from "../../src/ui/LanguageRoot";
+import { addressWithLanguage, LanguageRoot, initialLanguage } from "../../src/ui/LanguageRoot";
 
 type Tree = { [key: string]: string | Tree };
 
@@ -54,25 +54,37 @@ describe("language toggle", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
     await userEvent.click(screen.getByRole("button", { name: "Language: 한국어" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.explore.headline);
-    expect(screen.getByRole("button", { name: ko.explore.tab.cases })).toBeTruthy();
+    expect(screen.getByRole("link", { name: ko.explore.nav.cases })).toBeTruthy();
     expect(document.documentElement.lang).toBe("ko");
     await userEvent.click(screen.getByRole("button", { name: "언어: English" }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
   });
 
-  it("opens in Korean during development, and in English with ?lang=en", () => {
-    expect(initialLanguage("?lang=ko")).toBe("ko");
+  it("opens in English, and in Korean with ?lang=ko", () => {
+    expect(initialLanguage("")).toBe("en");
     expect(initialLanguage("?lang=en")).toBe("en");
-    expect(initialLanguage("")).toBe("ko");
-    expect(initialLanguage("?lang=fr")).toBe("ko");
+    expect(initialLanguage("?lang=ko")).toBe("ko");
+    expect(initialLanguage("?lang=fr")).toBe("en");
     render(<LanguageRoot start="ko" />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.explore.headline);
+  });
+
+  it("writes the chosen language into the address and keeps the route", async () => {
+    expect(addressWithLanguage("ko", { pathname: "/", search: "", hash: "#/trace/kr34" })).toBe("/?lang=ko#/trace/kr34");
+    expect(addressWithLanguage("en", { pathname: "/", search: "?lang=ko&x=1", hash: "#/news" })).toBe("/?x=1#/news");
+    window.history.replaceState(null, "", "/#/genome");
+    render(<LanguageRoot start="en" />);
+    await userEvent.click(screen.getByRole("button", { name: "Language: 한국어" }));
+    expect(window.location.search).toBe("?lang=ko");
+    expect(window.location.hash).toBe("#/genome");
+    await userEvent.click(screen.getByRole("button", { name: "언어: English" }));
+    expect(window.location.search).toBe("");
   });
 
   it("comes after the screens in the tab order", () => {
     const { container } = render(<LanguageRoot start="en" />);
     const focusable = [...container.querySelectorAll<HTMLElement>("button, input, a[href], [tabindex]:not([tabindex='-1'])")];
     expect(focusable.at(-1)?.className).toBe("language-toggle");
-    expect(focusable[0]?.closest(".explore__tabs")).not.toBeNull();
+    expect(focusable[0]?.closest(".topbar")).not.toBeNull();
   });
 });
