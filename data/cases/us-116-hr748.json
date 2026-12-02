@@ -121,7 +121,8 @@
   "events": [
     { "eventId": "us-hr748-ev1", "documentId": "H.R. 748", "versionId": "ih", "eventKind": "introduced", "eventDate": "2019-01-24", "evidenceRefs": [] },
     { "eventId": "us-hr748-ev2", "documentId": "H.R. 748", "versionId": "enr", "eventKind": "passed", "eventDate": "2020-03-27", "evidenceRefs": [] },
-    { "eventId": "us-hr748-ev3", "documentId": "H.R. 748", "versionId": "enr", "eventKind": "other", "eventDate": "2020-03-27", "evidenceRefs": [] }
+    { "eventId": "us-hr748-ev3", "documentId": "H.R. 748", "versionId": "enr", "eventKind": "other", "eventDate": "2020-03-27", "evidenceRefs": [] },
+    { "eventId": "us-hr748-ev4", "documentId": "P.L. 116-94", "versionId": "enacted", "eventKind": "other", "eventDate": "2019-12-20", "evidenceRefs": [] }
   ],
   "paths": [
     {
@@ -143,5 +144,8 @@
       "note": "P.L. 116-94 strikes section 4980I with the same words, for taxable years beginning after December 31, 2019."
     }
   ],
-  "provenance": ["Two-role recheck of 2026-11-30, recorded in data/verification/us-116-hr748.json"]
+  "provenance": [
+    "Two-role recheck of 2026-11-30, recorded in data/verification/us-116-hr748.json",
+    "Event us-hr748-ev4 (P.L. 116-94, other date 2019-12-20): role A read \"Approved December 20, 2019.\" at the end of the GovInfo page on 2026-12-02; role B confirms the same line in the review of pull request #10. The kind is \"other\", like the CARES Act's \"Became Public Law\" date (us-hr748-ev3)."
+  ]
 }

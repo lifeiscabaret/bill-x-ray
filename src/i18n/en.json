@@ -167,7 +167,16 @@
     "noDifference": "No word-level difference",
     "tooLong": "The texts are too long to compare",
     "inserted": "Inserted:",
-    "deleted": "Deleted:"
+    "deleted": "Deleted:",
+    "absence": "What was searched",
+    "absenceVersion": "Version searched",
+    "absenceScope": "Scope",
+    "scopeWhole": "The whole text",
+    "absenceTerms": "Searched for",
+    "absenceBy": "Who searched",
+    "absenceRole": "Role {role} searched on {date}",
+    "wordsOnly": "This is a search for words. It does not show that no other provision has the same legal effect.",
+    "opened": "Shows the searched version was opened"
   },
   "form": {
     "billHeading": "Bill",
@@ -324,7 +333,8 @@
     "name": {
       "art": "Art. {n}",
       "artSub": "Art. {n}-{sub}",
-      "act": "Act No. {n}"
+      "act": "Act No. {n}",
+      "docStage": "{doc} ({stage})"
     },
     "headline": "Did that clause make it into the final law?",
     "lede": "Bill numbers change at every stage. Bill X-Ray follows the words of a clause instead, with the sequence alignment biologists use to find a gene after it has moved and mutated.",
@@ -337,7 +347,7 @@
       "cases": "Cases · your bill"
     },
     "live": "Real data · 5 official texts",
-    "note": "Engine and AI results are candidates. \"Confirmed\" appears only where two people opened the official pages and found the same words. No scores are shown.",
+    "note": "Engine and AI results are candidates. \"Confirmed\" appears only where two people each opened the official pages and checked exactly what is shown: the same words, or words that are not there. No scores are shown.",
     "missing": "No engine result for this question.",
     "questionsLabel": "Clauses to trace",
     "q": {
@@ -346,7 +356,27 @@
       "kr34": "Its working-hours exemption for R&D staff: did that make it in?",
       "kr34Tag": "Korea · the clause in the headlines",
       "us2": "U.S. H.R. 748 set out to repeal a health-coverage tax. Where did that become law?",
-      "us2Tag": "United States · same number, different body"
+      "us2Tag": "United States · same number, different body",
+      "us2Bill": "H.R. 748 (116th Congress) → CARES Act, {date}",
+      "us2Clause": "Tax repeal → separate law, P.L. 116-94 §503, {date}"
+    },
+    "paths": {
+      "label": "The bill's path and the clause's path",
+      "title": "Two separate paths",
+      "track": {
+        "number": "Bill path",
+        "clause": "Clause path"
+      },
+      "noDate": "date Not verified",
+      "link": {
+        "us2Bill": "Public Law 116-136 (GovInfo)",
+        "us2Clause": "U.S. Code, title 26, chapter 43 (GovInfo)"
+      },
+      "href": {
+        "us2Bill": "https://www.govinfo.gov/content/pkg/PLAW-116publ136/html/PLAW-116publ136.htm",
+        "us2Clause": "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleD-chap43.htm"
+      },
+      "note": "Confirmed: two people found the words of each path on the official pages. The date is the latest one the case records for the document at the end of the path."
     },
     "step": {
       "source": "The clause we trace"
@@ -363,12 +393,22 @@
       "numberChanged": "The number moved from {from} to {to}. Searching by number would have missed it."
     },
     "check": {
-      "confirmed": "Two people each opened the official pages and found the same words.",
+      "confirmed": "Two people each opened the official pages and found the words of each row below.",
       "absence": "Two people each searched the whole final text for {terms} and found none.",
       "none": "No person has checked this pair: it is an engine candidate.",
       "row": "{doc} · {anchor}",
       "roles": "role {a} {aDate} · role {b} {bDate}",
-      "open": "Open the official text"
+      "roleOne": "role {a} {aDate}",
+      "open": "Open the official text",
+      "part": {
+        "clause": "Original clause",
+        "searched": "Final law searched",
+        "method": "Scope and method"
+      },
+      "scopeWhole": "{doc}, the whole text",
+      "scopeArticles": "{doc}, {articles}",
+      "method": "Searched for {terms}",
+      "wordsOnly": "This is a search for words: they do not appear in the final text. It does not show that no other provision has the same legal effect."
     },
     "status": {
       "checked": "Confirmed",
@@ -443,7 +483,7 @@
       "new": "Only in the final law",
       "newBody": "A final-law article no original article continues into.",
       "checked": "Confirmed",
-      "checkedBody": "Two people each opened the official text and checked it. Everything else is an engine candidate."
+      "checkedBody": "Two people each opened the official text and checked it: the same words, or a search that found none. Everything else is an engine candidate."
     },
     "home": {
       "eyebrow": "Genome sequence alignment × bill tracing",
@@ -477,16 +517,19 @@
         "2Title": "Smith-Waterman alignment",
         "2": "The local alignment used to find a gene in DNA sets the clause against every article of the final law.",
         "3Title": "People check",
-        "3": "Engine results are candidates. Only where two people each opened the official text and found the same words does it say \"Confirmed\"."
+        "3": "Engine results are candidates. Only where two people each opened the official text and checked what the screen says (the same words, or a search that found none) does it say \"Confirmed\"."
       }
     },
     "kpi": {
+      "engine": "Engine results · candidates",
       "total": "Original articles",
       "found": "Root found",
       "moved": "Moved",
       "none": "Not found",
       "added": "Only in final",
-      "checked": "Checked by two"
+      "checked": "Human-confirmed",
+      "checkedValue": "{n} of {total}",
+      "scope": "Human-confirmed: {n} of {total} — the other {rest} are engine candidates awaiting a person's check."
     },
     "genome": {
       "title": "Clause gene map",
@@ -503,14 +546,15 @@
       "sideLabel": "Picked article",
       "sideEmpty": "Pick an article on the map.",
       "listToggle": "Show as a table",
-      "caption": "Articles of the original bill and their roots in the final law",
+      "tableTitle": "{filter} — {n} articles",
+      "noOriginal": "No original article",
       "colFrom": "Original {doc}",
       "colTo": "Final {doc}",
       "colCheck": "Check"
     },
     "news": {
       "title": "From the news",
-      "intro": "AI reads a Seoul Economic Daily sentence and proposes which provision it is about. The alignment then finds that provision in the official bill and checks it against the final law. The AI's reading is a proposal; the official text and the human check are the record.",
+      "intro": "AI reads a Seoul Economic Daily sentence and proposes which provision it is about. The alignment then finds that provision in the official bill and follows it into the final law; a report that the final law holds a provision is also looked up in the final law itself. The AI's reading is a proposal; the official text and the human check are the record.",
       "articlesLabel": "Reports",
       "lang": {
         "ko": "Korean edition",
@@ -525,7 +569,8 @@
         "ai": "The AI's reading"
       },
       "proposal": "Proposal",
-      "votes": "Clause picked in {n} AI runs",
+      "votesBill": "Where the AI's {n} search phrases point in the original bill",
+      "votesLaw": "Where the AI's {n} search phrases point in the final law",
       "voteNone": "none",
       "claim": {
         "included": "{provision}: included",
@@ -538,8 +583,16 @@
       "notLocated": "The engine found no matching article",
       "finalRoot": "Its root is {anchor}",
       "finalNone": "No root found",
+      "finalArt": "Final {anchor}",
+      "inLawDirect": "In the final law, found directly",
+      "lineage": "In the original bill",
+      "onlyInFinal": "No article of the original bill continues into {anchor}: it is only in the final law. Its lineage in the original bill: Not verified.",
+      "fromOriginal": "{anchor} continues from {from} of the original bill (engine candidate).",
+      "setAside": "The same phrases also point to {bill} of the original bill, but its root is {root}, not {anchor}, so that link is not used.",
+      "setAsideNone": "The same phrases also point to {bill} of the original bill, which has no root in the final law, so that link is not used.",
       "relation": {
         "same": "Confirmed: the report and the official record point the same way",
+        "sameAbsence": "Confirmed: the words {terms} are not in the final text, as the report says",
         "different": "Confirmed record differs from the report"
       },
       "checked": "Confirmed by two people",

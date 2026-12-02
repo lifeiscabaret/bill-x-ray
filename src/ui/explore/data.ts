@@ -46,13 +46,35 @@ export interface AlignFile {
   maps: AlignMap[];
 }
 
+export interface FinalMatch {
+  anchor: string | null;
+  title: string | null;
+  /** Original articles whose root this final article is; [] when it is only in the final law. */
+  from: string[];
+}
+
 export interface NewsClaim {
   quote: string | null;
   provision: string;
   claimByModel: "included" | "not_included" | "changed" | "unclear";
-  /** The clause each model run pointed to; the located clause is the majority. */
+  /** The original-bill article each of the model's search phrases points to; `located` is the majority. */
   votes: (string | null)[];
   located: { anchor: string | null; title: string | null; finalResult: "root_found" | "no_root" | null; finalAnchor: string | null; verifiedPathId: string | null };
+  /** The same phrases searched in the final law itself (D-031); absent or empty when it was not searched. */
+  finalVotes?: (string | null)[];
+  final?: FinalMatch | null;
+}
+
+/**
+ * The final-law article a claim names when the path through the original bill does not lead to
+ * it: the engine's own match in the final law, not a root. Null when that path reaches the same
+ * article, or when the final law was not searched (a claim that something was left out).
+ */
+export function directOf(c: NewsClaim): FinalMatch | null {
+  const f = c.final;
+  if (!f?.anchor) return null;
+  if (c.located.finalResult === "root_found" && c.located.finalAnchor === f.anchor) return null;
+  return f;
 }
 
 export interface NewsArticle {
@@ -90,6 +112,35 @@ export function checkOf(model: ScanModel | null | undefined, pathId: string | nu
   if (!path || !view) return null;
   const rows = path.evidenceRefs.map((id) => model.case.evidence.find((e) => e.evidenceId === id)).filter((e): e is Evidence => !!e);
   return { pathId, kind: path.kind, confirmed: view.status === "confirmed", rows };
+}
+
+/**
+ * A checked absence in its three parts: the clause, the version that was searched, and how. The
+ * contract also needs a passing row from the searched version (it shows that version was opened);
+ * that row is about another article, so it is not shown as evidence of this clause.
+ */
+export interface AbsenceView {
+  clause: Evidence | null;
+  version: { documentId: string; versionId: string; sourceUrl: string | null };
+  scope: "whole_text" | { articles: string[] };
+  terms: string[];
+  roles: { a: string; aDate: string; b: string | null; bDate: string | null };
+}
+
+export function absenceOf(model: ScanModel | null | undefined, pathId: string | null): AbsenceView | null {
+  if (!model || !pathId) return null;
+  const p = model.case.paths.find((x) => x.pathId === pathId);
+  const a = p?.kind === "not_included" ? p.absenceCheck : null;
+  if (!p || !a) return null;
+  const from = p.from;
+  const clause = from.type === "clause" ? (model.case.evidence.find((e) => e.evidenceId === from.evidenceId) ?? null) : null;
+  return {
+    clause,
+    version: { documentId: a.documentId, versionId: a.versionId, sourceUrl: sourceUrlOf(model, a) },
+    scope: a.scope,
+    terms: a.searchedFor,
+    roles: { a: a.checkedBy ?? "", aDate: a.checkedAt ?? "", b: a.confirmedBy ?? null, bDate: a.confirmedAt ?? null },
+  };
 }
 
 /** The checked "not found in this version" path for a clause, when the case holds one. */
@@ -132,18 +183,75 @@ export function sourceUrlOf(model: ScanModel | null | undefined, ref: DocRef): s
   return model?.case.documents.find((d) => d.documentId === ref.documentId && d.versionId === ref.versionId)?.sourceUrl ?? null;
 }
 
-/** The clauses traced end to end, in the order the screen offers them (words under explore.q). */
+/**
+ * The clauses traced end to end, in the order the screen offers them (words under explore.q).
+ * `splitPaths` shows the bill's path and the clause's path apart above the trace, for a case
+ * whose number went one way and whose clause another (review of 2026-12-01, item 2). The paths
+ * are read from the case (tracePathsOf); their words and reference links are copy, under
+ * explore.q.<id>Bill / <id>Clause and explore.paths.
+ */
 export interface TraceSpec {
   id: string;
   caseId: string;
   anchor: string;
+  splitPaths?: boolean;
 }
 
 export const TRACES: TraceSpec[] = [
   { id: "kr15", caseId: "kr-semiconductor-special-act", anchor: "제15조" },
   { id: "kr34", caseId: "kr-semiconductor-special-act", anchor: "제34조" },
-  { id: "us2", caseId: "us-116-hr748", anchor: "SEC. 2" },
+  { id: "us2", caseId: "us-116-hr748", anchor: "SEC. 2", splitPaths: true },
 ];
+
+/** One of the two paths of a split trace: the case path, and the copy key it is written under. */
+export interface TracePath {
+  pathId: string;
+  track: "number" | "clause";
+  key: string;
+}
+
+/**
+ * The bill's path (a number-track path that starts at the traced clause's version) and the
+ * clause's path (the checked path the engine's root links to), both from the case file.
+ */
+export function tracePathsOf(model: ScanModel | null | undefined, q: TraceSpec): TracePath[] {
+  if (!model || !q.splitPaths) return [];
+  const passes = passesOf(q);
+  const from = passes[0]?.from;
+  if (!from) return [];
+  const bill = model.case.paths.find((p) => model.paths[p.pathId]?.track === "number" && p.from.type === "version" && p.from.documentId === from.documentId && p.from.versionId === from.versionId);
+  const clauseId = passes.map((c) => c.verifiedPathId).find((id): id is string => !!id && model.case.paths.some((p) => p.pathId === id));
+  const out: TracePath[] = [];
+  if (bill) out.push({ pathId: bill.pathId, track: "number", key: `${q.id}Bill` });
+  if (clauseId) out.push({ pathId: clauseId, track: "clause", key: `${q.id}Clause` });
+  return out;
+}
+
+/** The version a path ends in: the version itself, or the version that holds its end clause. */
+export function endVersionOf(model: ScanModel | null | undefined, pathId: string): DocRef | null {
+  const p = model?.case.paths.find((x) => x.pathId === pathId);
+  if (!model || !p) return null;
+  const to = p.to;
+  if (to.type === "version") return { documentId: to.documentId, versionId: to.versionId };
+  if (to.type !== "clause") return null;
+  const e = model.case.evidence.find((x) => x.evidenceId === to.evidenceId);
+  return e ? { documentId: e.documentId, versionId: e.versionId } : null;
+}
+
+/** The latest date the case records for the version a path ends in, as written; null when none. */
+export function endDateOf(model: ScanModel | null | undefined, pathId: string): string | null {
+  const v = endVersionOf(model, pathId);
+  if (!model || !v) return null;
+  const dates = model.case.events.filter((e) => e.documentId === v.documentId && e.versionId === v.versionId && e.eventDate !== "unknown").map((e) => e.eventDate);
+  return dates.sort().at(-1) ?? null;
+}
+
+/** The stage label of a version when its document has more than one version in the case. */
+export function stageOf(model: ScanModel | null | undefined, ref: DocRef): string | null {
+  const versions = model?.case.documents.filter((d) => d.documentId === ref.documentId) ?? [];
+  if (versions.length < 2) return null;
+  return versions.find((d) => d.versionId === ref.versionId)?.localEventLabel ?? null;
+}
 
 export const passesOf = (q: TraceSpec): AlignClause[] =>
   ALIGNMENTS.find((a) => a.caseId === q.caseId)?.clauses.filter((c) => c.from.anchor === q.anchor) ?? [];

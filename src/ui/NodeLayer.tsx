@@ -78,7 +78,10 @@ function ClauseNode({ e, d }: { e: Evidence; d: DocumentVersion | undefined }) {
   const text = other ? (d?.factSentence ?? "") : e.excerpt;
   return (
     <>
-      <strong className="node__title">{e.anchor}</strong>
+      {/* A long heading ends in an ellipsis inside the fixed box (styles.css); the pointer shows it whole. */}
+      <strong className="node__title" title={e.anchor}>
+        {e.anchor}
+      </strong>
       <span className="node__doc">{e.documentId}</span>
       {text === "" ? (
         <span className="node__text">{t("timing.unknown")}</span>

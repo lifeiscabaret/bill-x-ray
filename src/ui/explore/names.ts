@@ -2,7 +2,7 @@
 // as the official page writes it (an article "제N조", an act "법률 제N호"); the English screen says
 // "Art. N" and "Act No. N". Only the leading number pattern is rewritten: a title after it, and any
 // identifier in another shape (a U.S. section, a bill number), stays exactly as written.
-import { t } from "../../i18n/t";
+import { getLanguage, t } from "../../i18n/t";
 
 const ARTICLE = /^제(\d+)조(?:의(\d+))?/;
 const ACT = /^법률 제(\d+)호$/;
@@ -18,4 +18,17 @@ export function docName(documentId: string | null | undefined): string {
   if (!documentId) return "";
   const m = ACT.exec(documentId);
   return m ? t("explore.name.act", { n: m[1]! }) : documentId;
+}
+
+/** A document with its stage, when the case holds more than one version of it ("<number> (Enrolled Bill)"). */
+export function versionName(documentId: string, stage: string | null): string {
+  return stage ? t("explore.name.docStage", { doc: docName(documentId), stage }) : docName(documentId);
+}
+
+/** A full date written out in the reader's language ("March 27, 2020", "2020년 3월 27일"); a partial date stays as written. */
+export function longDate(date: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) return date;
+  const at = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return new Intl.DateTimeFormat(getLanguage() === "ko" ? "ko-KR" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(at);
 }

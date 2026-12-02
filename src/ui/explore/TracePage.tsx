@@ -5,8 +5,11 @@ import { type CSSProperties, useEffect, useState } from "react";
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { AlignTrack } from "./AlignTrack";
-import { type AlignClause, absencePathFor, type Check, checkOf, passesOf, sourceRow, sourceUrlOf, TRACES, verdictOf } from "./data";
-import { artName, docName } from "./names";
+import {
+  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES,
+  tracePathsOf, type TraceSpec, verdictOf,
+} from "./data";
+import { artName, docName, longDate, versionName } from "./names";
 import { hrefOf } from "./router";
 
 const SCAN_MS = 1800;
@@ -40,6 +43,67 @@ function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc:
   );
 }
 
+const rolesOf = (a: string, aDate: string, b: string | null, bDate: string | null) =>
+  b ? t("explore.check.roles", { a, aDate, b, bDate: bDate ?? "" }) : t("explore.check.roleOne", { a, aDate });
+
+/**
+ * A checked absence in its own three parts (review of 2026-12-01, item 1-1): the original clause,
+ * the final version that was searched as a whole, and how. The row of the searched version that
+ * the contract needs is about another article, so its title is not shown here.
+ */
+function AbsenceCard({ pathId, model }: { pathId: string; model: ScanModel | null }) {
+  const a = absenceOf(model, pathId);
+  if (!a) return null;
+  const terms = a.terms.join(", ");
+  const scope = a.scope === "whole_text" ? t("explore.check.scopeWhole", { doc: docName(a.version.documentId) }) : t("explore.check.scopeArticles", { doc: docName(a.version.documentId), articles: a.scope.articles.map(artName).join(", ") });
+  return (
+    <div className="checkcard checkcard--ok">
+      <p className="checkcard__head">
+        <span className="chip chip--checked">{t("explore.status.checked")}</span>
+        <span>{t("explore.check.absence", { terms })}</span>
+      </p>
+      <dl className="checkcard__parts">
+        <div>
+          <dt>{t("explore.check.part.clause")}</dt>
+          <dd>
+            {a.clause ? (
+              <>
+                <strong>{t("explore.check.row", { doc: docName(a.clause.documentId), anchor: artName(a.clause.anchor) })}</strong>{" "}
+                <span className="checkcard__roles">{rolesOf(a.clause.check.checkedBy ?? "", a.clause.check.checkedAt ?? "", a.clause.check.confirmedBy, a.clause.check.confirmedAt)}</span>{" "}
+                {a.clause.check.url ? (
+                  <a href={a.clause.check.url} target="_blank" rel="noreferrer">
+                    {t("explore.check.open")}
+                  </a>
+                ) : null}
+              </>
+            ) : (
+              t("timing.unknown")
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("explore.check.part.searched")}</dt>
+          <dd>
+            <strong>{scope}</strong>{" "}
+            {a.version.sourceUrl ? (
+              <a href={a.version.sourceUrl} target="_blank" rel="noreferrer">
+                {t("explore.check.open")}
+              </a>
+            ) : null}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("explore.check.part.method")}</dt>
+          <dd>
+            {t("explore.check.method", { terms })} <span className="checkcard__roles">{rolesOf(a.roles.a, a.roles.aDate, a.roles.b, a.roles.bDate)}</span>
+          </dd>
+        </div>
+      </dl>
+      <p className="checkcard__limit">{t("explore.check.wordsOnly")}</p>
+    </div>
+  );
+}
+
 function CheckCard({ check, model }: { check: Check | null; model: ScanModel | null }) {
   if (!check || !check.confirmed)
     return (
@@ -48,21 +112,18 @@ function CheckCard({ check, model }: { check: Check | null; model: ScanModel | n
         <p>{t("explore.check.none")}</p>
       </div>
     );
-  const path = model?.case.paths.find((p) => p.pathId === check.pathId);
-  const absence = path?.kind === "not_included" ? path.absenceCheck : null;
+  if (check.kind === "not_included") return <AbsenceCard pathId={check.pathId} model={model} />;
   return (
     <div className="checkcard checkcard--ok">
       <p className="checkcard__head">
         <span className="chip chip--checked">{t("explore.status.checked")}</span>
-        <span>{absence ? t("explore.check.absence", { terms: absence.searchedFor.join(", ") }) : t("explore.check.confirmed")}</span>
+        <span>{t("explore.check.confirmed")}</span>
       </p>
       <ul className="checkcard__rows">
         {check.rows.map((e) => (
           <li key={e.evidenceId}>
             <strong>{t("explore.check.row", { doc: docName(e.documentId), anchor: artName(e.anchor) })}</strong>
-            <span className="checkcard__roles">
-              {t("explore.check.roles", { a: e.check.checkedBy ?? "", aDate: e.check.checkedAt ?? "", b: e.check.confirmedBy ?? "", bDate: e.check.confirmedAt ?? "" })}
-            </span>
+            <span className="checkcard__roles">{rolesOf(e.check.checkedBy ?? "", e.check.checkedAt ?? "", e.check.confirmedBy, e.check.confirmedAt)}</span>
             {e.check.url ? (
               <a href={e.check.url} target="_blank" rel="noreferrer">
                 {t("explore.check.open")}
@@ -75,27 +136,72 @@ function CheckCard({ check, model }: { check: Check | null; model: ScanModel | n
   );
 }
 
+/**
+ * The bill's path and the clause's path, kept apart (review of 2026-12-01, item 2): a bill
+ * number can go on to one law while one of its clauses becomes law in another. The status is
+ * the case path's own; the date is the latest the case records for the end version; the extra
+ * official link of each path is copy (explore.paths.href).
+ */
+function TracePaths({ q, model }: { q: TraceSpec; model: ScanModel | null }) {
+  const paths = tracePathsOf(model, q);
+  if (paths.length === 0) return null;
+  return (
+    <section className="tpaths" aria-label={t("explore.paths.label")}>
+      <p className="tpaths__title">{t("explore.paths.title")}</p>
+      <ul className="tpaths__list">
+        {paths.map((p) => {
+          const check = checkOf(model, p.pathId);
+          const date = endDateOf(model, p.pathId);
+          const end = endVersionOf(model, p.pathId);
+          const url = end ? sourceUrlOf(model, end) : null;
+          return (
+            <li key={p.pathId} className={`tpaths__item tpaths__item--${p.track}`}>
+              <span className="tpaths__track">{t(`explore.paths.track.${p.track}`)}</span>
+              <strong className="tpaths__text">{t(`explore.q.${p.key}`, { date: date ? longDate(date) : t("explore.paths.noDate") })}</strong>
+              <span className={`chip chip--${check?.confirmed ? "checked" : "candidate"}`}>{t(check?.confirmed ? "explore.status.checked" : "explore.status.candidate")}</span>
+              <span className="tpaths__links">
+                {url ? (
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {t("explore.check.open")}
+                  </a>
+                ) : null}
+                <a href={t(`explore.paths.href.${p.key}`)} target="_blank" rel="noreferrer">
+                  {t(`explore.paths.link.${p.key}`)}
+                </a>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="tpaths__note">{t("explore.paths.note")}</p>
+    </section>
+  );
+}
+
 function Pass({ c, model, n, run, last }: { c: AlignClause; model: ScanModel | null; n: number; run: number; last: boolean }) {
   const searched = c.searched[0]!;
   const pathId = c.verifiedPathId ?? (c.result === "no_root" ? absencePathFor(model, c.from, searched) : null);
   const check = checkOf(model, pathId);
   const verdict = verdictOf(c, check?.kind);
   const moved = c.result === "root_found" && c.to && bare(c.from.anchor) !== bare(c.to.anchor) && c.to.documentId !== c.from.documentId;
+  // A document with two versions in the case is named with its stage, so the enrolled text does
+  // not read as the introduced one (review of 2026-12-01, item 2).
+  const searchedName = versionName(searched.documentId, stageOf(model, searched));
   return (
     <section className={`pass pass--${verdict}`} aria-label={t(`explore.verdict.${verdict}`)}>
       <header className="pass__head">
         <span className="pass__n" aria-hidden="true">
           {n}
         </span>
-        <p className="pass__what">{t("explore.trace.scanning", { doc: docName(searched.documentId), units: searched.units })}</p>
+        <p className="pass__what">{t("explore.trace.scanning", { doc: searchedName, units: searched.units })}</p>
       </header>
       <ScanStrip c={c} units={searched.units} doc={searched.documentId} run={run} />
       <div className="pass__result">
         <p className={`stamp stamp--${verdict}`}>{t(`explore.verdict.${verdict}`)}</p>
         {c.result === "root_found" && c.to ? (
-          <p className="pass__found">{t("explore.engine.found", { units: searched.units, doc: docName(c.to.documentId), anchor: artName(c.to.anchor) })}</p>
+          <p className="pass__found">{t("explore.engine.found", { units: searched.units, doc: versionName(c.to.documentId, stageOf(model, c.to)), anchor: artName(c.to.anchor) })}</p>
         ) : (
-          <p className="pass__found">{t("explore.engine.none", { doc: docName(searched.documentId), units: searched.units })}</p>
+          <p className="pass__found">{t("explore.engine.none", { doc: searchedName, units: searched.units })}</p>
         )}
       </div>
       {moved && c.to ? (
@@ -144,10 +250,11 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
       {first ? (
         <article className="trace" key={q.id}>
           <h2 className="trace__question">{t(`explore.q.${q.id}`)}</h2>
+          <TracePaths q={q} model={model} />
           <section className="specimen">
             <p className="specimen__label">{t("explore.step.source")}</p>
             <p className="specimen__where">
-              <strong>{t("explore.ladder.side", { doc: docName(first.from.documentId), anchor: artName(row?.anchor ?? first.from.anchor) })}</strong>
+              <strong>{t("explore.ladder.side", { doc: versionName(first.from.documentId, stageOf(model, first.from)), anchor: artName(row?.anchor ?? first.from.anchor) })}</strong>
               {url ? (
                 <a href={url} target="_blank" rel="noreferrer">
                   {t("explore.check.open")}
