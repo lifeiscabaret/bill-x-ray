@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { setLanguage, t } from "../../src/i18n/t";
 import { mutationCounts } from "../../src/ui/explore/AlignTrack";
-import { type AlignClause, ALIGNMENTS, genomeOf, mutationOf, verdictOf } from "../../src/ui/explore/data";
+import { type AlignClause, ALIGNMENTS, directOf, genomeOf, mutationOf, NEWS, verdictOf } from "../../src/ui/explore/data";
 import { Explorer } from "../../src/ui/explore/Explorer";
 import { relatedOf } from "../../src/ui/explore/GeneMap";
 import { artName, docName } from "../../src/ui/explore/names";
@@ -57,8 +57,16 @@ describe("dashboard", () => {
     expect(within(nav).getByRole("link", { name: t("explore.nav.home") }).getAttribute("aria-current")).toBe("page");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     const value = (k: string) => within(kpis).getByText(t(`explore.kpi.${k}`)).nextElementSibling?.textContent;
-    expect([value("total"), value("found"), value("moved"), value("none"), value("added"), value("checked")]).toEqual(["41", "37", "32", "4", "7", "2"]);
+    expect([value("total"), value("found"), value("moved"), value("none"), value("added"), value("checked")]).toEqual(["41", "37", "32", "4", "7", "2 of 41"]);
     expect(document.body.textContent).not.toMatch(/%|similar|score\b/i);
+  });
+
+  it("keeps the engine's counts apart from the two the people checked (review of 2026-12-01, item 4)", () => {
+    at("");
+    const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
+    expect(kpis.textContent).toContain(t("explore.kpi.engine"));
+    expect(kpis.textContent).toContain("Human-confirmed: 2 of 41 — the other 39 are engine candidates awaiting a person's check.");
+    expect(kpis.textContent).not.toContain("Checked by two");
   });
 
   it("names an article on the map when the pointer is on it", async () => {
@@ -88,12 +96,47 @@ describe("root finder", () => {
     expect(answer.textContent).toContain(t("explore.check.absence", { terms: "근로시간" }));
   });
 
+  it("shows the 제34조 absence as the clause, the final law searched as a whole, and how, never the unrelated 제18조 (item 1-1)", () => {
+    at("#/trace/kr34");
+    const answer = screen.getByRole("region", { name: t("explore.verdict.not_found") });
+    const card = answer.querySelector(".checkcard") as HTMLElement;
+    expect(card.textContent).toContain(t("explore.check.part.clause"));
+    expect(card.textContent).toContain("Art. 34(근로시간 등에 대한 특례)");
+    expect(card.textContent).toContain(t("explore.check.part.searched"));
+    expect(card.textContent).toContain("Act No. 21337, the whole text");
+    expect(card.textContent).toContain(t("explore.check.part.method"));
+    expect(card.textContent).toContain(t("explore.check.method", { terms: "근로시간" }));
+    expect(card.textContent).toContain(t("explore.check.wordsOnly"));
+    expect(card.textContent).not.toContain("Art. 18");
+  });
+
   it("answers H.R. 748 with no root in the enrolled bill and the same words in a separate law", () => {
     at("#/trace/us2");
-    expect(screen.getByRole("region", { name: t("explore.verdict.not_found") }).textContent).toContain("H.R. 748");
+    expect(screen.getByRole("region", { name: t("explore.verdict.not_found") }).textContent).toContain("H.R. 748 (Enrolled Bill)");
     const sep = screen.getByRole("region", { name: t("explore.verdict.separate_law") });
     expect(sep.textContent).toContain("Div. N SEC. 503");
     expect(sep.textContent).toContain(t("explore.check.confirmed"));
+  });
+
+  it("keeps the bill's path and the clause's path of H.R. 748 apart, with dates from the case and the official links (item 2)", () => {
+    at("#/trace/us2");
+    const paths = screen.getByRole("region", { name: t("explore.paths.label") });
+    const [bill, clause] = within(paths).getAllByRole("listitem");
+    expect(bill!.textContent).toContain(t("explore.paths.track.number"));
+    expect(bill!.textContent).toContain("H.R. 748 (116th Congress) → CARES Act, March 27, 2020");
+    expect(bill!.textContent).toContain(t("explore.status.checked"));
+    expect(within(bill!).getByRole("link", { name: t("explore.paths.link.us2Bill") }).getAttribute("href")).toBe("https://www.govinfo.gov/content/pkg/PLAW-116publ136/html/PLAW-116publ136.htm");
+    expect(clause!.textContent).toContain(t("explore.paths.track.clause"));
+    expect(clause!.textContent).toContain("Tax repeal → separate law, P.L. 116-94 §503, ");
+    expect(clause!.textContent).toContain(t("explore.status.checked"));
+    expect(within(clause!).getByRole("link", { name: t("explore.paths.link.us2Clause") }).getAttribute("href")).toBe("https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleD-chap43.htm");
+    // Both paths are read from the case file: the number-track path from the traced clause's version, and the checked clause path.
+    expect(within(paths).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("splits no other trace", () => {
+    at("#/trace/kr15");
+    expect(screen.queryByRole("region", { name: t("explore.paths.label") })).toBeNull();
   });
 
   it("offers the three traced clauses, and an unknown id opens the first", () => {
@@ -109,11 +152,37 @@ describe("from the news", () => {
   it("opens on the checked sentence and draws a candidate path for an unchecked one", async () => {
     at("#/news");
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
-    expect(path.textContent).toContain(t("explore.news.relation.same"));
+    expect(path.textContent).toContain(t("explore.news.relation.sameAbsence", { terms: "근로시간" }));
+    expect(path.textContent).toContain(t("explore.check.wordsOnly"));
     expect(path.textContent).toContain("Art. 34");
+    expect(path.textContent).toContain(t("explore.news.votesBill", { n: 3 }));
     await userEvent.click(screen.getByRole("button", { name: /반도체클러스터 지정/ }));
     expect(path.textContent).toContain(t("explore.news.candidate"));
-    expect(path.textContent).not.toContain(t("explore.news.relation.same"));
+    expect(path.textContent).not.toContain(t("explore.status.checked"));
+  });
+
+  it("links the regulatory-improvement claim to final 제23조 directly, with its lineage Not verified (item 1-2)", async () => {
+    at("#/news");
+    const chip = screen.getByRole("button", { name: /관련 규제 개선을 신청할 수 있도록 하는 내용/ });
+    expect(chip.textContent).toContain("Final Art. 23");
+    expect(chip.className).not.toContain("claimchip--checked");
+    await userEvent.click(chip);
+    const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
+    expect(path.textContent).toContain(t("explore.news.inLawDirect"));
+    expect(path.textContent).toContain("Art. 23 규제 개선의 신청 등");
+    expect(path.textContent).toContain(t("explore.news.onlyInFinal", { anchor: "Art. 23" }));
+    expect(path.textContent).toContain(t("explore.news.setAside", { bill: "Art. 5", root: "Art. 9", anchor: "Art. 23" }));
+    expect(path.textContent).toContain(t("explore.news.votesLaw", { n: 2 }));
+    expect(path.textContent).not.toContain(t("explore.news.finalRoot", { anchor: "Art. 9" }));
+    expect(path.textContent).toContain(t("explore.news.candidate"));
+    expect(within(path).getByRole("link", { name: t("explore.news.openMap") }).getAttribute("href")).toBe(hrefOf({ page: "genome", anchor: "to:제23조" }));
+  });
+
+  it("draws the chain through the original bill when the final law, searched directly, agrees", () => {
+    const news = NEWS[0]!.articles.flatMap((a) => a.claims);
+    const direct = news.filter((c) => directOf(c));
+    expect(direct.map((c) => c.final?.anchor)).toEqual(["제23조", "제23조"]);
+    expect(news.filter((c) => c.claimByModel === "not_included").every((c) => c.final === null && directOf(c) === null)).toBe(true);
   });
 
   it("offers both editions of the report", () => {
@@ -144,6 +213,23 @@ describe("gene map", () => {
     at("#/genome");
     await userEvent.click(screen.getByRole("button", { name: new RegExp(t("explore.genome.filter.none")) }));
     expect(screen.getByRole("button", { name: new RegExp(t("explore.genome.filter.none")) }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("shows in the table only what the picked filter shows, with its name and count (item 3)", async () => {
+    at("#/genome");
+    const table = () => screen.getByRole("table");
+    const body = () => within(table()).getAllByRole("row").slice(1);
+    expect(within(table()).getByText("All — 41 articles")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${t("explore.genome.filter.new")}`) }));
+    expect(within(table()).getByText("Only in final — 7 articles")).toBeTruthy();
+    expect(body()).toHaveLength(7);
+    expect(body().every((r) => r.textContent?.includes(t("explore.gene.fate.new")))).toBe(true);
+    expect(body().some((r) => r.textContent?.includes("Art. 23"))).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${t("explore.genome.filter.none")}`) }));
+    expect(within(table()).getByText("Not found — 4 articles")).toBeTruthy();
+    expect(body()).toHaveLength(4);
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${t("explore.genome.filter.kept")}`) }));
+    expect(body()).toHaveLength(5);
   });
 });
 

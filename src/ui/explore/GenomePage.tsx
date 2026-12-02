@@ -46,6 +46,7 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
           </button>
         ))}
       </div>
+      <p className="genome__scope">{t("explore.kpi.scope", { n: c.checked, total: c.total, rest: c.total - c.checked })}</p>
 
       <div className="genome">
         <section className="film" aria-label={t("explore.home.mapLabel")}>
@@ -65,7 +66,7 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
       <details className="genome__list">
         <summary>{t("explore.genome.listToggle")}</summary>
         <table className="table">
-          <caption className="visually-hidden">{t("explore.genome.caption")}</caption>
+          <caption className="table__title">{t("explore.genome.tableTitle", { filter: t(`explore.genome.filter.${filter}`), n: countOf[filter] })}</caption>
           <thead>
             <tr>
               <th scope="col">{t("explore.genome.colFrom", { doc: docName(genome.from.documentId) })}</th>
@@ -74,30 +75,52 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
             </tr>
           </thead>
           <tbody>
-            {genome.fromBands.map((b) => {
-              const to = b.to ? toOf.get(b.to) : null;
-              return (
-                <tr key={b.anchor} className={`table__row--${b.fate}${b.checked ? " table__row--checked" : ""}`}>
-                  <th scope="row">
-                    <button type="button" className="linkish" onClick={() => pick({ side: "from", anchor: b.anchor })}>
-                      <strong>{artName(b.anchor)}</strong> {b.title}
-                    </button>
-                  </th>
-                  <td>
-                    {to ? (
-                      <>
-                        <strong>{artName(to.anchor)}</strong> {to.title} <span className={`chip chip--${b.fate}`}>{t(`explore.gene.fate.${b.fate}`)}</span>
-                      </>
-                    ) : (
-                      <span className="chip chip--none">{t("explore.gene.fate.none")}</span>
-                    )}
-                  </td>
-                  <td>
-                    <span className={`chip chip--${b.checked ? "checked" : "candidate"}`}>{t(b.checked ? "explore.status.checked" : "explore.status.candidate")}</span>
-                  </td>
-                </tr>
-              );
-            })}
+            {/* The table shows what the map shows: the picked filter, with its own count (review of 2026-12-01, item 3). */}
+            {filter === "new"
+              ? genome.toBands
+                  .filter((b) => b.fate === "new")
+                  .map((b) => (
+                    <tr key={`to:${b.anchor}`} className="table__row--new">
+                      <th scope="row">
+                        <span className="chip chip--new">{t("explore.genome.noOriginal")}</span>
+                      </th>
+                      <td>
+                        <button type="button" className="linkish" onClick={() => pick({ side: "to", anchor: b.anchor })}>
+                          <strong>{artName(b.anchor)}</strong> {b.title}
+                        </button>{" "}
+                        <span className="chip chip--new">{t("explore.gene.fate.new")}</span>
+                      </td>
+                      <td>
+                        <span className="chip chip--candidate">{t("explore.status.candidate")}</span>
+                      </td>
+                    </tr>
+                  ))
+              : genome.fromBands
+                  .filter((b) => filter === "all" || b.fate === filter)
+                  .map((b) => {
+                    const to = b.to ? toOf.get(b.to) : null;
+                    return (
+                      <tr key={b.anchor} className={`table__row--${b.fate}${b.checked ? " table__row--checked" : ""}`}>
+                        <th scope="row">
+                          <button type="button" className="linkish" onClick={() => pick({ side: "from", anchor: b.anchor })}>
+                            <strong>{artName(b.anchor)}</strong> {b.title}
+                          </button>
+                        </th>
+                        <td>
+                          {to ? (
+                            <>
+                              <strong>{artName(to.anchor)}</strong> {to.title} <span className={`chip chip--${b.fate}`}>{t(`explore.gene.fate.${b.fate}`)}</span>
+                            </>
+                          ) : (
+                            <span className="chip chip--none">{t("explore.gene.fate.none")}</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className={`chip chip--${b.checked ? "checked" : "candidate"}`}>{t(b.checked ? "explore.status.checked" : "explore.status.candidate")}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
           </tbody>
         </table>
       </details>

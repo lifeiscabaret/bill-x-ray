@@ -43,7 +43,10 @@ body:has(.explore) .language-toggle {
 .explore a { color: var(--brand); text-decoration: none; }
 .explore a:hover { text-decoration: underline; }
 .explore :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
-.explore button { font: inherit; }
+/* The scan screen on the cases route keeps its own small type: its node and path-label buttons
+   are fixed boxes (NODE_SIZE), and the page's larger type cut words off inside them
+   (review of 2026-12-01, item 2). */
+.explore button:not(.node):not(.label) { font: inherit; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Top bar */
@@ -138,6 +141,10 @@ body:has(.explore) .language-toggle {
 .kpi--added dd { color: #6a49d8; }
 .kpi--checked dd { color: #a07400; }
 .kpis__real { padding: 5px 10px; border-radius: 999px; background: var(--brand-soft); color: #0b49c4; font-weight: 800; font-size: 12.5px; }
+/* Engine counts and the human check side by side but apart (review of 2026-12-01, item 4). */
+.kpis__engine { padding: 3px 8px; border-radius: 8px; border: 1px dashed #c3cfdc; color: var(--mute); font-weight: 700; font-size: 12px; white-space: nowrap; }
+.kpi--checked { margin-left: 8px; border-left: 3px solid #f3d36b; background: #fffbea; border-radius: 0 10px 10px 0; }
+.kpis__scope { flex-basis: 100%; margin: 6px 0 0; text-align: center; color: var(--mute); font-size: 13px; }
 /* Entrances start visible (opacity 0.4, not 0), so a paused or throttled animation never hides content. */
 @keyframes rise { from { opacity: 0.4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -287,11 +294,13 @@ g.gene__rib.is-checked circle { stroke: var(--checked); }
 .genome__side { position: sticky; top: 84px; }
 .genome__side .readout { box-shadow: 0 10px 30px rgba(15, 27, 45, 0.08); border: 1px solid var(--line); }
 .genome__side .readout--empty { background: #fff; color: var(--mute); border: 1px dashed #c3cfdc; }
-.genome__list { margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+.genome__list { margin-top: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; overflow-x: auto; }
 .genome__list summary { cursor: pointer; font-weight: 700; }
 .table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
 .table th, .table td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; }
 .table thead th { font-weight: 700; color: var(--mute); font-size: 13px; }
+.table__title { caption-side: top; text-align: left; padding: 2px 6px 6px; font-weight: 800; font-size: 15px; color: var(--ink); }
+.genome__scope { margin: -4px 0 14px; color: var(--mute); font-size: 13.5px; }
 .linkish { background: none; border: none; padding: 0; text-align: left; cursor: pointer; color: var(--ink); }
 .linkish:hover { color: var(--brand); }
 
@@ -307,6 +316,18 @@ g.gene__rib.is-checked circle { stroke: var(--checked); }
 .picker__text { font-weight: 700; font-size: 15.5px; line-height: 1.45; }
 .trace { display: grid; gap: 16px; }
 .trace__question { margin: 4px 0 0; font-size: 22px; letter-spacing: -0.01em; }
+/* The bill's path and the clause's path, one line each (review of 2026-12-01, item 2). */
+.tpaths { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 20px; }
+.tpaths__title { margin: 0 0 6px; font-size: 12.5px; font-weight: 800; color: var(--mute); }
+.tpaths__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tpaths__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 8px 0 0; border-top: 1px solid var(--line); }
+.tpaths__item:first-child { border-top: none; padding-top: 0; }
+.tpaths__track { min-width: 88px; padding: 1px 8px; border-radius: 6px; font-size: 12.5px; font-weight: 800; text-align: center; }
+.tpaths__item--number .tpaths__track { background: #eef2f7; color: #3d5168; border: 2px solid #3d5168; }
+.tpaths__item--clause .tpaths__track { background: #defaf5; color: #05695c; border: 2px dashed #05695c; }
+.tpaths__text { font-size: 15.5px; overflow-wrap: anywhere; }
+.tpaths__links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; }
+.tpaths__note { margin: 8px 0 0; color: var(--mute); font-size: 13px; }
 .specimen { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; }
 .specimen__label { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--mute); }
 .specimen__where { margin: 4px 0 8px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
@@ -391,6 +412,13 @@ g.gene__rib.is-checked circle { stroke: var(--checked); }
 .checkcard__rows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; }
 .checkcard__rows li { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; padding-top: 6px; border-top: 1px solid var(--line); }
 .checkcard__roles { color: var(--mute); }
+/* A checked absence in three parts: the clause, what was searched, and how (review item 1-1). */
+.checkcard__parts { margin: 10px 0 0; display: grid; gap: 6px; font-size: 13.5px; }
+.checkcard__parts > div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 4px 12px; padding-top: 6px; border-top: 1px solid var(--line); }
+.checkcard__parts dt { font-weight: 800; color: var(--mute); }
+.checkcard__parts dd { margin: 0; overflow-wrap: anywhere; }
+.checkcard__limit { margin-top: 8px !important; padding: 8px 10px; border-radius: 10px; background: #f6f9fe; color: var(--mute); font-size: 13px; }
+@media (max-width: 560px) { .checkcard__parts > div { grid-template-columns: minmax(0, 1fr); } }
 
 /* From the news */
 .articles { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }

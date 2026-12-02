@@ -3,7 +3,7 @@
 // the original bill, its root in the final law, and whether two roles checked it.
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
-import { checkOf, NEWS, type NewsArticle, type NewsClaim, traceFor } from "./data";
+import { ALIGNMENTS, absenceOf, checkOf, directOf, NEWS, type NewsArticle, type NewsClaim, sourceUrlOf, traceFor } from "./data";
 import { artName } from "./names";
 import { go, hrefOf } from "./router";
 
@@ -31,12 +31,75 @@ function sentencesOf(a: NewsArticle): { quote: string | null; claims: { c: NewsC
   return out;
 }
 
+/** Whether a claim reads as checked: only through the path the screen draws, never a path it set aside. */
+export function claimChecked(model: ScanModel | null, c: NewsClaim): boolean {
+  return !directOf(c) && !!checkOf(model, c.located.verifiedPathId)?.confirmed;
+}
+
+/** The final law of a case's bill-wide map, for the link to its official text. */
+const finalDocOf = (caseId: string) => ALIGNMENTS.find((x) => x.caseId === caseId)?.maps[0]?.searched ?? null;
+
+function Votes({ votes, kept, where }: { votes: (string | null)[]; kept: string | null; where: "bill" | "law" }) {
+  if (!votes.length) return null;
+  return (
+    <p className="votes">
+      <span className="votes__label">{t(where === "law" ? "explore.news.votesLaw" : "explore.news.votesBill", { n: votes.length })}</span>
+      {votes.map((v, i) => (
+        <span key={i} className={`vote${v === kept ? " vote--kept" : ""}`}>
+          {v ? artName(v) : t("explore.news.voteNone")}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * A claim whose provision the engine finds in the final law itself, where the path through the
+ * original bill leads elsewhere (D-031; review of 2026-12-01, item 1-2): the final article is the
+ * direct match, and its lineage in the original bill is shown as not verified, never borrowed.
+ */
+function DirectPath({ a, c, d, model }: { a: NewsArticle; c: NewsClaim; d: NonNullable<ReturnType<typeof directOf>>; model: ScanModel | null }) {
+  const finalDoc = finalDocOf(a.caseId);
+  const url = finalDoc ? sourceUrlOf(model, finalDoc) : null;
+  const l = c.located;
+  return (
+    <>
+      <li className="flow__node flow__node--law flow__node--found">
+        <span className="flow__label">{t("explore.news.inLawDirect")}</span>
+        <p>
+          <strong>{artName(d.anchor)}</strong> {d.title}
+        </p>
+        {url ? (
+          <p className="flow__links">
+            <a href={url} target="_blank" rel="noreferrer">
+              {t("explore.check.open")}
+            </a>
+          </p>
+        ) : null}
+      </li>
+      <li className="flow__node flow__node--bill">
+        <span className="flow__label">{t("explore.news.lineage")}</span>
+        <p>{d.from.length ? t("explore.news.fromOriginal", { anchor: artName(d.anchor), from: d.from.map(artName).join(", ") }) : t("explore.news.onlyInFinal", { anchor: artName(d.anchor) })}</p>
+        {l.anchor ? (
+          <p className="flow__muted">
+            {l.finalResult === "root_found" && l.finalAnchor
+              ? t("explore.news.setAside", { bill: artName(l.anchor), root: artName(l.finalAnchor), anchor: artName(d.anchor) })
+              : t("explore.news.setAsideNone", { bill: artName(l.anchor), anchor: artName(d.anchor) })}
+          </p>
+        ) : null}
+      </li>
+    </>
+  );
+}
+
 function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel | null }) {
-  const check = checkOf(model, c.located.verifiedPathId);
+  const direct = directOf(c);
+  const check = direct ? null : checkOf(model, c.located.verifiedPathId);
   const confirmed = !!check?.confirmed;
   const relation = confirmed ? relationOf(c) : null;
-  const trace = traceFor(a.caseId, c.located.anchor);
-  const votes = c.votes ?? [];
+  const absence = confirmed && check?.kind === "not_included" ? absenceOf(model, check.pathId) : null;
+  const trace = direct ? null : traceFor(a.caseId, c.located.anchor);
+  const mapAnchor = direct ? `to:${direct.anchor}` : c.located.anchor;
   return (
     <ol className="flow" aria-live="polite">
       <li className="flow__node flow__node--news">
@@ -50,39 +113,45 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
         <p>
           <strong>{t(`explore.news.claim.${c.claimByModel}`, { provision: c.provision })}</strong>
         </p>
-        {votes.length ? (
-          <p className="votes">
-            <span className="votes__label">{t("explore.news.votes", { n: votes.length })}</span>
-            {votes.map((v, i) => (
-              <span key={i} className={`vote${v === c.located.anchor ? " vote--kept" : ""}`}>
-                {v ? artName(v) : t("explore.news.voteNone")}
-              </span>
-            ))}
-          </p>
-        ) : null}
+        {direct ? <Votes votes={c.finalVotes ?? []} kept={direct.anchor} where="law" /> : <Votes votes={c.votes ?? []} kept={c.located.anchor} where="bill" />}
       </li>
-      <li className="flow__node flow__node--bill">
-        <span className="flow__label">{t("explore.news.inBill")}</span>
-        {c.located.anchor ? (
-          <p>
-            <strong>{artName(c.located.anchor)}</strong> {c.located.title}
-          </p>
-        ) : (
-          <p className="flow__muted">{t("explore.news.notLocated")}</p>
-        )}
-      </li>
-      {c.located.anchor ? (
-        <li className={`flow__node flow__node--law flow__node--${c.located.finalResult === "root_found" ? "found" : "none"}`}>
-          <span className="flow__label">{t("explore.news.inLaw")}</span>
-          <p>{c.located.finalResult === "root_found" ? t("explore.news.finalRoot", { anchor: artName(c.located.finalAnchor) }) : t("explore.news.finalNone")}</p>
-        </li>
-      ) : null}
+      {direct ? (
+        <DirectPath a={a} c={c} d={direct} model={model} />
+      ) : (
+        <>
+          <li className="flow__node flow__node--bill">
+            <span className="flow__label">{t("explore.news.inBill")}</span>
+            {c.located.anchor ? (
+              <p>
+                <strong>{artName(c.located.anchor)}</strong> {c.located.title}
+              </p>
+            ) : (
+              <p className="flow__muted">{t("explore.news.notLocated")}</p>
+            )}
+          </li>
+          {c.located.anchor ? (
+            <li className={`flow__node flow__node--law flow__node--${c.located.finalResult === "root_found" ? "found" : "none"}`}>
+              <span className="flow__label">{t("explore.news.inLaw")}</span>
+              <p>{c.located.finalResult === "root_found" ? t("explore.news.finalRoot", { anchor: artName(c.located.finalAnchor) }) : t("explore.news.finalNone")}</p>
+            </li>
+          ) : null}
+        </>
+      )}
       <li className={`flow__node flow__node--status flow__node--${confirmed ? "checked" : "candidate"}`}>
         <span className={`chip chip--${confirmed ? "checked" : "candidate"}`}>{t(confirmed ? "explore.status.checked" : "explore.status.candidate")}</span>
-        <p>{confirmed ? (relation ? t(`explore.news.relation.${relation}`) : t("explore.news.checked")) : t("explore.news.candidate")}</p>
+        <p>
+          {confirmed
+            ? absence && relation === "same"
+              ? t("explore.news.relation.sameAbsence", { terms: absence.terms.join(", ") })
+              : relation
+                ? t(`explore.news.relation.${relation}`)
+                : t("explore.news.checked")
+            : t("explore.news.candidate")}
+        </p>
+        {absence ? <p className="flow__muted">{t("explore.check.wordsOnly")}</p> : null}
         <p className="flow__links">
           {trace ? <a href={hrefOf({ page: "trace", id: trace.id })}>{t("explore.news.openTrace")}</a> : null}
-          {c.located.anchor ? <a href={hrefOf({ page: "genome", anchor: c.located.anchor })}>{t("explore.news.openMap")}</a> : null}
+          {mapAnchor ? <a href={hrefOf({ page: "genome", anchor: mapAnchor })}>{t("explore.news.openMap")}</a> : null}
         </p>
       </li>
     </ol>
@@ -142,12 +211,14 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
                 )}
                 <p className="sentence__claims">
                   {s.claims.map(({ c: x, i }) => {
-                    const ok = !!checkOf(model, x.located.verifiedPathId)?.confirmed;
+                    const ok = claimChecked(model, x);
+                    const direct = directOf(x);
+                    const anchor = direct ? t("explore.news.finalArt", { anchor: artName(direct.anchor) }) : x.located.anchor ? artName(x.located.anchor) : null;
                     return (
                       <button key={i} type="button" className={`claimchip${ok ? " claimchip--checked" : ""}`} aria-pressed={i === at} onClick={() => pick(i)}>
                         <span className="claimchip__dot" aria-hidden="true" />
                         {x.provision}
-                        {x.located.anchor ? <span className="claimchip__anchor">{artName(x.located.anchor)}</span> : null}
+                        {anchor ? <span className="claimchip__anchor">{anchor}</span> : null}
                       </button>
                     );
                   })}

@@ -148,6 +148,27 @@
 .node__text {
   overflow-wrap: anywhere;
 }
+/* A clause node is a fixed box: a long section heading and its excerpt ran past the bottom edge
+   and were cut mid-line (review of 2026-12-01, item 2). Each part now ends in an ellipsis inside
+   the box; the whole text stays in the button's name, its tooltip and the evidence panel. */
+.node--clause .node__title,
+.node--clause .node__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.nodes[data-orientation="horizontal"] .node--clause .node__title {
+  -webkit-line-clamp: 3;
+}
+.nodes[data-orientation="horizontal"] .node--clause .node__text {
+  -webkit-line-clamp: 1;
+}
+.nodes[data-orientation="vertical"] .node--clause .node__title {
+  -webkit-line-clamp: 5;
+}
+.nodes[data-orientation="vertical"] .node--clause .node__text {
+  -webkit-line-clamp: 3;
+}
 
 /* ---- Path labels: sit on the line, between two nodes ---- */
 .label {

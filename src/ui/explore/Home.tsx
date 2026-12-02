@@ -48,13 +48,14 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
 
   if (!genome) return <p className="page">{t("explore.missing")}</p>;
   const c = genome.counts;
+  // Engine counts and the human check are kept apart, so a count of roots never reads as a count
+  // of checked pairs (review of 2026-12-01, item 4).
   const kpis: [string, number][] = [
     ["total", c.total],
     ["found", c.found],
     ["moved", c.moved],
     ["none", c.none],
     ["added", c.added],
-    ["checked", c.checked],
   ];
 
   return (
@@ -78,6 +79,7 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
           <span className="kpis__dot" aria-hidden="true" />
           {t("explore.home.kpiCase")}
         </p>
+        <span className="kpis__engine">{t("explore.kpi.engine")}</span>
         <dl className="kpis__list">
           {kpis.map(([k, v], i) => (
             <div key={k} className={`kpi kpi--${k}`} style={{ animationDelay: `${i * 70}ms` }}>
@@ -85,8 +87,13 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
               <dd>{v}</dd>
             </div>
           ))}
+          <div className="kpi kpi--checked" style={{ animationDelay: `${kpis.length * 70}ms` }}>
+            <dt>{t("explore.kpi.checked")}</dt>
+            <dd>{t("explore.kpi.checkedValue", { n: c.checked, total: c.total })}</dd>
+          </div>
         </dl>
         <span className="kpis__real">{t("explore.home.real")}</span>
+        <p className="kpis__scope">{t("explore.kpi.scope", { n: c.checked, total: c.total, rest: c.total - c.checked })}</p>
       </section>
 
       <section className="film film--hero" aria-label={t("explore.home.mapLabel")}>
