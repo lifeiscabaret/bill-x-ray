@@ -47,7 +47,11 @@ function shownStrings(): Record<Section, Set<string>> {
       for (const r of m.rows) add("titles", r.title), add("titles", r.toTitle);
       for (const u of m.units.to) add("titles", u.title);
     }
-    for (const c of file.clauses) add("texts", c.texts?.from), add("texts", c.texts?.to);
+    for (const c of file.clauses) {
+      add("texts", c.texts?.from), add("texts", c.texts?.to);
+      // The instrument's mutation chips quote each changed stretch of a traced clause.
+      if (c.result === "root_found") for (const s of c.segments ?? []) if (s[0] === "changed") add("texts", s[1].trim()), add("texts", s[2].trim());
+    }
   }
   for (const kase of readAll("cases")) {
     for (const d of kase.documents) add("names", d.title), add("names", d.localEventLabel), add("names", d.publisher);
@@ -137,6 +141,13 @@ describe("the English screen", () => {
     await screen.findByText(/^Art\. 15 → Art\. 18\./);
     expect(unmarked(container)).toEqual([]);
     expect(container.querySelector(".play__title")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
+    // Each mutation chip keeps the aligned words in Korean and gives their English under them.
+    const chips = [...container.querySelectorAll(".play__mutations li")];
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      const [from, to] = [...chip.querySelectorAll(".play__mut-ko [lang='ko']")].map((n) => n.textContent ?? "");
+      expect(chip.querySelector(".play__mut-en")?.textContent).toBe(`${t("panel.translation")} ${translationOf(from)} → ${translationOf(to)}`);
+    }
     await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 34 / })[0]!);
     await screen.findByText(/^Art\. 34\. Not found/);
     expect(unmarked(container)).toEqual([]);
