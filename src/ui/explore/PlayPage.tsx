@@ -8,7 +8,7 @@ import { t } from "../../i18n/t";
 import { ALIGNMENTS, type FromBand, type Genome, mainGenome, mutationOf, traceFor, type ToBand } from "./data";
 import { artName } from "./names";
 import { hrefOf } from "./router";
-import { nameOf, showsTranslations } from "./translations";
+import { nameOf, showsTranslations, translationOf } from "./translations";
 import "./play.css";
 
 const W = 1000;
@@ -49,6 +49,30 @@ interface Play {
 function mutationsOf(caseId: string, anchor: string): { from: string; to: string }[] {
   const c = ALIGNMENTS.find((x) => x.caseId === caseId)?.clauses.find((x) => x.from.anchor === anchor && x.result === "root_found");
   return (c?.segments ?? []).filter((s) => mutationOf(s) !== null).map((s) => ({ from: s[1].trim(), to: (s[0] === "changed" ? s[2] : s[1]).trim() }));
+}
+
+/**
+ * One changed stretch: the aligned words as the official texts write them (marked Korean), and on
+ * the English screen the team's English under them, labelled "Translation" (D-035). "(nothing)"
+ * in place of a side is the page's own words.
+ */
+function MutationChip({ from, to }: { from: string; to: string }) {
+  const nothing = t("explore.ladder.nothing");
+  const side = (s: string) => (s ? translationOf(s) : nothing);
+  const enFrom = side(from);
+  const enTo = side(to);
+  return (
+    <>
+      <span className="play__mut-ko">
+        <del lang={from ? "ko" : undefined}>{from || nothing}</del> <span aria-hidden="true">→</span> <ins lang={to ? "ko" : undefined}>{to || nothing}</ins>
+      </span>
+      {enFrom && enTo ? (
+        <span className="play__mut-en" title={`${enFrom} → ${enTo}`}>
+          <span className="play__mut-label">{t("panel.translation")}</span> {enFrom} <span aria-hidden="true">→</span> {enTo}
+        </span>
+      ) : null}
+    </>
+  );
 }
 
 /** An article title in the reader's language (D-035); as written, marked Korean, when the table has none. */
@@ -179,10 +203,10 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         <h1 className="play__headline">{t("explore.headline")}</h1>
         {play ? <Caption key={`${play.side}:${play.anchor}:${play.phase === "done"}`} g={g} play={play} /> : <p className="play__caption play__caption--wait">{t("explore.play.hint")}</p>}
         {mutations.length && (play?.phase === "land" || play?.phase === "done") ? (
-          <ul className="play__mutations" lang="ko" aria-label={t("explore.play.mutationsLabel")}>
+          <ul className="play__mutations" aria-label={t("explore.play.mutationsLabel")}>
             {mutations.map((m, i) => (
               <li key={i} style={{ animationDelay: `${i * 260}ms` }}>
-                <del>{m.from || t("explore.ladder.nothing")}</del> <span aria-hidden="true">→</span> <ins>{m.to || t("explore.ladder.nothing")}</ins>
+                <MutationChip from={m.from} to={m.to} />
               </li>
             ))}
           </ul>

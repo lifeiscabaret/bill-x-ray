@@ -12,7 +12,7 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
   --new: #b69cff;
   --checked: #ffd23f;
   position: relative; height: 100vh; min-height: 520px; overflow: hidden; color: #dbe8ef;
-  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 0 clamp(16px, 4vw, 56px);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 0 clamp(16px, 4vw, 56px);
   background:
     radial-gradient(1100px 520px at 50% 58%, rgba(30, 80, 120, 0.35), transparent 70%),
     linear-gradient(rgba(127, 220, 255, 0.04) 1px, transparent 1px) 0 0 / 44px 44px,
@@ -31,7 +31,7 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
 .play__lab:hover { color: #fff !important; }
 
 /* The readout: the question before Start, then what the last key found. */
-.play__readout { min-height: clamp(120px, 24vh, 210px); padding-top: clamp(8px, 3vh, 28px); text-align: center; display: grid; align-content: start; justify-items: center; gap: 10px; }
+.play__readout { min-height: clamp(120px, 24vh, 210px); padding-top: clamp(8px, 3vh, 28px); text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; gap: 10px; }
 .play__headline {
   margin: 0; font-weight: 800; letter-spacing: -0.02em;
   font-size: clamp(22px, 3.2vw, 40px); color: #fff; transition: font-size 0.5s, color 0.5s;
@@ -85,12 +85,17 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
 /* Mutation flash: the words that changed, beside the ribbon */
 .play__mutations {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center;
-  pointer-events: none; max-width: min(980px, 100%);
+  pointer-events: none; max-width: min(980px, 100%); min-width: 0;
 }
 .play__mutations li {
-  padding: 4px 12px; border-radius: 8px; background: rgba(5, 11, 19, 0.82); border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px 10px; border-radius: 8px; background: rgba(5, 11, 19, 0.82); border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: clamp(12px, 1.2vw, 15px); animation: play-mut 2.2s ease-out both;
 }
+.play__mutations li { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.play__mut-ko, .play__mut-en { display: block; }
+/* One line of English under the Korean; the full English is on hover and under the film's track. */
+.play__mut-en { margin-top: 1px; font-size: 0.82em; color: rgba(214, 228, 240, 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+.play__mut-label { font-size: 0.85em; font-weight: 800; letter-spacing: 0.04em; color: rgba(214, 228, 240, 0.55); margin-right: 4px; }
 .play__mutations del { color: #ffb0b0; text-decoration: line-through; text-decoration-color: rgba(255, 143, 143, 0.7); }
 .play__mutations ins { color: #8ef0b8; text-decoration: underline; text-decoration-color: rgba(87, 227, 155, 0.6); text-underline-offset: 3px; }
 @keyframes play-mut { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0.0; } }
@@ -126,6 +131,10 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
 .play__note { position: absolute; left: clamp(16px, 4vw, 56px); bottom: 16px; margin: 0; max-width: min(34%, 500px); text-align: left; color: #4f6678; font-size: 11px; line-height: 1.4; }
 .play__count { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 16px; margin: 0; color: #6f889b; font: 700 12px ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }
 
+@media (max-width: 1180px) {
+  .play__note { position: static; max-width: 760px; margin: 6px auto 0; text-align: center; }
+}
+
 .play__rotate { display: none; }
 @media (orientation: portrait) and (max-width: 700px) {
   .play > :not(.play__rotate) { display: none; }
@@ -143,6 +152,7 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
   .play__mutations li:nth-child(n + 3) { display: none; }
   .play__bottom { min-height: 32px; padding-bottom: 8px; }
   .play__count { bottom: 10px; }
+  .play__note { display: none; }
 }
 
 :root[data-motion="reduce"] .play *, :root[data-motion="reduce"] .play *::before, :root[data-motion="reduce"] .play *::after {
