@@ -371,6 +371,8 @@ the task list, the `alignment.md` steering file and D-027, and no code.
 | `e2a3fee` | MCP `assembly_bill` uses the 열린국회정보 service that lists committee alternatives | Live call: 2205453 and 2215103 with the recheck's dates |
 | `d9b7d4a` | `src/compare/align.worker.ts`, `alignClient.ts`: alignment off the page, 5 s limit | WebKit, in a throwaway build: root in 89 ms while a page timer ran |
 | `9036280` | `scripts/ai/trace-news.ts`, `data/news/`, D-028: a Bedrock model proposes news claims, the verbatim guard keeps quotes found in the article, the alignment finds the bill article, the recheck confirms | 13 tests with a fake model, then seven live runs (below) |
+| `579b72f` | `scripts/ai/trace-news.ts`, `data/news/`, D-031: final-law search for claims that the final law holds a provision; `--relocate` reruns the engine step on a published run with no model call | 18 tests with synthetic units; relocation reproduced the published original-bill matches for 14 of 14 claims |
+| `64167db` | The explorer after the review of 2026-12-01: the checked absence in three parts, the direct final-law match on the news path, the two H.R. 748 paths, the gene-map table filter, "Human-confirmed: 2 of 41", scan-screen cards that keep their text inside the box | 1,196 tests; screens checked in headless Edge at 1440 and 390 px |
 
 ### Experiments
 
@@ -402,6 +404,18 @@ exemption and power and water supply, in both languages) reached the checked art
 every time. Broader claims ("designating clusters", "fiscal support") still point at
 different articles from run to run and stay engine candidates on screen. Run 7 is published
 in `data/news/`.
+
+**A provision that is only in the final law (2026-12-02, D-031).** A review of the explorer
+found the claim "규제 개선을 신청할 수 있도록" linked to 원안 제5조 and its root 제9조, the
+committee article. The phrases were right; the search was in the wrong document: the provision
+is 최종 제23조(규제 개선의 신청 등), which no article of the original bill continues into, so
+the best original-bill match was an article that only lists the subject. Claims that the final
+law holds a provision are now also searched in the final law itself. `trace-news.ts --relocate`
+reran that step on run 7 from its recorded phrases, with no model call: the original-bill
+matches came out the same for all 14 claims, the final-law search agreed with the
+original-bill path for 10 of the 12 claims it searched, and the two that disagreed are the two
+editions of the 제23조 claim, which now point to it directly (an engine candidate, lineage not
+verified).
 
 ## Not used
 
