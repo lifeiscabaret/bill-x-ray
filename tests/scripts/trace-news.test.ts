@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Case } from "../../src/contract";
 import type { AlignmentFile } from "../../scripts/align/run";
 import {
-  guardClaim, keptLawNames, locate, locateClaim, locateFinal, parseReply, PUBLISHED_NOTE, relocateRun, traceArticle, vote, voteFinal,
+  guardClaim, keptLawNames, locate, locateClaim, locateFinal, locateUnit, parseReply, PUBLISHED_NOTE, relocateRun, traceArticle, vote, voteFinal,
   type Claim, type NewsArticle, type PublishedRun, type TraceDeps,
 } from "../../scripts/ai/trace-news";
 
@@ -99,6 +99,25 @@ describe("locate", () => {
   });
   it("finds nothing for a phrase the bill does not hold", () => {
     expect(locate("수소 충전소 보조금", ct, deps).anchor).toBeNull();
+  });
+});
+
+describe("locateUnit: an article whose title names the subject (D-034)", () => {
+  // A long designation article and a short release article whose title adds one word: the
+  // length scaling alone would pick the short one.
+  const cluster = [
+    { anchor: "제1조", title: "목적", text: "이 법은 단지의 조성을 목적으로 한다." },
+    { anchor: "제19조", title: "단지의 지정", text: "장관은 신청을 받아 단지를 지정할 수 있다. ".repeat(12) },
+    { anchor: "제21조", title: "단지 입주기관 지원", text: "국가는 단지 입주기관을 지원할 수 있다." },
+    { anchor: "제23조", title: "단지의 지정 해제", text: "장관은 단지의 지정을 해제할 수 있다." },
+  ];
+  it("picks the title with every phrase word and the fewest words beyond it", () => {
+    expect(cluster[locateUnit("단지 지정", cluster)]!.anchor).toBe("제19조");
+    expect(cluster[locateUnit("단지 지정 해제", cluster)]!.anchor).toBe("제23조");
+  });
+  it("falls back to the weighted body search when no title holds every word", () => {
+    // No title holds 신청; only the body of 제19조 holds both words.
+    expect(cluster[locateUnit("신청 지정", cluster)]!.anchor).toBe("제19조");
   });
 });
 
