@@ -34,6 +34,7 @@ describe("routes", () => {
       { page: "trace", id: "kr34" },
       { page: "news", article: "sedaily-20002418", claim: 3 },
       { page: "news", article: null, claim: null },
+      { page: "try" },
       { page: "cases" },
     ] as const)
       expect(parseRoute(hrefOf(r))).toEqual(r);
@@ -53,7 +54,7 @@ describe("dashboard", () => {
     at("");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t("explore.headline"));
     const nav = screen.getByRole("navigation", { name: t("explore.navLabel") });
-    expect(within(nav).getAllByRole("link")).toHaveLength(5);
+    expect(within(nav).getAllByRole("link")).toHaveLength(6);
     expect(within(nav).getByRole("link", { name: t("explore.nav.home") }).getAttribute("aria-current")).toBe("page");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     const value = (k: string) => within(kpis).getByText(t(`explore.kpi.${k}`)).nextElementSibling?.textContent;

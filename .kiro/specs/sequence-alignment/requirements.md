@@ -112,6 +112,12 @@ without freezing the page.
 2. WHEN the user aligns pasted texts, THE Engine SHALL run in a Web Worker and the page
    SHALL stay usable.
 3. THE Engine SHALL refuse inputs over its limits (design §5) with a reason, not hang.
+4. WHEN a user pastes a clause and a later document on the "Try your own text" screen, THE
+   page SHALL split the document by its headings (제N조, SEC. N.) or, without headings, by
+   paragraph, leave a heading at the start of the clause out of what is aligned, and run the
+   Engine in the worker. The result SHALL read as an engine candidate and never as
+   confirmed. An example MAY fill the two boxes from `data/sources/`; running it is a
+   pasted-text run and SHALL give the root the build recorded for that clause.
 
 ### Requirement 6: Kiro checks
 

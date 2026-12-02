@@ -73,3 +73,18 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     the worker found 제18조 for the 제15조 span in 89 ms while a page timer kept running, and
     a 36-million-cell input came back `too_costly`. Not yet timed at 20 million cells, and
     not yet wired into "Scan your own bill" (role A, screen work).
+
+- [x] 6. "Try your own text" screen
+  - Depends on: 2, 5 · Writes: `src/compare/units.ts` (moved from `scripts/align/units.ts`,
+    which re-exports it), `src/tryExamples.ts`, `src/ui/explore/TryPage.tsx`, the `#/try`
+    route, `tests/compare/pasted.test.ts`, `tests/ui/try.test.tsx`
+  - Done when: a pasted clause and document align in the worker in a real browser, the
+    result is labelled an engine candidate, and the 제15조 example finds the root the build
+    recorded (Requirement 5.4).
+  - Result (2026-12-02): `pastedUnits` splits plain text by 제N조 or SEC. N. headings
+    (numbers must go up, so a cross-reference at a line start is not an article; 장 and 절
+    headings are skipped; 부칙 ends the body), else by paragraph; `clauseBody` drops a
+    heading at the start of the pasted clause. The final law written back as plain text
+    splits into the same 44 articles. Under the browser limit the 제15조 example finds 제18조
+    and the 제34조 example finds no root, as `data/alignment/` records. The hook matcher now
+    includes `src/compare/units.ts`.

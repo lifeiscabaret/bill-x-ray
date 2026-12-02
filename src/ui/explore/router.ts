@@ -8,10 +8,11 @@ export type Route =
   | { page: "genome"; anchor: string | null }
   | { page: "trace"; id: string | null }
   | { page: "news"; article: string | null; claim: number | null }
+  | { page: "try" }
   | { page: "cases" };
 
 export type Page = Route["page"];
-export const PAGES: Page[] = ["home", "trace", "news", "genome", "cases"];
+export const PAGES: Page[] = ["home", "trace", "news", "genome", "try", "cases"];
 
 const LEGACY: Record<string, Route> = {
   news: { page: "news", article: null, claim: null },
@@ -41,6 +42,8 @@ export function parseRoute(hash: string): Route {
       const n = b === undefined ? NaN : Number(b);
       return { page: "news", article: decode(a), claim: Number.isInteger(n) && n >= 0 ? n : null };
     }
+    case "try":
+      return { page: "try" };
     case "cases":
       return { page: "cases" };
     default:
@@ -58,6 +61,8 @@ export function hrefOf(r: Route): string {
       return r.id ? `#/trace/${encodeURIComponent(r.id)}` : "#/trace";
     case "news":
       return r.article ? `#/news/${encodeURIComponent(r.article)}${r.claim === null ? "" : `/${r.claim}`}` : "#/news";
+    case "try":
+      return "#/try";
     case "cases":
       return "#/cases";
   }

@@ -145,10 +145,15 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
           </span>
           <span className="door__body">{t("explore.home.door.genomeBody")}</span>
         </a>
-        <a className="door door--cases" href={hrefOf({ page: "cases" })}>
-          <span className="door__tag">{t("explore.nav.cases")}</span>
-          <strong className="door__title">{t("explore.home.door.cases")}</strong>
-          <span className="door__body">{t("explore.home.door.casesBody")}</span>
+        <a className="door door--try" href={hrefOf({ page: "try" })}>
+          <span className="door__tag">{t("explore.nav.try")}</span>
+          <strong className="door__title">{t("explore.home.door.try")}</strong>
+          <span className="door__paste" aria-hidden="true">
+            <span className="door__box" />
+            <span className="door__plus">+</span>
+            <span className="door__box" />
+          </span>
+          <span className="door__body">{t("explore.home.door.tryBody")}</span>
         </a>
       </section>
 

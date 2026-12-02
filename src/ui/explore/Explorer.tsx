@@ -11,6 +11,7 @@ import { Home } from "./Home";
 import { NewsPage } from "./NewsPage";
 import { hrefOf, PAGES, parseRoute, type Page, type Route, useHash } from "./router";
 import { TracePage } from "./TracePage";
+import { TryPage } from "./TryPage";
 import "./explore.css";
 
 const NAV_ROUTE: Record<Page, Route> = {
@@ -18,6 +19,7 @@ const NAV_ROUTE: Record<Page, Route> = {
   trace: { page: "trace", id: null },
   news: { page: "news", article: null, claim: null },
   genome: { page: "genome", anchor: null },
+  try: { page: "try" },
   cases: { page: "cases" },
 };
 
@@ -67,6 +69,7 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
         {route.page === "genome" ? <GenomePage modelOf={modelOf} anchor={route.anchor} /> : null}
         {route.page === "trace" ? <TracePage modelOf={modelOf} id={route.id} /> : null}
         {route.page === "news" ? <NewsPage modelOf={modelOf} article={route.article} claim={route.claim} /> : null}
+        {route.page === "try" ? <TryPage modelOf={modelOf} /> : null}
         {route.page === "cases" ? (
           <div className="page page--cases">
             <header className="page__head">

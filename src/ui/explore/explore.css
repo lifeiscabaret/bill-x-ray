@@ -523,3 +523,27 @@ g.gene__rib.is-checked circle { stroke: var(--checked); }
 :root[data-motion="reduce"] .gene__sweep { display: none; }
 .film__labels--side { display: flex; justify-content: space-between; gap: 10px; }
 .film__labels--side .film__strandlabel strong { display: block; }
+
+/* Try your own text */
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.examples__label { font-size: 13px; font-weight: 800; color: var(--mute); margin-right: 4px; }
+.explore button:disabled { opacity: 0.55; cursor: default; }
+.tryform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; }
+.tryform__box { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
+.tryform__label { font-weight: 800; }
+.tryform__hint { color: var(--mute); font-size: 13.5px; }
+.tryform textarea {
+  width: 100%; box-sizing: border-box; min-height: 200px; resize: vertical; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid #cfd9e6; background: #f8fafd; color: var(--ink); font: 14.5px/1.7 "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+}
+.tryform textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; background: #fff; }
+.tryform__meta { font-size: 13px; color: #0b49c4; font-weight: 700; }
+.page--try .trace__bar { margin: 14px 0; }
+.page--try .trace__bar .btn { white-space: nowrap; flex: none; }
+.pass--error { color: #ffd0d0; }
+.door__paste { display: flex; align-items: center; gap: 10px; }
+.door__box { width: 54px; height: 38px; border-radius: 8px; border: 2px dashed #b8c8dd; background: #f6f9fe; }
+.door__plus { font-weight: 800; color: #0a8f7f; font-size: 20px; }
+@media (max-width: 860px) {
+  .tryform { grid-template-columns: 1fr; }
+}

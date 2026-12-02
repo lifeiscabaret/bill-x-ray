@@ -39,7 +39,7 @@ describe(".kiro/hooks", () => {
   it("alignment-check watches the engine, its scripts and the expected results, nothing else", () => {
     const h = (JSON.parse(readFileSync(".kiro/hooks/alignment-check.json", "utf8")) as { hooks: Hook[] }).hooks[0];
     const re = new RegExp(h.matcher);
-    for (const p of ["src/compare/align.ts", "src/compare/align.worker.ts", "scripts/align/units.ts", "data/alignment/expected.json", "scripts\\align\\run.ts"]) expect(re.test(p), p).toBe(true);
+    for (const p of ["src/compare/align.ts", "src/compare/align.worker.ts", "src/compare/units.ts", "scripts/align/units.ts", "data/alignment/expected.json", "scripts\\align\\run.ts"]) expect(re.test(p), p).toBe(true);
     for (const p of ["src/compare/diff.ts", "data/alignment/us-116-hr748.json", "scripts/align/notes.md"]) expect(re.test(p), p).toBe(false);
   });
 });

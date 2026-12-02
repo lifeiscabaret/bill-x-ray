@@ -16,7 +16,7 @@
     "check:dist": "tsx scripts/check-dist.ts",
     "validate:data": "tsx scripts/validate-data.ts",
     "test:gate": "vitest run tests/contract tests/compare",
-    "test:align": "vitest run tests/compare/align.test.ts tests/compare/align.properties.test.ts tests/scripts/align-units.test.ts tests/scripts/align-run.test.ts",
+    "test:align": "vitest run tests/compare/align.test.ts tests/compare/align.properties.test.ts tests/scripts/align-units.test.ts tests/scripts/align-run.test.ts tests/compare/pasted.test.ts",
     "align:fetch": "tsx scripts/align/fetch.ts",
     "align:build": "tsx scripts/align/build.ts",
     "align:demo": "tsx scripts/align/demo.ts"

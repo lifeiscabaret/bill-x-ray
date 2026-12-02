@@ -16,7 +16,8 @@ const SCAN_MS = 1800;
 const motionFull = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
 const bare = (anchor: string) => anchor.replace(/^Div\. [A-Z]+ /, "");
 
-function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc: string; run: number }) {
+/** A strip of one tick per unit with a beam that sweeps it, then lights the unit at `hit`. */
+export function ScanBar({ units, hit, flag, run }: { units: number; hit: number | null; flag: string | null; run: number }) {
   const [scanning, setScanning] = useState(motionFull);
   useEffect(() => {
     if (!motionFull()) return;
@@ -24,23 +25,28 @@ function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc:
     const id = window.setTimeout(() => setScanning(false), SCAN_MS);
     return () => window.clearTimeout(id);
   }, [run]);
-  const hit = c.result === "root_found" && c.to?.documentId === doc ? c.toIndex : null;
-  const w = 1000 / units;
+  const n = Math.max(units, 1);
+  const w = 1000 / n;
   return (
     <div className={`scan${scanning ? " is-scanning" : " is-done"}${hit === null ? " scan--none" : ""}`} style={{ "--scan-ms": `${SCAN_MS}ms` } as CSSProperties}>
       <svg className="scan__svg" viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true">
-        {Array.from({ length: units }, (_, i) => (
-          <rect key={i} className={`scan__tick${i === hit ? " is-hit" : ""}`} x={i * w + (units > 200 ? 0 : 1)} y="8" width={Math.max(w - (units > 200 ? 0 : 2), 0.8)} height="40" style={{ "--p": i / units } as CSSProperties} />
+        {Array.from({ length: n }, (_, i) => (
+          <rect key={i} className={`scan__tick${i === hit ? " is-hit" : ""}`} x={i * w + (n > 200 ? 0 : 1)} y="8" width={Math.max(w - (n > 200 ? 0 : 2), 0.8)} height="40" style={{ "--p": i / n } as CSSProperties} />
         ))}
         <rect className="scan__beam" x="-40" y="0" width="40" height="56" />
       </svg>
-      {hit !== null && c.to ? (
-        <span className="scan__flag" style={{ left: `${((hit + 0.5) / units) * 100}%` }}>
-          {artName(bare(c.to.anchor))}
+      {hit !== null && flag ? (
+        <span className="scan__flag" style={{ left: `${((hit + 0.5) / n) * 100}%` }}>
+          {flag}
         </span>
       ) : null}
     </div>
   );
+}
+
+function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc: string; run: number }) {
+  const hit = c.result === "root_found" && c.to?.documentId === doc ? c.toIndex : null;
+  return <ScanBar units={units} hit={hit} flag={c.to ? artName(bare(c.to.anchor)) : null} run={run} />;
 }
 
 const rolesOf = (a: string, aDate: string, b: string | null, bDate: string | null) =>
