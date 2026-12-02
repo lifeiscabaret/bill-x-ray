@@ -58,25 +58,25 @@
       "반도체산업 클러스터의 지정 및 지원"
      ],
      "votes": [
-      "제23조",
+      "제19조",
       "제21조"
      ],
      "located": {
-      "anchor": "제23조",
-      "title": "반도체클러스터의 지정 해제",
+      "anchor": "제19조",
+      "title": "반도체클러스터의 지정",
       "finalResult": "root_found",
-      "finalAnchor": "제12조",
+      "finalAnchor": "제11조",
       "verifiedPathId": null
      },
      "finalVotes": [
-      "제12조",
+      "제11조",
       "제12조"
      ],
      "final": {
-      "anchor": "제12조",
-      "title": "반도체클러스터 지정의 변경 및 해제",
+      "anchor": "제11조",
+      "title": "반도체클러스터의 지정",
       "from": [
-       "제23조"
+       "제19조"
       ]
      }
     },
@@ -301,27 +301,27 @@
       "반도체 특화단지 지정"
      ],
      "votes": [
-      "제23조",
+      "제19조",
       "제37조",
       "제4조"
      ],
      "located": {
-      "anchor": "제23조",
-      "title": "반도체클러스터의 지정 해제",
+      "anchor": "제19조",
+      "title": "반도체클러스터의 지정",
       "finalResult": "root_found",
-      "finalAnchor": "제12조",
+      "finalAnchor": "제11조",
       "verifiedPathId": null
      },
      "finalVotes": [
-      "제12조",
+      "제11조",
       "제21조",
       "제4조"
      ],
      "final": {
-      "anchor": "제12조",
-      "title": "반도체클러스터 지정의 변경 및 해제",
+      "anchor": "제11조",
+      "title": "반도체클러스터의 지정",
       "from": [
-       "제23조"
+       "제19조"
       ]
      }
     },

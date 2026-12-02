@@ -417,6 +417,19 @@ original-bill path for 10 of the 12 claims it searched, and the two that disagre
 editions of the 제23조 claim, which now point to it directly (an engine candidate, lineage not
 verified).
 
+**A title that names the subject (2026-12-02, D-034).** Reading the published run claim by
+claim, the claim "반도체클러스터 지정" pointed to 원안 제23조(반도체클러스터의 지정 해제), and its
+final-law search to 제12조(… 지정의 변경 및 해제), not to 제19조(반도체클러스터의 지정) and 제11조.
+Both titles hold both words; the release article is shorter, and the length scaling favoured
+it. The locator now takes an article whose title holds every phrase word first, the one with
+the fewest title words beyond the phrase. Before changing it, a scratch script ran the old and
+new locator on all 74 recorded phrase searches (37 phrases, original bill and final law): four
+changed, all four the cluster phrases, and the other 70 gave the same article. A first idea,
+scaling the title match by the share of title words in the phrase, was dropped: it moved
+three unrelated searches and left the cluster phrase on 제23조. `--relocate` reran run 7 with
+no model call; the two editions of the cluster claim moved to 제19조 → 제11조 and nothing else
+changed.
+
 ## Not used
 
 - **Custom agents:** one is defined (`source-verifier`, above) and has not been run. The Kiro

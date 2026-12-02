@@ -241,6 +241,15 @@ export function locateUnit(query: string, units: { anchor: string; title: string
   });
   const total = weight.reduce((a, b) => a + b, 0);
   if (total === 0) return -1;
+  // An article whose title holds every phrase word names the subject itself, whatever its
+  // length; among several, the title with the fewest words beyond the phrase, so "반도체클러스터
+  // 지정" finds 반도체클러스터의 지정 before 반도체클러스터의 지정 해제 (D-034). A tie goes to the
+  // earlier article.
+  const named = units.map((u, k) => ({ u, k })).filter(({ k }) => words.every((_w, i) => inTitle[k][i]));
+  if (named.length) {
+    const extra = (title: string) => title.split(/[\s·ㆍ,]+/).filter((w) => w.length >= 2 && !holds(w, query)).length;
+    return named.reduce((b, x) => (extra(x.u.title) < extra(b.u.title) ? x : b)).k;
+  }
   const avg = units.reduce((n, u) => n + u.text.length, 0) / units.length;
   let best = -1, bestScore = 0;
   units.forEach((u, k) => {
