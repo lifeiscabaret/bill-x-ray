@@ -344,6 +344,7 @@
       "trace": "Root finder",
       "news": "From the news",
       "genome": "Clause gene map",
+      "try": "Try it",
       "cases": "Cases · your bill"
     },
     "live": "Real data · 5 official texts",
@@ -507,8 +508,8 @@
         "newsBody": "{n} provisions in {articles} Seoul Economic Daily reports, traced to the clause.",
         "genome": "The whole bill on one page",
         "genomeBody": "One map shows where every article of the original bill went in the final law.",
-        "cases": "Stage records and your own bill",
-        "casesBody": "Read the stage records and evidence of the Korean and U.S. cases, or add documents of your own bill."
+        "try": "Paste your own clause",
+        "tryBody": "Paste one clause and a later document: the engine finds the root right here in your browser."
       },
       "howLabel": "How it works",
       "how": {
@@ -602,6 +603,44 @@
       "openMap": "Show on the map",
       "pathLabel": "From the report to the clause",
       "run": "AI run: {model}, {date}. The screen shows this recorded run."
+    },
+    "try": {
+      "title": "Try your own text",
+      "lede": "Paste one clause and the later document it may have gone into. The engine aligns the clause with every unit of that document, here in your browser. Nothing you paste leaves this page.",
+      "examplesLabel": "Examples",
+      "example": {
+        "moved": "{anchor} of the original bill → {doc} (the number changed)",
+        "absent": "{anchor} of the original bill → {doc} (not in the final law)"
+      },
+      "clauseLabel": "1. The clause to trace",
+      "clauseHint": "Paste the body of one clause. A heading at its start, such as 제15조(…) or SEC. 2., is left out: the engine never reads numbers or titles.",
+      "docLabel": "2. The later document",
+      "docHint": "Paste the whole text. Units are found by their headings (제N조, SEC. N.); without headings, each paragraph is one unit.",
+      "chars": "{n} characters to align",
+      "shape": {
+        "ko-article": "{n} articles found by their 제N조 headings",
+        "us-section": "{n} sections found by their SEC. N. headings",
+        "paragraph": "No headings found: {n} paragraphs, each one unit"
+      },
+      "noUnits": "No text yet",
+      "privacy": "Runs only in this browser. Nothing is uploaded or saved.",
+      "tooLongBefore": "This is longer than the browser aligns. Paste a shorter document, such as one chapter.",
+      "run": "Find the root",
+      "running": "Aligning in your browser…",
+      "aligned": "Aligned with the {n} units you pasted, one by one",
+      "stamp": {
+        "found": "Root found in the pasted document",
+        "none": "Not found in the pasted document"
+      },
+      "found": "The same root: {anchor} {title}",
+      "none": "No stretch of the clause continues into any of the {n} units.",
+      "yourClause": "Your clause",
+      "trackTitle": "Your clause and its root, aligned",
+      "segmentsRefused": "The root was found, but the stretch is too long to compare word by word here.",
+      "candidate": "An engine candidate: no person has checked it. Open the official text to check the words yourself.",
+      "tooCostly": "Too long to align in the browser. Paste a shorter document, such as one chapter.",
+      "timeout": "The alignment took longer than 5 seconds and was stopped. Paste a shorter document.",
+      "noWorker": "This browser cannot run the alignment in the background."
     },
     "cases": {
       "title": "Case details · your own bill",

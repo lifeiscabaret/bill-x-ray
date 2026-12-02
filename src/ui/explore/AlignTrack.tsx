@@ -33,7 +33,7 @@ export function mutationCounts(segments: Segment[]) {
   return out;
 }
 
-export function AlignTrack({ segments, fromLabel, toLabel }: { segments: Segment[]; fromLabel: string; toLabel: string }) {
+export function AlignTrack({ segments, fromLabel, toLabel, title }: { segments: Segment[]; fromLabel: string; toLabel: string; title?: string }) {
   const [on, setOn] = useState<number | null>(null);
   const top = lay(segments.map((s) => [...fromText(s)].length));
   const bot = lay(segments.map((s) => [...toText(s)].length));
@@ -46,7 +46,7 @@ export function AlignTrack({ segments, fromLabel, toLabel }: { segments: Segment
   return (
     <figure className="track">
       <figcaption className="track__head">
-        <span className="track__title">{t("explore.track.title")}</span>
+        <span className="track__title">{title ?? t("explore.track.title")}</span>
         <span className="track__counts">
           <span className="chip chip--same">{t("explore.track.count.same", { n: counts.same })}</span>
           {counts.substitution ? <span className="chip chip--sub">{t("explore.track.count.substitution", { n: counts.substitution })}</span> : null}
