@@ -3,7 +3,7 @@
 // or a path) and never decides a status: it shows what the contract computed.
 import { useCallback, useEffect, useId, useMemo, useRef, type ReactNode } from "react";
 import { compareTexts } from "../compare/diff";
-import type { DocumentVersion, Endpoint, Evidence, PathKind, ScanModel } from "../contract";
+import type { AbsenceCheck, DocumentVersion, Endpoint, Evidence, PathKind, ScanModel } from "../contract";
 import { t } from "../i18n/t";
 import { DiffText } from "./DiffText";
 import type { Selection } from "./NodeLayer";
@@ -173,6 +173,44 @@ function ClauseDetails({ model, e, d }: { model: ScanModel; e: Evidence; d: Docu
   );
 }
 
+// The absence check of a "not found in this final version" path: what was searched, how, by whom.
+// It is a search for words, which the panel says, so it never reads as a reading of legal effect.
+function AbsenceDetails({ a }: { a: AbsenceCheck }) {
+  return (
+    <section className="panel__section">
+      <h3>{t("panel.absence")}</h3>
+      <dl className="panel__list">
+        <Row label={t("panel.absenceVersion")}>{t("kind.endpoint.version", { documentId: a.documentId, versionId: a.versionId })}</Row>
+        <Row label={t("panel.absenceScope")}>{a.scope === "whole_text" ? t("panel.scopeWhole") : a.scope.articles.join(", ")}</Row>
+        <Row label={t("panel.absenceTerms")}>{a.searchedFor.join(", ")}</Row>
+        <Row label={t("panel.absenceBy")}>
+          {a.checkedBy !== null && a.checkedAt !== null ? (
+            <ul className="panel__dates">
+              <li>{t("panel.absenceRole", { role: a.checkedBy, date: a.checkedAt })}</li>
+              {a.confirmedBy !== null && a.confirmedAt !== null ? <li>{t("panel.absenceRole", { role: a.confirmedBy, date: a.confirmedAt })}</li> : null}
+            </ul>
+          ) : (
+            <NotVerified />
+          )}
+        </Row>
+      </dl>
+      <p className="panel__hint">{t("panel.wordsOnly")}</p>
+    </section>
+  );
+}
+
+// A row of the searched version, kept on an absence path to show that version was opened.
+function OpenedDetails({ model, e }: { model: ScanModel; e: Evidence }) {
+  return (
+    <dl className="panel__list">
+      <Row label={t("panel.opened")}>{t("kind.endpoint.version", { documentId: e.documentId, versionId: e.versionId })}</Row>
+      <Row label={t("panel.checkedHeading")}>
+        <CheckedBy model={model} e={e} />
+      </Row>
+    </dl>
+  );
+}
+
 function PromiseDetails({ model }: { model: ScanModel }) {
   const p = model.case.promise;
   if (!p) return <p>{t("panel.missing")}</p>;
@@ -247,6 +285,13 @@ function PathDetails({ model, pathId, lookup }: { model: ScanModel; pathId: stri
   };
   const earlier = clauseOf(path.from);
   const later = clauseOf(path.to);
+  // A checked absence names the version searched, the scope and the terms. Its row from the
+  // searched version only shows that version was opened: it is about another clause, so its
+  // anchor and excerpt are not shown as evidence of this one (review of 2026-12-01, item 1-1).
+  const absence = path.kind === "not_included" ? (path.absenceCheck ?? null) : null;
+  const fromRow = path.from.type === "clause" ? path.from.evidenceId : null;
+  const opensSearched = (e: Evidence) =>
+    absence !== null && e.evidenceId !== fromRow && e.documentId === absence.documentId && e.versionId === absence.versionId;
   const diffable =
     DIFF_KINDS.includes(path.kind) &&
     earlier !== null && later !== null &&
@@ -276,13 +321,18 @@ function PathDetails({ model, pathId, lookup }: { model: ScanModel; pathId: stri
       ) : null}
       <EndpointBlock label={t("panel.earlier")} end={path.from} lookup={lookup} />
       <EndpointBlock label={t("panel.later")} end={path.to} lookup={lookup} />
+      {absence ? <AbsenceDetails a={absence} /> : null}
       {diffable ? <PathDiff from={earlier.e.excerpt} to={later.e.excerpt} lang={later.d?.language} /> : null}
       {evidence.length > 0 ? (
         <section className="panel__section">
           <h3>{t("panel.evidence")}</h3>
-          {evidence.map((e) => (
-            <ClauseDetails key={e.evidenceId} model={model} e={e} d={lookup.docs.get(docKey(e.documentId, e.versionId))} />
-          ))}
+          {evidence.map((e) =>
+            opensSearched(e) ? (
+              <OpenedDetails key={e.evidenceId} model={model} e={e} />
+            ) : (
+              <ClauseDetails key={e.evidenceId} model={model} e={e} d={lookup.docs.get(docKey(e.documentId, e.versionId))} />
+            ),
+          )}
         </section>
       ) : null}
     </>

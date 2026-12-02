@@ -460,6 +460,43 @@ describe("evidence panel: who checked it", () => {
   });
 });
 
+describe("evidence panel: a checked absence (review of 2026-12-01, item 1-1)", () => {
+  const model = (): ScanModel => {
+    const m = buildModel({
+      documents: [doc("SYN-B", "original", { sourceKind: "official", sourceUrl: OFFICIAL }), doc("SYN-L", "promulgated", { sourceKind: "official", sourceUrl: OFFICIAL })],
+      evidence: [
+        evidenceRow("E34", "SYN-B", "original", { anchor: "Sec. 34 (synthetic exemption)", excerpt: "Synthetic exemption text.", check: CHECKED }),
+        evidenceRow("E18", "SYN-L", "promulgated", { anchor: "Sec. 18 (synthetic other subject)", excerpt: "Synthetic other text.", check: CHECKED }),
+      ],
+      paths: [pathOf("P34", "not_included", clause("E34"), version("SYN-L", "promulgated"), {
+        evidenceRefs: ["E34", "E18"], reviewState: "confirmed",
+        absenceCheck: { documentId: "SYN-L", versionId: "promulgated", scope: "whole_text", searchedFor: ["synthword"], checkedBy: "A", checkedAt: "2026-11-30", confirmedBy: "B", confirmedAt: "2026-11-30" },
+      })],
+      views: { P34: { status: "confirmed" } },
+    });
+    return withGate(m, { E34: PASS, E18: PASS });
+  };
+
+  it("names the version searched, the scope, the terms and both roles, and says it is a search for words", async () => {
+    const { panel } = await openPanel(model(), pathSel("P34"));
+    const section = within(panel).getByRole("heading", { name: t("panel.absence") }).closest("section") as HTMLElement;
+    expect(section.textContent).toContain(t("kind.endpoint.version", { documentId: "SYN-L", versionId: "promulgated" }));
+    expect(section.textContent).toContain(t("panel.scopeWhole"));
+    expect(section.textContent).toContain("synthword");
+    expect(section.textContent).toContain(t("panel.absenceRole", { role: "A", date: "2026-11-30" }));
+    expect(section.textContent).toContain(t("panel.absenceRole", { role: "B", date: "2026-11-30" }));
+    expect(section.textContent).toContain(t("panel.wordsOnly"));
+  });
+
+  it("keeps the searched version's row as a record that it was opened, without its unrelated clause", async () => {
+    const { panel } = await openPanel(model(), pathSel("P34"));
+    expect(panel.textContent).toContain("Sec. 34 (synthetic exemption)");
+    expect(panel.textContent).toContain(t("panel.opened"));
+    expect(panel.textContent).not.toContain("Sec. 18 (synthetic other subject)");
+    expect(panel.textContent).not.toContain("Synthetic other text.");
+  });
+});
+
 describe("evidence panel: wording and styles", () => {
   it("gives the difference text styles that do not depend on colour", () => {
     const css = readFileSync(join(import.meta.dirname, "../../src/ui/styles.css"), "utf8");

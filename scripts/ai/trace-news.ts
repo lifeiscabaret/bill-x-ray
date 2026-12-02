@@ -16,10 +16,18 @@ import { bedrockClient, kstNow, type ModelClient } from "./extract";
 //    article says happened to it, and a search phrase in the law's own language.
 // 2. The alignment engine finds the article of the original bill that best matches the phrase,
 //    by text alone, and reads from data/alignment/ whether that article has a root in the final law.
+//    A claim that the final law holds a provision (included, changed) is also searched in the
+//    final law itself (D-031): a provision added late has no article in the original bill, and
+//    the original-bill match then leads to another article.
 // 3. The case file says whether a person checked that path.
 // The model's claim label and search phrase are proposals; only the official text the engine finds
 // and the two-role recheck are evidence (D-001, D-008). --publish writes data/news/<caseId>.json
 // with Seoul Economic Daily quotes of at most 200 characters (D-016).
+//
+//   npx tsx scripts/ai/trace-news.ts --relocate data/news/<caseId>.json
+//
+// runs steps 2 and 3 again on a published run, from the search phrases it recorded: no model call,
+// no article text. Use it after the engine, data/alignment/ or the case file changes.
 
 export const PROMPT_VERSION = "clause-v1";
 export const QUOTE_LIMIT = 200;
@@ -113,12 +121,18 @@ export interface CaseTrace {
   caseId: string;
   /** Source id of the original bill in data/sources and the final document's map in data/alignment. */
   originalSource: string;
+  /** Source id of the final law in data/sources: the document the map's original articles are aligned against. */
+  finalSource: string;
   lawLanguage: "ko" | "en";
 }
 
 export const CASES: CaseTrace[] = [
-  { caseId: "kr-semiconductor-special-act", originalSource: "kr-bill-2205453", lawLanguage: "ko" },
+  { caseId: "kr-semiconductor-special-act", originalSource: "kr-bill-2205453", finalSource: "kr-law-21337", lawLanguage: "ko" },
 ];
+
+/** What a published run says about its fields; --publish and --relocate both write it. */
+export const PUBLISHED_NOTE =
+  "Seoul Economic Daily articles traced to the original bill by scripts/ai/trace-news.ts (D-028, D-031). claimByModel and statuteQueriesByModel are model proposals; located.anchor is the engine's match in the original bill and located.finalAnchor that article's root in the final law; final.anchor is the engine's match when the final law itself is searched, for claims that the final law holds a provision, and final.from the original articles whose root it is; only verifiedPathId marks a path two roles checked.";
 
 export interface Located {
   /** The original bill's article the engine matched to the search phrase, or null. */
@@ -128,6 +142,14 @@ export interface Located {
   finalResult: "root_found" | "no_root" | null;
   finalAnchor: string | null;
   verifiedPathId: string | null;
+}
+
+export interface FinalMatch {
+  /** The final law's article the engine matched to the search phrase, searching the final law itself. */
+  anchor: string | null;
+  title: string | null;
+  /** Original articles whose root is this article in data/alignment; [] when it is only in the final law. */
+  from: string[];
 }
 
 export interface TracedClaim {
@@ -140,16 +162,32 @@ export interface TracedClaim {
   /** Where each usable phrase pointed, in order; `located` is the article most of them agree on. */
   votes: (string | null)[];
   located: Located;
+  /** Where each usable phrase pointed in the final law; [] when the claim is not that the final law holds it. */
+  finalVotes: (string | null)[];
+  /** The final-law article most phrases agree on; null when the final law was not searched. */
+  final: FinalMatch | null;
 }
 
-/** The article most phrases point at; a tie goes to the earlier phrase. Never picks by outcome. */
-export function vote(results: Located[]): Located {
-  const none: Located = { anchor: null, title: null, finalResult: null, finalAnchor: null, verifiedPathId: null };
+/** The result most phrases point at; a tie goes to the earlier phrase. Never picks by outcome. */
+function majority<T extends { anchor: string | null }>(results: T[], none: T): T {
   const found = results.filter((r) => r.anchor !== null);
   if (found.length === 0) return none;
   const count = (a: string) => found.filter((r) => r.anchor === a).length;
   return found.reduce((best, r) => (count(r.anchor!) > count(best.anchor!) ? r : best), found[0]);
 }
+
+/** The article most phrases point at; a tie goes to the earlier phrase. Never picks by outcome. */
+export function vote(results: Located[]): Located {
+  return majority(results, { anchor: null, title: null, finalResult: null, finalAnchor: null, verifiedPathId: null });
+}
+
+/** The final-law article most phrases point at, with the same tie rule as `vote`. */
+export function voteFinal(results: FinalMatch[]): FinalMatch {
+  return majority(results, { anchor: null, title: null, from: [] });
+}
+
+/** A claim that the final law holds a provision is checked against the final law too (D-031). */
+export const searchesFinal = (claim: Claim["claim"]) => claim === "included" || claim === "changed";
 
 export interface TracedArticle {
   inputId: string;
@@ -244,6 +282,54 @@ export function locate(query: string, ct: CaseTrace, deps: TraceDeps): Located {
   return { anchor: unit.anchor, title: unit.title, finalResult: row.x.result, finalAnchor: row.x.to, verifiedPathId };
 }
 
+/**
+ * The final law's article a phrase points at, searched in the final law itself with the same
+ * rule as `locate`, and the original articles the alignment map gives as its root's source.
+ */
+export function locateFinal(query: string, ct: CaseTrace, deps: TraceDeps): FinalMatch {
+  const units = deps.units(ct.finalSource);
+  const index = locateUnit(query, units);
+  if (index < 0) return { anchor: null, title: null, from: [] };
+  const unit = units[index];
+  const rows = deps.alignment(ct.caseId).maps.flatMap((m) => m.rows);
+  return { anchor: unit.anchor, title: unit.title, from: rows.filter((r) => r.result === "root_found" && r.to === unit.anchor).map((r) => r.anchor) };
+}
+
+/** Steps 2 and 3 for one claim, from its usable search phrases. */
+export function locateClaim(queries: string[], claim: Claim["claim"], ct: CaseTrace, deps: TraceDeps): Pick<TracedClaim, "votes" | "located" | "finalVotes" | "final"> {
+  const results = queries.map((q) => locate(q, ct, deps));
+  const finals = searchesFinal(claim) ? queries.map((q) => locateFinal(q, ct, deps)) : [];
+  return {
+    votes: results.map((r) => r.anchor),
+    located: vote(results),
+    finalVotes: finals.map((r) => r.anchor),
+    final: searchesFinal(claim) ? voteFinal(finals) : null,
+  };
+}
+
+/** A published run (data/news/<caseId>.json): a run without the article texts, plus its note. */
+export interface PublishedRun extends TraceRun {
+  note: string;
+}
+
+/**
+ * Steps 2 and 3 again on a published run, from the phrases it recorded. The model's output, the
+ * quotes and the run's own fields stay as they are; only the engine's matches are written anew.
+ */
+export function relocateRun(run: PublishedRun, deps: TraceDeps, cases: CaseTrace[] = CASES): PublishedRun {
+  const articles = run.articles.map((a) => {
+    const ct = cases.find((c) => c.caseId === a.caseId);
+    if (!ct) return a;
+    const claims = a.claims.map((c) => {
+      const queries = usableQueries({ statuteQueries: c.statuteQueriesByModel } as Claim);
+      const { votes, located, finalVotes, final } = locateClaim(queries, c.claimByModel, ct, deps);
+      return { ...c, votes, located, finalVotes, final };
+    });
+    return { ...a, claims };
+  });
+  return { ...run, note: PUBLISHED_NOTE, articles };
+}
+
 export async function traceArticle(a: NewsArticle, client: ModelClient, deps: TraceDeps): Promise<TracedArticle> {
   const ct = CASES.find((c) => c.caseId === a.caseId);
   const base = { inputId: a.inputId, caseId: a.caseId, language: a.language, publisher: a.publisher, title: a.title, url: a.url, date: a.date };
@@ -267,10 +353,7 @@ export async function traceArticle(a: NewsArticle, client: ModelClient, deps: Tr
       lawNames: keptLawNames(c),
       claimByModel: c.claim,
       statuteQueriesByModel: c.statuteQueries,
-      ...(() => {
-        const results = usableQueries(c).map((q) => locate(q, ct, deps));
-        return { votes: results.map((r) => r.anchor), located: vote(results) };
-      })(),
+      ...locateClaim(usableQueries(c), c.claim, ct, deps),
     });
   }
   return { ...base, claims, dropped, error: parsed.error };
@@ -321,9 +404,32 @@ const flag = (name: string) => {
   return i > 0 ? process.argv[i + 1] : undefined;
 };
 
+const show = (c: TracedClaim) => {
+  const l = c.located;
+  const chain = `[${c.votes.map((v) => v ?? "-").join(", ")}] -> ${l.anchor ?? "no article found"}${l.anchor ? ` -> final: ${l.finalResult === "root_found" ? l.finalAnchor : "no root"}${l.verifiedPathId ? ` (checked: ${l.verifiedPathId})` : " (not checked)"}` : ""}`;
+  const f = c.final;
+  const direct = f ? `; final law searched: [${c.finalVotes.map((v) => v ?? "-").join(", ")}] -> ${f.anchor ?? "no article found"}${f.anchor ? (f.from.length ? ` (root of ${f.from.join(", ")})` : " (only in the final law)") : ""}` : "";
+  return `  "${c.provision}" (${c.claimByModel}) -> ${chain}${direct}`;
+};
+
+function relocate(path: string) {
+  const file = resolve(path);
+  if (!/[\\/]data[\\/]news[\\/][^\\/]+\.json$/.test(file)) throw new Error("--relocate takes a published run in data/news/");
+  const run = JSON.parse(readFileSync(file, "utf8")) as PublishedRun;
+  const out = relocateRun(run, repoDeps());
+  writeFileSync(file, JSON.stringify(out, null, 1) + "\n");
+  for (const t of out.articles) {
+    console.log(`\n${t.language} ${t.title.slice(0, 60)}`);
+    for (const c of t.claims) console.log(show(c));
+  }
+  console.log("\nrelocated from the recorded phrases: no model call");
+}
+
 async function main() {
+  const relocatePath = flag("--relocate");
+  if (relocatePath) return relocate(relocatePath);
   const inPath = flag("--in"), outPath = flag("--out");
-  if (!inPath || !outPath) throw new Error("usage: trace-news.ts --in <articles.json> --out <recorded.json> [--publish] [--model <id>] [--region <r>]");
+  if (!inPath || !outPath) throw new Error("usage: trace-news.ts --in <articles.json> --out <recorded.json> [--publish] [--model <id>] [--region <r>] | --relocate data/news/<caseId>.json");
   assertOutsideRepo("the --in file", resolve(inPath));
   assertOutsideRepo("the --out file", resolve(outPath));
   const model = flag("--model") ?? process.env.BILLXRAY_BEDROCK_MODEL_ID;
@@ -338,16 +444,13 @@ async function main() {
   writeFileSync(outPath, JSON.stringify(run, null, 2) + "\n");
   if (process.argv.includes("--publish")) {
     for (const caseId of new Set(traced.map((t) => t.caseId))) {
-      const pub = { ...run, articles: traced.filter((t) => t.caseId === caseId) };
+      const pub: PublishedRun = { note: PUBLISHED_NOTE, ...run, articles: traced.filter((t) => t.caseId === caseId) };
       writeFileSync(`data/news/${caseId}.json`, JSON.stringify(pub, null, 1) + "\n");
     }
   }
   for (const t of traced) {
     console.log(`\n${t.language} ${t.title.slice(0, 60)}${t.error ? `  [${t.error}]` : ""}`);
-    for (const c of t.claims) {
-      const l = c.located;
-      console.log(`  "${c.provision}" (${c.claimByModel}) -> [${c.votes.map((v) => v ?? "-").join(", ")}] -> ${l.anchor ?? "no article found"}${l.anchor ? ` -> final: ${l.finalResult === "root_found" ? l.finalAnchor : "no root"}${l.verifiedPathId ? ` (checked: ${l.verifiedPathId})` : " (not checked)"}` : ""}`);
-    }
+    for (const c of t.claims) console.log(show(c));
     for (const d of t.dropped) console.log(`  dropped: ${d.reason} (${d.provision ?? "-"})`);
   }
   console.log(`\n${client.calls} call(s), ${client.tokens.input} input and ${client.tokens.output} output tokens`);
