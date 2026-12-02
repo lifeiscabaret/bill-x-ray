@@ -468,6 +468,19 @@ Work of one Kiro Crew chat with role B, on top of the explorer of pull requests 
 | `500c200` | D-034: the news locator takes an article whose title holds every phrase word first | The old and new locator on all 74 recorded phrase searches (above, "A title that names the subject") |
 | `a4f8145` | Spec task 5 marked done | On https://bx.sedaily.ai in WebKit with a page timer running: 19.9 million cells answered in 116 ms, 22 million refused as `too_costly` in 9 ms |
 
+**English for the Korean records (2026-12-02, D-035).** Work of a Kiro Crew chat with role A.
+On the English screen the clause texts, article titles and news sentences were still Korean.
+The chat wrote a scratch script that read the repository's own data files and wrote
+`data/translations/en.json`, keyed by each Korean string exactly as the data holds it, so no
+key was typed by hand; the English itself was drafted in the chat, record by record. The
+screens look strings up there only in English: names read in English in their place, and a
+quoted text keeps the official Korean, marked `lang="ko"`, with the English under it labelled
+"Translation". One test walks the routes in English and fails on Korean text that is not
+marked as Korean; another fails when a Korean string the screens show has no entry. With the
+lookup switched off, 12 of the 22 new tests failed. A headless Edge run of the built site at
+1440 and 360 pixels found no unmarked Korean and no sideways overflow, so the 360-pixel
+overflow of a news chip found in the D-033 live check is gone.
+
 ## Not used
 
 - **Custom agents beyond one:** only `source-verifier` is defined (run once, above). The Kiro
