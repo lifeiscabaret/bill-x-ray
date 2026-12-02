@@ -6,11 +6,12 @@ import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { AlignTrack } from "./AlignTrack";
 import {
-  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES,
+  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, languageOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES,
   tracePathsOf, type TraceSpec, verdictOf,
 } from "./data";
 import { artName, docName, longDate, versionName } from "./names";
 import { hrefOf } from "./router";
+import { Terms, Translation, withNodes } from "./Translated";
 
 const SCAN_MS = 1800;
 const motionFull = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
@@ -60,13 +61,14 @@ const rolesOf = (a: string, aDate: string, b: string | null, bDate: string | nul
 function AbsenceCard({ pathId, model }: { pathId: string; model: ScanModel | null }) {
   const a = absenceOf(model, pathId);
   if (!a) return null;
-  const terms = a.terms.join(", ");
+  // The searched words stay as they were searched, marked with the searched text's language.
+  const terms = <Terms terms={a.terms} lang={languageOf(model, a.version)} />;
   const scope = a.scope === "whole_text" ? t("explore.check.scopeWhole", { doc: docName(a.version.documentId) }) : t("explore.check.scopeArticles", { doc: docName(a.version.documentId), articles: a.scope.articles.map(artName).join(", ") });
   return (
     <div className="checkcard checkcard--ok">
       <p className="checkcard__head">
         <span className="chip chip--checked">{t("explore.status.checked")}</span>
-        <span>{t("explore.check.absence", { terms })}</span>
+        <span>{withNodes("explore.check.absence", { terms })}</span>
       </p>
       <dl className="checkcard__parts">
         <div>
@@ -101,7 +103,7 @@ function AbsenceCard({ pathId, model }: { pathId: string; model: ScanModel | nul
         <div>
           <dt>{t("explore.check.part.method")}</dt>
           <dd>
-            {t("explore.check.method", { terms })} <span className="checkcard__roles">{rolesOf(a.roles.a, a.roles.aDate, a.roles.b, a.roles.bDate)}</span>
+            {withNodes("explore.check.method", { terms })} <span className="checkcard__roles">{rolesOf(a.roles.a, a.roles.aDate, a.roles.b, a.roles.bDate)}</span>
           </dd>
         </div>
       </dl>
@@ -219,7 +221,13 @@ function Pass({ c, model, n, run, last }: { c: AlignClause; model: ScanModel | n
         </div>
       ) : null}
       {c.result === "root_found" && c.to && c.segments.length > 0 ? (
-        <AlignTrack segments={c.segments} fromLabel={t("explore.ladder.side", { doc: docName(c.from.documentId), anchor: artName(c.from.anchor) })} toLabel={t("explore.ladder.side", { doc: docName(c.to.documentId), anchor: artName(c.to.anchor) })} />
+        <AlignTrack
+          segments={c.segments}
+          fromLabel={t("explore.ladder.side", { doc: docName(c.from.documentId), anchor: artName(c.from.anchor) })}
+          toLabel={t("explore.ladder.side", { doc: docName(c.to.documentId), anchor: artName(c.to.anchor) })}
+          fromLang={languageOf(model, c.from)}
+          toLang={languageOf(model, c.to)}
+        />
       ) : null}
       <CheckCard check={check} model={model} />
       {!last ? <p className="pass__next">{t("explore.trace.next")}</p> : null}
@@ -234,6 +242,7 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
   const first = passes[0];
   const row = first ? sourceRow(model, first.from) : null;
   const url = first ? sourceUrlOf(model, first.from) : null;
+  const specimen = row?.excerpt ?? first?.texts?.from ?? "";
   const [run, setRun] = useState(0);
 
   return (
@@ -267,7 +276,10 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
                 </a>
               ) : null}
             </p>
-            <blockquote className="specimen__text">{row?.excerpt ?? first.texts?.from ?? ""}</blockquote>
+            <blockquote className="specimen__text" lang={languageOf(model, first.from)}>
+              {specimen}
+            </blockquote>
+            <Translation of={specimen} className="specimen__translation" />
           </section>
           <div className="trace__bar">
             <p>{t("explore.trace.passes", { n: passes.length })}</p>

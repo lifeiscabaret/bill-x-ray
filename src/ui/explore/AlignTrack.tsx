@@ -2,9 +2,13 @@
 // track, the final text on the bottom track, each stretch as long as its letters. Stretches that
 // are the same on both sides are tied together; a changed stretch is a mutation, named in
 // sequence-alignment terms. The full text below lights the same stretch the pointer is on.
+// On the English screen the team's translation of each side follows, labelled (D-035); the
+// stretches themselves stay in the original language, because that is what was aligned.
 import { type CSSProperties, useState } from "react";
 import { t } from "../../i18n/t";
 import { fromText, mutationOf, type Segment, toText } from "./data";
+import { Translation } from "./Translated";
+import { translationOf } from "./translations";
 
 const W = 1000;
 const TOP = [18, 42] as const;
@@ -33,7 +37,7 @@ export function mutationCounts(segments: Segment[]) {
   return out;
 }
 
-export function AlignTrack({ segments, fromLabel, toLabel, title }: { segments: Segment[]; fromLabel: string; toLabel: string; title?: string }) {
+export function AlignTrack({ segments, fromLabel, toLabel, title, fromLang, toLang }: { segments: Segment[]; fromLabel: string; toLabel: string; title?: string; fromLang?: string; toLang?: string }) {
   const [on, setOn] = useState<number | null>(null);
   const top = lay(segments.map((s) => [...fromText(s)].length));
   const bot = lay(segments.map((s) => [...toText(s)].length));
@@ -41,6 +45,11 @@ export function AlignTrack({ segments, fromLabel, toLabel, title }: { segments: 
   const cur = on === null ? null : segments[on]!;
   const curMut = cur ? mutationOf(cur) : null;
   const show = (s: string) => (s.trim() === "" ? t("explore.ladder.nothing") : s);
+  // A stretch keeps its text's language mark; "(nothing)" in its place is the page's own words.
+  const langOf = (s: string, lang?: string) => (s.trim() === "" ? undefined : lang);
+  const fromAll = segments.map(fromText).join("");
+  const toAll = segments.map(toText).join("");
+  const translated = translationOf(fromAll) !== null || translationOf(toAll) !== null;
   const hoverProps = (i: number) => ({ onMouseEnter: () => setOn(i), onMouseLeave: () => setOn(null), onFocus: () => setOn(i), onBlur: () => setOn(null) });
 
   return (
@@ -91,7 +100,7 @@ export function AlignTrack({ segments, fromLabel, toLabel, title }: { segments: 
         ) : (
           <>
             <span className={`chip chip--${curMut === "substitution" ? "sub" : curMut === "insertion" ? "ins" : "del"}`}>{t(`explore.track.kind.${curMut}`)}</span>{" "}
-            <del>{show(fromText(cur))}</del> <span aria-hidden="true">→</span> <ins>{show(toText(cur))}</ins>
+            <del lang={langOf(fromText(cur), fromLang)}>{show(fromText(cur))}</del> <span aria-hidden="true">→</span> <ins lang={langOf(toText(cur), toLang)}>{show(toText(cur))}</ins>
           </>
         )}
       </p>
@@ -103,12 +112,12 @@ export function AlignTrack({ segments, fromLabel, toLabel, title }: { segments: 
             const m = mutationOf(s);
             if (m === null)
               return (
-                <span key={i} className={`track__same${on === i ? " is-on" : ""}`} {...hoverProps(i)}>
+                <span key={i} className={`track__same${on === i ? " is-on" : ""}`} lang={fromLang} {...hoverProps(i)}>
                   {fromText(s)}
                 </span>
               );
             return (
-              <del key={i} className={`track__del${on === i ? " is-on" : ""}`} tabIndex={0} {...hoverProps(i)}>
+              <del key={i} className={`track__del${on === i ? " is-on" : ""}`} lang={s[1] === "" ? undefined : fromLang} tabIndex={0} {...hoverProps(i)}>
                 {s[1] === "" ? t("explore.ladder.nothing") : s[1]}
               </del>
             );
@@ -120,18 +129,31 @@ export function AlignTrack({ segments, fromLabel, toLabel, title }: { segments: 
             const m = mutationOf(s);
             if (m === null)
               return (
-                <span key={i} className={`track__same${on === i ? " is-on" : ""}`} {...hoverProps(i)}>
+                <span key={i} className={`track__same${on === i ? " is-on" : ""}`} lang={toLang} {...hoverProps(i)}>
                   {toText(s)}
                 </span>
               );
+            const nothing = s[0] === "changed" && s[2] === "";
             return (
-              <ins key={i} className={`track__ins${on === i ? " is-on" : ""}`} tabIndex={0} {...hoverProps(i)}>
-                {s[0] === "changed" && s[2] === "" ? t("explore.ladder.nothing") : toText(s)}
+              <ins key={i} className={`track__ins${on === i ? " is-on" : ""}`} lang={nothing ? undefined : toLang} tabIndex={0} {...hoverProps(i)}>
+                {nothing ? t("explore.ladder.nothing") : toText(s)}
               </ins>
             );
           })}
         </p>
       </div>
+      {translated ? (
+        <div className="track__text track__translations">
+          <p className="track__row">
+            <span className="track__label">{fromLabel}</span>
+            <Translation of={fromAll} />
+          </p>
+          <p className="track__row">
+            <span className="track__label">{toLabel}</span>
+            <Translation of={toAll} />
+          </p>
+        </div>
+      ) : null}
       <p className="track__legend">{t("explore.ladder.legend")}</p>
     </figure>
   );

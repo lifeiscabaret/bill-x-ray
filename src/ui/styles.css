@@ -686,6 +686,23 @@
   overflow-wrap: anywhere;
 }
 
+/* The team's English beside a recorded value (D-035): a labelled line under the value as the
+   source writes it, in the panel; the word "Translation" before an excerpt's English in a node. */
+.panel .translation--line {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.panel .translation__label {
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.node__translation {
+  font-weight: 700;
+  color: var(--muted);
+}
+
 
 /* Reduced motion: the setting of the operating system and the in-app toggle both set
    data-motion="reduce" on <html> (main.tsx, App.tsx). Under it nothing transitions or

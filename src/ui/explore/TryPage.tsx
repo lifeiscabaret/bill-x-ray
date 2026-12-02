@@ -14,11 +14,13 @@ import { AlignTrack } from "./AlignTrack";
 import { sourceRow } from "./data";
 import { artName, docName } from "./names";
 import { ScanBar } from "./TracePage";
+import { Translation } from "./Translated";
+import { nameOf, showsTranslations, translationOf } from "./translations";
 
 type Run =
   | { kind: "idle" }
   | { kind: "running" }
-  | { kind: "done"; result: WorkerResult; units: SourceUnit[]; n: number };
+  | { kind: "done"; result: WorkerResult; units: SourceUnit[]; n: number; source: string; langs: { clause?: string; doc?: string } };
 
 /** Source tokens times all unit tokens: the size the engine refuses above its browser limit. */
 export function cellsOf(source: string, units: SourceUnit[]): number {
@@ -46,14 +48,27 @@ function Result({ r, run }: { r: Extract<Run, { kind: "done" }>; run: number }) 
       <ScanBar units={r.n} hit={found ? res.index : null} flag={unit ? artName(unit.anchor) : null} run={run} />
       <div className="pass__result">
         <p className={`stamp stamp--${found ? "carried" : "not_found"}`}>{t(found ? "explore.try.stamp.found" : "explore.try.stamp.none")}</p>
-        <p className="pass__found">{found && unit ? t("explore.try.found", { n: r.n, anchor: artName(unit.anchor), title: unit.title }) : t("explore.try.none", { n: r.n })}</p>
+        <p className="pass__found">{found && unit ? t("explore.try.found", { n: r.n, anchor: artName(unit.anchor), title: nameOf(unit.title) }) : t("explore.try.none", { n: r.n })}</p>
       </div>
       {found && unit ? (
         res.segments ? (
-          <AlignTrack segments={res.segments} title={t("explore.try.trackTitle")} fromLabel={t("explore.try.yourClause")} toLabel={`${artName(unit.anchor)}${unit.title ? ` ${unit.title}` : ""}`} />
+          <AlignTrack
+            segments={res.segments}
+            title={t("explore.try.trackTitle")}
+            fromLabel={t("explore.try.yourClause")}
+            toLabel={`${artName(unit.anchor)}${unit.title ? ` ${nameOf(unit.title)}` : ""}`}
+            fromLang={r.langs.clause}
+            toLang={r.langs.doc}
+          />
         ) : (
           <p className="pass__next">{t("explore.try.segmentsRefused")}</p>
         )
+      ) : translationOf(r.source) ? (
+        // Nothing to align against: the English screen still gives the pasted clause in English when it is an official text the table holds.
+        <p className="pass__clause">
+          <span className="track__label">{t("explore.try.yourClause")}</span>
+          <Translation of={r.source} />
+        </p>
       ) : null}
       <div className="checkcard checkcard--none">
         <span className="chip chip--candidate">{t("explore.status.candidate")}</span>
@@ -69,6 +84,9 @@ export function TryPage({ modelOf }: { modelOf: (caseId: string) => ScanModel | 
   const [state, setState] = useState<Run>({ kind: "idle" });
   const [run, setRun] = useState(0);
   const [loading, setLoading] = useState<TryExample["id"] | null>(null);
+  // The language of an example's official text, kept as its language mark until the box is
+  // edited; a person's own text has no known language.
+  const [langs, setLangs] = useState<{ clause?: string; doc?: string }>({});
   const resultRef = useRef<HTMLDivElement>(null);
 
   const source = useMemo(() => clauseBody(clause), [clause]);
@@ -81,8 +99,10 @@ export function TryPage({ modelOf }: { modelOf: (caseId: string) => ScanModel | 
     setLoading(ex.id);
     try {
       const texts = await loadExample(ex.id, (from) => sourceRow(modelOf(ex.caseId), from)?.excerpt ?? null);
+      const lang = modelOf(ex.caseId)?.case.documents.find((d) => d.documentId === ex.documentId)?.language;
       setClause(texts.clause);
       setDoc(texts.document);
+      setLangs({ clause: lang, doc: lang });
       setState({ kind: "idle" });
     } finally {
       setLoading(null);
@@ -94,7 +114,7 @@ export function TryPage({ modelOf }: { modelOf: (caseId: string) => ScanModel | 
     setState({ kind: "running" });
     const units = split.units;
     const result = await alignInWorker(source, units.map((u) => ({ anchor: u.anchor, text: u.text })));
-    setState({ kind: "done", result, units, n: units.length });
+    setState({ kind: "done", result, units, n: units.length, source, langs });
     setRun((x) => x + 1);
     resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
@@ -115,18 +135,38 @@ export function TryPage({ modelOf }: { modelOf: (caseId: string) => ScanModel | 
           </button>
         ))}
       </div>
+      {/* The examples are official Korean texts: the engine aligns the words as written, so on the English screen this says why the boxes are not in English (D-035). */}
+      {showsTranslations() ? <p className="examples__note">{t("explore.try.exampleNote")}</p> : null}
 
       <div className="tryform">
         <label className="tryform__box">
           <span className="tryform__label">{t("explore.try.clauseLabel")}</span>
           <span className="tryform__hint">{t("explore.try.clauseHint")}</span>
-          <textarea value={clause} onChange={(e) => setClause(e.target.value)} rows={9} spellCheck={false} />
+          <textarea
+            value={clause}
+            lang={langs.clause}
+            onChange={(e) => {
+              setClause(e.target.value);
+              setLangs((l) => ({ ...l, clause: undefined }));
+            }}
+            rows={9}
+            spellCheck={false}
+          />
           <span className="tryform__meta">{t("explore.try.chars", { n: [...source].length })}</span>
         </label>
         <label className="tryform__box">
           <span className="tryform__label">{t("explore.try.docLabel")}</span>
           <span className="tryform__hint">{t("explore.try.docHint")}</span>
-          <textarea value={doc} onChange={(e) => setDoc(e.target.value)} rows={9} spellCheck={false} />
+          <textarea
+            value={doc}
+            lang={langs.doc}
+            onChange={(e) => {
+              setDoc(e.target.value);
+              setLangs((l) => ({ ...l, doc: undefined }));
+            }}
+            rows={9}
+            spellCheck={false}
+          />
           <span className="tryform__meta">{split.units.length ? t(`explore.try.shape.${split.shape}`, { n: split.units.length }) : t("explore.try.noUnits")}</span>
         </label>
       </div>
