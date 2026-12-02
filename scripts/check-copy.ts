@@ -68,10 +68,11 @@ function literals({ path, content }: SourceText): Finding[] {
   return out;
 }
 
-const isJson = (p: string) => /^src\/i18n\/[^/]+\.json$/.test(p);
+// The translation table is screen text too (D-035): it gets the evaluative-word check.
+const isJson = (p: string) => /^src\/i18n\/[^/]+\.json$/.test(p) || /^data\/translations\/[^/]+\.json$/.test(p);
 const isTsx = (p: string) => /^src\/ui\/.+\.tsx$/.test(p);
 
-/** Paths are repo-relative with forward slashes. Files outside src/i18n and src/ui are ignored. */
+/** Paths are repo-relative with forward slashes. Files outside src/i18n, src/ui and data/translations are ignored. */
 export function checkCopy(files: SourceText[]): Finding[] {
   const out: Finding[] = [];
   for (const f of files) {
@@ -94,6 +95,7 @@ function walk(dir: string, keep: (name: string) => boolean): string[] {
 export function readCopyFiles(root: string): SourceText[] {
   const abs = [
     ...walk(join(root, "src", "i18n"), (n) => n.endsWith(".json")),
+    ...walk(join(root, "data", "translations"), (n) => n.endsWith(".json")),
     ...walk(join(root, "src", "ui"), (n) => n.endsWith(".tsx")),
   ];
   return abs.map((p) => ({

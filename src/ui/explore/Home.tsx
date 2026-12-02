@@ -10,6 +10,7 @@ import { GeneReadout } from "./GeneReadout";
 import { Legend } from "./Legend";
 import { artName } from "./names";
 import { go, hrefOf } from "./router";
+import { Translation } from "./Translated";
 
 const TOUR_MS = 2800;
 
@@ -128,7 +129,8 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
           <strong className="door__title">{t("explore.home.door.news")}</strong>
           {headline?.quote ? (
             <span className="door__quote">
-              <mark>{headline.quote}</mark>
+              <mark lang={news[0]!.language}>{headline.quote}</mark>
+              <Translation of={headline.quote} className="door__translation" />
               <span className="door__result">
                 {artName(headline.located.anchor)} · {t("explore.verdict.not_found")}
                 {headlineChecked ? ` · ${t("explore.status.checked")}` : ""}

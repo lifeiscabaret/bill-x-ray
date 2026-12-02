@@ -33,6 +33,12 @@ describe("check:copy evaluative words", () => {
   it("ignores files outside src/i18n and src/ui", () => {
     expect(checkCopy([{ path: "src/contract/x.ts", content: "lie" }, { path: "docs/a.md", content: "lie" }])).toEqual([]);
   });
+
+  it("also checks the translation table, which the screen shows too (D-035)", () => {
+    expect(checkCopy([{ path: "data/translations/en.json", content: `{ "texts": { "x": "Not a lie" } }` }])).toHaveLength(1);
+    const files = readCopyFiles(fileURLToPath(new URL("../..", import.meta.url)));
+    expect(files.some((f) => f.path === "data/translations/en.json")).toBe(true);
+  });
 });
 
 describe("check:copy literal interface strings", () => {

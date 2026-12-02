@@ -123,6 +123,7 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
 .play__status--candidate { color: #b6c6d3; border: 1px dashed #5d7891; }
 .play__open { font-size: 14px; font-weight: 800; white-space: nowrap; vertical-align: 2px; }
 .play__next { margin: 0; color: #6f889b; font-size: 13px; }
+.play__note { position: absolute; left: clamp(16px, 4vw, 56px); bottom: 16px; margin: 0; max-width: min(34%, 500px); text-align: left; color: #4f6678; font-size: 11px; line-height: 1.4; }
 .play__count { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 16px; margin: 0; color: #6f889b; font: 700 12px ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }
 
 .play__rotate { display: none; }

@@ -6,6 +6,7 @@
 import { useId } from "react";
 import type { Endpoint, ScanModel } from "../contract";
 import { t } from "../i18n/t";
+import { artName, docName } from "./explore/names";
 import type { Selection } from "./NodeLayer";
 
 export interface NotDrawnListProps {
@@ -15,9 +16,9 @@ export interface NotDrawnListProps {
 
 function describe(model: ScanModel, e: Endpoint): string {
   if (e.type === "promise") return t("kind.promise");
-  if (e.type === "version") return t("kind.endpoint.version", { documentId: e.documentId, versionId: e.versionId });
+  if (e.type === "version") return t("kind.endpoint.version", { documentId: docName(e.documentId), versionId: e.versionId });
   const ev = model.case.evidence.find((row) => row.evidenceId === e.evidenceId);
-  return ev ? t("kind.endpoint.clause", { documentId: ev.documentId, anchor: ev.anchor }) : t("timing.unknown");
+  return ev ? t("kind.endpoint.clause", { documentId: docName(ev.documentId), anchor: artName(ev.anchor) }) : t("timing.unknown");
 }
 
 export function NotDrawnList({ model, onSelect }: NotDrawnListProps) {
@@ -42,7 +43,7 @@ export function NotDrawnList({ model, onSelect }: NotDrawnListProps) {
         {items.map((p) => {
           const view = model.paths[p.pathId]!;
           const kind = t(`kind.${p.kind}`, {
-            documentId: p.to.type === "version" ? p.to.documentId : "",
+            documentId: p.to.type === "version" ? docName(p.to.documentId) : "",
           });
           const name = t("scanner.notDrawnItem", { kind, from: describe(model, p.from), to: describe(model, p.to) });
           return (

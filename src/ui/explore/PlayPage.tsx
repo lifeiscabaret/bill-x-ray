@@ -8,6 +8,7 @@ import { t } from "../../i18n/t";
 import { ALIGNMENTS, type FromBand, type Genome, mainGenome, mutationOf, traceFor, type ToBand } from "./data";
 import { artName } from "./names";
 import { hrefOf } from "./router";
+import { nameOf, showsTranslations } from "./translations";
 import "./play.css";
 
 const W = 1000;
@@ -50,13 +51,23 @@ function mutationsOf(caseId: string, anchor: string): { from: string; to: string
   return (c?.segments ?? []).filter((s) => mutationOf(s) !== null).map((s) => ({ from: s[1].trim(), to: (s[0] === "changed" ? s[2] : s[1]).trim() }));
 }
 
+/** An article title in the reader's language (D-035); as written, marked Korean, when the table has none. */
+function Title({ of }: { of: string }) {
+  const shown = nameOf(of);
+  return (
+    <span className="play__title" lang={shown === of ? "ko" : undefined}>
+      {shown}
+    </span>
+  );
+}
+
 function Caption({ g, play }: { g: Genome; play: Play }) {
   if (play.phase !== "done") return <p className="play__caption play__caption--wait">{t("explore.play.reading")}</p>;
   if (play.side === "to") {
     const b = g.toBands.find((x) => x.anchor === play.anchor)!;
     return (
       <p className="play__caption">
-        <strong>{t("explore.play.only", { anchor: artName(b.anchor) })}</strong> <span className="play__title">{b.title}</span>
+        <strong>{t("explore.play.only", { anchor: artName(b.anchor) })}</strong> <Title of={b.title} />
       </p>
     );
   }
@@ -73,7 +84,7 @@ function Caption({ g, play }: { g: Genome; play: Play }) {
           : t("explore.play.moved", { from: artName(b.anchor), to: artName(b.to) });
   return (
     <p className="play__caption">
-      <strong>{line}</strong> <span className="play__title">{to?.title ?? b.title}</span>
+      <strong>{line}</strong> <Title of={to?.title ?? b.title} />
       <span className={`play__status play__status--${b.checked ? "checked" : "candidate"}`}>{t(b.checked ? "explore.status.checked" : "explore.status.candidate")}</span>
       <a className="play__open" href={trace ? hrefOf({ page: "trace", id: trace.id }) : hrefOf({ page: "genome", anchor: b.anchor })}>
         {t("explore.play.open")}
@@ -168,7 +179,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         <h1 className="play__headline">{t("explore.headline")}</h1>
         {play ? <Caption key={`${play.side}:${play.anchor}:${play.phase === "done"}`} g={g} play={play} /> : <p className="play__caption play__caption--wait">{t("explore.play.hint")}</p>}
         {mutations.length && (play?.phase === "land" || play?.phase === "done") ? (
-          <ul className="play__mutations" aria-label={t("explore.play.mutationsLabel")}>
+          <ul className="play__mutations" lang="ko" aria-label={t("explore.play.mutationsLabel")}>
             {mutations.map((m, i) => (
               <li key={i} style={{ animationDelay: `${i * 260}ms` }}>
                 <del>{m.from || t("explore.ladder.nothing")}</del> <span aria-hidden="true">→</span> <ins>{m.to || t("explore.ladder.nothing")}</ins>
@@ -219,7 +230,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
                   className={`play__bar play__bar--${b.fate}${lit ? " is-lit" : ""}`}
                   role={b.fate === "new" && started ? "button" : undefined}
                   tabIndex={b.fate === "new" && started ? 0 : undefined}
-                  aria-label={b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: artName(b.anchor), title: b.title }) : undefined}
+                  aria-label={b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: artName(b.anchor), title: nameOf(b.title) }) : undefined}
                   onClick={b.fate === "new" && started ? () => void run("to", b.anchor) : undefined}
                   onKeyDown={b.fate === "new" && started ? onKey("to", b.anchor) : undefined}
                 >
@@ -244,7 +255,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
                   role="button"
                   tabIndex={started ? 0 : -1}
                   aria-disabled={!started}
-                  aria-label={t("explore.play.keyLabel", { anchor: artName(b.anchor), title: b.title })}
+                  aria-label={t("explore.play.keyLabel", { anchor: artName(b.anchor), title: nameOf(b.title) })}
                   onClick={started ? () => void run("from", k.anchor) : undefined}
                   onKeyDown={started ? onKey("from", k.anchor) : undefined}
                 >
@@ -269,6 +280,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
       <footer className="play__bottom">
         {started && play?.phase === "done" ? <p className="play__next">{t("explore.play.next")}</p> : null}
         {started ? <p className="play__count">{t("explore.play.count", { n: fromRead, total: g.counts.total })}</p> : null}
+        {showsTranslations() ? <p className="play__note">{t("explore.translated")}</p> : null}
       </footer>
 
       <p className="play__rotate">{t("explore.play.rotate")}</p>

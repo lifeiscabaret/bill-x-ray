@@ -183,6 +183,12 @@ export function sourceUrlOf(model: ScanModel | null | undefined, ref: DocRef): s
   return model?.case.documents.find((d) => d.documentId === ref.documentId && d.versionId === ref.versionId)?.sourceUrl ?? null;
 }
 
+/** The language of a version's original text (a language tag), for the language mark of a quote from it. */
+export function languageOf(model: ScanModel | null | undefined, ref: DocRef | null | undefined): string | undefined {
+  if (!ref) return undefined;
+  return model?.case.documents.find((d) => d.documentId === ref.documentId && d.versionId === ref.versionId)?.language;
+}
+
 /**
  * The clauses traced end to end, in the order the screen offers them (words under explore.q).
  * `splitPaths` shows the bill's path and the clause's path apart above the trace, for a case

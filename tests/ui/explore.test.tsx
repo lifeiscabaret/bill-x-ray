@@ -95,7 +95,7 @@ describe("root finder", () => {
   it("answers 제34조 as not found, with the checked absence and its search term", () => {
     at("#/trace/kr34");
     const answer = screen.getByRole("region", { name: t("explore.verdict.not_found") });
-    expect(answer.textContent).toContain(t("explore.check.absence", { terms: "근로시간" }));
+    expect(answer.textContent).toContain(t("explore.check.absence", { terms: "근로시간 (working hours)" }));
   });
 
   it("shows the 제34조 absence as the clause, the final law searched as a whole, and how, never the unrelated 제18조 (item 1-1)", () => {
@@ -103,11 +103,11 @@ describe("root finder", () => {
     const answer = screen.getByRole("region", { name: t("explore.verdict.not_found") });
     const card = answer.querySelector(".checkcard") as HTMLElement;
     expect(card.textContent).toContain(t("explore.check.part.clause"));
-    expect(card.textContent).toContain("Art. 34(근로시간 등에 대한 특례)");
+    expect(card.textContent).toContain("Art. 34 (Special Provisions on Working Hours, etc.)");
     expect(card.textContent).toContain(t("explore.check.part.searched"));
     expect(card.textContent).toContain("Act No. 21337, the whole text");
     expect(card.textContent).toContain(t("explore.check.part.method"));
-    expect(card.textContent).toContain(t("explore.check.method", { terms: "근로시간" }));
+    expect(card.textContent).toContain(t("explore.check.method", { terms: "근로시간 (working hours)" }));
     expect(card.textContent).toContain(t("explore.check.wordsOnly"));
     expect(card.textContent).not.toContain("Art. 18");
   });
@@ -154,24 +154,24 @@ describe("from the news", () => {
   it("opens on the checked sentence and draws a candidate path for an unchecked one", async () => {
     at("#/news");
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
-    expect(path.textContent).toContain(t("explore.news.relation.sameAbsence", { terms: "근로시간" }));
+    expect(path.textContent).toContain(t("explore.news.relation.sameAbsence", { terms: "근로시간 (working hours)" }));
     expect(path.textContent).toContain(t("explore.check.wordsOnly"));
     expect(path.textContent).toContain("Art. 34");
     expect(path.textContent).toContain(t("explore.news.votesBill", { n: 3 }));
-    await userEvent.click(screen.getByRole("button", { name: /반도체클러스터 지정/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Designating semiconductor clusters/ }));
     expect(path.textContent).toContain(t("explore.news.candidate"));
     expect(path.textContent).not.toContain(t("explore.status.checked"));
   });
 
   it("links the regulatory-improvement claim to final 제23조 directly, with its lineage Not verified (item 1-2)", async () => {
     at("#/news");
-    const chip = screen.getByRole("button", { name: /관련 규제 개선을 신청할 수 있도록 하는 내용/ });
+    const chip = screen.getByRole("button", { name: /Allowing requests for related regulatory improvements/ });
     expect(chip.textContent).toContain("Final Art. 23");
     expect(chip.className).not.toContain("claimchip--checked");
     await userEvent.click(chip);
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
     expect(path.textContent).toContain(t("explore.news.inLawDirect"));
-    expect(path.textContent).toContain("Art. 23 규제 개선의 신청 등");
+    expect(path.textContent).toContain("Art. 23 Requests for Regulatory Improvement, etc.");
     expect(path.textContent).toContain(t("explore.news.onlyInFinal", { anchor: "Art. 23" }));
     expect(path.textContent).toContain(t("explore.news.setAside", { bill: "Art. 5", root: "Art. 9", anchor: "Art. 23" }));
     expect(path.textContent).toContain(t("explore.news.votesLaw", { n: 2 }));

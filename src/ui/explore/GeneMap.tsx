@@ -6,6 +6,7 @@ import type { CSSProperties, KeyboardEvent } from "react";
 import { t } from "../../i18n/t";
 import type { FromBand, Genome, ToBand } from "./data";
 import { artName, docName } from "./names";
+import { nameOf } from "./translations";
 
 export type Side = "from" | "to";
 export interface Pick {
@@ -112,10 +113,10 @@ export function GeneMap({
 
   const labelFrom = (b: FromBand) =>
     b.fate === "none"
-      ? t("explore.gene.aria.fromNone", { anchor: artName(b.anchor), title: b.title })
-      : t(`explore.gene.aria.from${b.fate === "kept" ? "Kept" : "Moved"}`, { anchor: artName(b.anchor), title: b.title, to: artName(b.to) });
+      ? t("explore.gene.aria.fromNone", { anchor: artName(b.anchor), title: nameOf(b.title) })
+      : t(`explore.gene.aria.from${b.fate === "kept" ? "Kept" : "Moved"}`, { anchor: artName(b.anchor), title: nameOf(b.title), to: artName(b.to) });
   const labelTo = (b: ToBand) =>
-    b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: artName(b.anchor), title: b.title }) : t("explore.gene.aria.toLinked", { anchor: artName(b.anchor), title: b.title, from: b.from.map(artName).join(", ") });
+    b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: artName(b.anchor), title: nameOf(b.title) }) : t("explore.gene.aria.toLinked", { anchor: artName(b.anchor), title: nameOf(b.title), from: b.from.map(artName).join(", ") });
 
   const vb = vertical ? `0 0 ${ACROSS} ${ALONG}` : `0 0 ${ALONG} ${ACROSS}`;
   const showNo = (b: { a: number; b: number }, on: boolean) => on || (b.b - b.a) * ALONG >= 13;

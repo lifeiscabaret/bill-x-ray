@@ -300,7 +300,7 @@ describe("clause nodes", () => {
     });
     const node = nodeOf(mount(model).container, "clause:E1");
     const text = node.querySelector(".node__text")!;
-    expect(node.textContent).toContain("제15조");
+    expect(node.textContent).toContain("Art. 15"); // the anchor in the reader's language (D-035)
     expect(text.textContent).toBe(`${"가".repeat(60)}…`);
     expect(text.getAttribute("lang")).toBe("ko");
   });

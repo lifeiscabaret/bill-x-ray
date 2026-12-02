@@ -9,6 +9,7 @@ import { type Filter, GeneMap, type Pick, StrandLabels } from "./GeneMap";
 import { GeneReadout } from "./GeneReadout";
 import { Legend } from "./Legend";
 import { artName, docName } from "./names";
+import { nameOf } from "./translations";
 import { go } from "./router";
 
 const FILTERS: Filter[] = ["all", "moved", "kept", "none", "new"];
@@ -86,7 +87,7 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
                       </th>
                       <td>
                         <button type="button" className="linkish" onClick={() => pick({ side: "to", anchor: b.anchor })}>
-                          <strong>{artName(b.anchor)}</strong> {b.title}
+                          <strong>{artName(b.anchor)}</strong> {nameOf(b.title)}
                         </button>{" "}
                         <span className="chip chip--new">{t("explore.gene.fate.new")}</span>
                       </td>
@@ -103,13 +104,13 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
                       <tr key={b.anchor} className={`table__row--${b.fate}${b.checked ? " table__row--checked" : ""}`}>
                         <th scope="row">
                           <button type="button" className="linkish" onClick={() => pick({ side: "from", anchor: b.anchor })}>
-                            <strong>{artName(b.anchor)}</strong> {b.title}
+                            <strong>{artName(b.anchor)}</strong> {nameOf(b.title)}
                           </button>
                         </th>
                         <td>
                           {to ? (
                             <>
-                              <strong>{artName(to.anchor)}</strong> {to.title} <span className={`chip chip--${b.fate}`}>{t(`explore.gene.fate.${b.fate}`)}</span>
+                              <strong>{artName(to.anchor)}</strong> {nameOf(to.title)} <span className={`chip chip--${b.fate}`}>{t(`explore.gene.fate.${b.fate}`)}</span>
                             </>
                           ) : (
                             <span className="chip chip--none">{t("explore.gene.fate.none")}</span>

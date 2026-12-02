@@ -6,6 +6,9 @@ import { compareTexts } from "../compare/diff";
 import type { AbsenceCheck, DocumentVersion, Endpoint, Evidence, PathKind, ScanModel } from "../contract";
 import { t } from "../i18n/t";
 import { DiffText } from "./DiffText";
+import { artName, docName } from "./explore/names";
+import { Recorded, Terms } from "./explore/Translated";
+import { nameOf, translationOf } from "./explore/translations";
 import type { Selection } from "./NodeLayer";
 
 export interface EvidencePanelProps {
@@ -94,21 +97,27 @@ function dateLines(model: ScanModel, d: DocumentVersion): string[] {
   });
 }
 
+// The panel shows the record: each value as the source writes it, and on the English screen the
+// English the rest of the screen uses for it under it, labelled "Translation" (D-035).
 function VersionDetails({ model, d, showTitle }: { model: ScanModel; d: DocumentVersion; showTitle: boolean }) {
   const other = isOtherOutlet(d);
   return (
     <dl className="panel__list">
       {showTitle ? (
         <Row label={t("panel.title")}>
-          <span lang={d.language}>{d.title}</span>
+          <Recorded value={d.title} english={nameOf(d.title)} lang={d.language} />
         </Row>
       ) : null}
-      <Row label={t(other ? "panel.outlet" : "panel.publisher")}>{d.publisher}</Row>
-      <Row label={t("panel.number")}>{d.documentId}</Row>
+      <Row label={t(other ? "panel.outlet" : "panel.publisher")}>
+        <Recorded value={d.publisher} english={nameOf(d.publisher)} lang={d.language} />
+      </Row>
+      <Row label={t("panel.number")}>
+        <Recorded value={d.documentId} english={docName(d.documentId)} lang={d.language} />
+      </Row>
       <Row label={t("panel.version")}>{d.versionId}</Row>
       {d.localEventLabel ? (
         <Row label={t("panel.stage")}>
-          <span lang={d.language}>{d.localEventLabel}</span>
+          <Recorded value={d.localEventLabel} english={nameOf(d.localEventLabel)} lang={d.language} />
         </Row>
       ) : null}
       <Row label={t("panel.dates")}>
@@ -149,19 +158,22 @@ function CheckedBy({ model, e }: { model: ScanModel; e: Evidence }) {
 
 function ClauseDetails({ model, e, d }: { model: ScanModel; e: Evidence; d: DocumentVersion | undefined }) {
   const other = isOtherOutlet(d);
+  // A translation the row carries comes first; otherwise the table's, on the English screen.
+  const tableText = translationOf(e.excerpt);
+  const translation = e.translation ?? (tableText ? { language: "en", text: tableText } : null);
   return (
     <dl className="panel__list">
       <Row label={t("panel.anchor")}>
-        <span lang={d?.language}>{e.anchor}</span>
+        <Recorded value={e.anchor} english={artName(e.anchor)} lang={d?.language} />
       </Row>
       {other ? null : (
         <>
           <Row label={t("panel.excerpt")}>
             {e.excerpt === "" ? <NotVerified /> : <span lang={d?.language}>{e.excerpt}</span>}
           </Row>
-          {e.translation ? (
+          {translation ? (
             <Row label={t("panel.translation")}>
-              <span lang={e.translation.language}>{e.translation.text}</span>
+              <span lang={translation.language}>{translation.text}</span>
             </Row>
           ) : null}
         </>
@@ -175,14 +187,16 @@ function ClauseDetails({ model, e, d }: { model: ScanModel; e: Evidence; d: Docu
 
 // The absence check of a "not found in this final version" path: what was searched, how, by whom.
 // It is a search for words, which the panel says, so it never reads as a reading of legal effect.
-function AbsenceDetails({ a }: { a: AbsenceCheck }) {
+function AbsenceDetails({ a, lang }: { a: AbsenceCheck; lang?: string }) {
   return (
     <section className="panel__section">
       <h3>{t("panel.absence")}</h3>
       <dl className="panel__list">
-        <Row label={t("panel.absenceVersion")}>{t("kind.endpoint.version", { documentId: a.documentId, versionId: a.versionId })}</Row>
-        <Row label={t("panel.absenceScope")}>{a.scope === "whole_text" ? t("panel.scopeWhole") : a.scope.articles.join(", ")}</Row>
-        <Row label={t("panel.absenceTerms")}>{a.searchedFor.join(", ")}</Row>
+        <Row label={t("panel.absenceVersion")}>{t("kind.endpoint.version", { documentId: docName(a.documentId), versionId: a.versionId })}</Row>
+        <Row label={t("panel.absenceScope")}>{a.scope === "whole_text" ? t("panel.scopeWhole") : a.scope.articles.map(artName).join(", ")}</Row>
+        <Row label={t("panel.absenceTerms")}>
+          <Terms terms={a.searchedFor} lang={lang} />
+        </Row>
         <Row label={t("panel.absenceBy")}>
           {a.checkedBy !== null && a.checkedAt !== null ? (
             <ul className="panel__dates">
@@ -203,7 +217,7 @@ function AbsenceDetails({ a }: { a: AbsenceCheck }) {
 function OpenedDetails({ model, e }: { model: ScanModel; e: Evidence }) {
   return (
     <dl className="panel__list">
-      <Row label={t("panel.opened")}>{t("kind.endpoint.version", { documentId: e.documentId, versionId: e.versionId })}</Row>
+      <Row label={t("panel.opened")}>{t("kind.endpoint.version", { documentId: docName(e.documentId), versionId: e.versionId })}</Row>
       <Row label={t("panel.checkedHeading")}>
         <CheckedBy model={model} e={e} />
       </Row>
@@ -243,11 +257,11 @@ function EndpointBlock({ label, end, lookup }: { label: string; end: Endpoint; l
         : e && lookup.docs.get(docKey(e.documentId, e.versionId));
     body = (
       <dl className="panel__list">
-        <Row label={t("panel.title")}>{d ? <span lang={d.language}>{d.title}</span> : <NotVerified />}</Row>
-        <Row label={t("panel.number")}>{d ? d.documentId : <NotVerified />}</Row>
+        <Row label={t("panel.title")}>{d ? <Recorded value={d.title} english={nameOf(d.title)} lang={d.language} /> : <NotVerified />}</Row>
+        <Row label={t("panel.number")}>{d ? <Recorded value={d.documentId} english={docName(d.documentId)} lang={d.language} /> : <NotVerified />}</Row>
         <Row label={t("panel.version")}>{d ? d.versionId : <NotVerified />}</Row>
         {end.type === "clause" ? (
-          <Row label={t("panel.anchor")}>{e ? <span lang={d?.language}>{e.anchor}</span> : <NotVerified />}</Row>
+          <Row label={t("panel.anchor")}>{e ? <Recorded value={e.anchor} english={artName(e.anchor)} lang={d?.language} /> : <NotVerified />}</Row>
         ) : null}
         <Row label={t("panel.originalLink")}>
           <SourceLink url={d?.sourceUrl ?? null} />
@@ -321,7 +335,7 @@ function PathDetails({ model, pathId, lookup }: { model: ScanModel; pathId: stri
       ) : null}
       <EndpointBlock label={t("panel.earlier")} end={path.from} lookup={lookup} />
       <EndpointBlock label={t("panel.later")} end={path.to} lookup={lookup} />
-      {absence ? <AbsenceDetails a={absence} /> : null}
+      {absence ? <AbsenceDetails a={absence} lang={lookup.docs.get(docKey(absence.documentId, absence.versionId))?.language} /> : null}
       {diffable ? <PathDiff from={earlier.e.excerpt} to={later.e.excerpt} lang={later.d?.language} /> : null}
       {evidence.length > 0 ? (
         <section className="panel__section">
@@ -359,7 +373,7 @@ function resolve(model: ScanModel, lookup: Lookup, selection: Selection): Resolv
           : "";
     return {
       type: "path",
-      heading: t(`kind.${path.kind}`, { documentId: target }),
+      heading: t(`kind.${path.kind}`, { documentId: docName(target) }),
       body: <PathDetails model={model} pathId={path.pathId} lookup={lookup} />,
     };
   }
@@ -371,14 +385,15 @@ function resolve(model: ScanModel, lookup: Lookup, selection: Selection): Resolv
   }
   if (ref.type === "version") {
     const d = lookup.docs.get(docKey(ref.documentId, ref.versionId));
-    return d ? { type: "version", heading: d.title, body: <VersionDetails model={model} d={d} showTitle={false} /> } : missing;
+    // A translated heading is not the title as written, so the title row shows the original then.
+    return d ? { type: "version", heading: nameOf(d.title), body: <VersionDetails model={model} d={d} showTitle={nameOf(d.title) !== d.title} /> } : missing;
   }
   const e = lookup.evidence.get(ref.evidenceId);
   if (!e) return missing;
   const d = lookup.docs.get(docKey(e.documentId, e.versionId));
   return {
     type: "clause",
-    heading: t("kind.endpoint.clause", { documentId: e.documentId, anchor: e.anchor }),
+    heading: t("kind.endpoint.clause", { documentId: docName(e.documentId), anchor: artName(e.anchor) }),
     body: (
       <>
         {d ? <VersionDetails model={model} d={d} showTitle /> : null}

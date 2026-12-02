@@ -12,6 +12,7 @@ import { NewsPage } from "./NewsPage";
 import { hrefOf, PAGES, parseRoute, type Page, type Route, useHash } from "./router";
 import { TracePage } from "./TracePage";
 import { PlayPage } from "./PlayPage";
+import { showsTranslations } from "./translations";
 import { TryPage } from "./TryPage";
 import "./explore.css";
 
@@ -95,6 +96,7 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
       </main>
       <footer className="explore__footer">
         <p>{t("explore.note")}</p>
+        {showsTranslations() ? <p>{t("explore.translated")}</p> : null}
       </footer>
     </div>
   );

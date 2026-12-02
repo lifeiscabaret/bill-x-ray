@@ -6,6 +6,7 @@ import type { ScanModel } from "../contract";
 import { t } from "../i18n/t";
 import { ConnectorLayer, boxSize } from "./ConnectorLayer";
 import { EvidencePanel } from "./EvidencePanel";
+import { docName } from "./explore/names";
 import { NodeLayer, type Selection } from "./NodeLayer";
 import { NotDrawnList } from "./NotDrawnList";
 import { Scanner } from "./Scanner";
@@ -78,7 +79,7 @@ export function ScanView({ model, orientation: forced, comparison }: ScanViewPro
   const { width, height } = boxSize(layout);
   const versionNames = useMemo(
     () =>
-      model.case.documents.map((d) => t("kind.endpoint.version", { documentId: d.documentId, versionId: d.versionId })),
+      model.case.documents.map((d) => t("kind.endpoint.version", { documentId: docName(d.documentId), versionId: d.versionId })),
     [model],
   );
 
