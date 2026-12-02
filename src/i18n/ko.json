@@ -583,6 +583,7 @@
       "notLocated": "엔진이 맞는 조문을 찾지 못했어요",
       "finalRoot": "{anchor}에 뿌리가 있어요",
       "finalNone": "뿌리를 찾지 못했어요",
+      "originalArt": "원안 {anchor}",
       "finalArt": "최종 {anchor}",
       "inLawDirect": "최종 법에서 바로 찾은 조문",
       "lineage": "원안에서의 계보",

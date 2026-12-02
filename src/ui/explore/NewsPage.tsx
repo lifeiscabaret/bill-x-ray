@@ -213,7 +213,7 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
                   {s.claims.map(({ c: x, i }) => {
                     const ok = claimChecked(model, x);
                     const direct = directOf(x);
-                    const anchor = direct ? t("explore.news.finalArt", { anchor: artName(direct.anchor) }) : x.located.anchor ? artName(x.located.anchor) : null;
+                    const anchor = direct ? t("explore.news.finalArt", { anchor: artName(direct.anchor) }) : x.located.anchor ? t("explore.news.originalArt", { anchor: artName(x.located.anchor) }) : null;
                     return (
                       <button key={i} type="button" className={`claimchip${ok ? " claimchip--checked" : ""}`} aria-pressed={i === at} onClick={() => pick(i)}>
                         <span className="claimchip__dot" aria-hidden="true" />
