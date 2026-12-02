@@ -51,6 +51,8 @@ export interface MapRow {
   result: "root_found" | "no_root";
   to: string | null;
   toTitle: string | null;
+  /** The case path two roles checked between this article and its root, if the case file holds one. */
+  verifiedPathId: string | null;
 }
 
 export interface AlignmentFile {
@@ -124,12 +126,13 @@ export function runTrace(t: Trace, sources: Map<string, LoadedSource>, c: Case |
   };
 }
 
-export function runMap(m: MapSpec, sources: Map<string, LoadedSource>): AlignmentFile["maps"][number] {
+export function runMap(m: MapSpec, sources: Map<string, LoadedSource>, c: Case | null = null): AlignmentFile["maps"][number] {
   const src = get(sources, m.from), dst = get(sources, m.search);
   const rows = src.units.map((u): MapRow => {
     const r = findRoot(u.text, dst.units, { maxCells: BUILD_CELLS });
-    if (!r.ok || r.result === "no_root") return { anchor: u.anchor, title: u.title, result: "no_root", to: null, toTitle: null };
-    return { anchor: u.anchor, title: u.title, result: "root_found", to: r.anchor, toTitle: dst.units[r.index].title };
+    if (!r.ok || r.result === "no_root") return { anchor: u.anchor, title: u.title, result: "no_root", to: null, toTitle: null, verifiedPathId: null };
+    const verifiedPathId = verifiedPath(c, { ...ref(src), anchor: u.anchor }, { ...ref(dst), anchor: r.anchor });
+    return { anchor: u.anchor, title: u.title, result: "root_found", to: r.anchor, toTitle: dst.units[r.index].title, verifiedPathId };
   });
   const units: MapUnits = {
     from: src.units.map((u) => ({ anchor: u.anchor, chars: [...u.text].length })),

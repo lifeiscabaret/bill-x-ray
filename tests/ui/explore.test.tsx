@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { setLanguage, t } from "../../src/i18n/t";
@@ -59,15 +59,15 @@ describe("dashboard", () => {
     expect(within(nav).getByRole("link", { name: t("explore.nav.home") }).getAttribute("aria-current")).toBe("page");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     const value = (k: string) => within(kpis).getByText(t(`explore.kpi.${k}`)).nextElementSibling?.textContent;
-    expect([value("total"), value("found"), value("moved"), value("none"), value("added"), value("checked")]).toEqual(["41", "37", "32", "4", "7", "2 of 41"]);
+    expect([value("total"), value("found"), value("moved"), value("none"), value("added"), value("checked")]).toEqual(["41", "37", "32", "4", "7", "5 of 41"]);
     expect(document.body.textContent).not.toMatch(/%|similar|score\b/i);
   });
 
-  it("keeps the engine's counts apart from the two the people checked (review of 2026-12-01, item 4)", () => {
+  it("keeps the engine's counts apart from the five the people checked (review of 2026-12-01, item 4)", () => {
     at("");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     expect(kpis.textContent).toContain(t("explore.kpi.engine"));
-    expect(kpis.textContent).toContain("Human-confirmed: 2 of 41 — the other 39 are engine candidates awaiting a person's check.");
+    expect(kpis.textContent).toContain("Human-confirmed: 5 of 41 — the other 36 are engine candidates awaiting a person's check.");
     expect(kpis.textContent).not.toContain("Checked by two");
   });
 
@@ -158,9 +158,21 @@ describe("from the news", () => {
     expect(path.textContent).toContain(t("explore.check.wordsOnly"));
     expect(path.textContent).toContain("Art. 34");
     expect(path.textContent).toContain(t("explore.news.votesBill", { n: 3 }));
-    await userEvent.click(screen.getByRole("button", { name: /Designating semiconductor clusters/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Legal basis for financial support/ }));
     expect(path.textContent).toContain(t("explore.news.candidate"));
     expect(path.textContent).not.toContain(t("explore.status.checked"));
+  });
+
+  it("reads Confirmed on the three claims whose paths two roles checked on 2026-12-02", async () => {
+    at("#/news");
+    const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
+    for (const [name, root] of [[/Designating semiconductor clusters/, "Art. 11"], [/Legal basis for tax support/, "Art. 31"], [/Special Account for Strengthening/, "Art. 35"]] as const) {
+      const chip = screen.getByRole("button", { name });
+      expect(chip.className).toContain("claimchip--checked");
+      await userEvent.click(chip);
+      expect(path.textContent).toContain(t("explore.status.checked"));
+      expect(path.textContent).toContain(root);
+    }
   });
 
   it("links the regulatory-improvement claim to final 제23조 directly, with its lineage Not verified (item 1-2)", async () => {
@@ -195,11 +207,11 @@ describe("from the news", () => {
 });
 
 describe("gene map", () => {
-  it("lists all 41 original articles, two of them checked", () => {
+  it("lists all 41 original articles, five of them checked", () => {
     at("#/genome");
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows).toHaveLength(41);
-    expect(rows.filter((r) => r.textContent?.includes(t("explore.status.checked")))).toHaveLength(2);
+    expect(rows.filter((r) => r.textContent?.includes(t("explore.status.checked")))).toHaveLength(5);
   });
 
   it("opens the article in the address, and a click on the map picks another", async () => {
@@ -308,5 +320,22 @@ describe("instrument (#/play)", () => {
     expect(await screen.findByText(t("explore.play.none", { anchor: "Art. 34" }))).toBeTruthy();
     expect(screen.getByText(t("explore.play.count", { n: 2, total: 41 }))).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/%|similar|score\b|deleted/i);
+  });
+
+  it("reads Confirmed on the keys whose paths two roles checked, and Engine candidate on the others", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at("#/play");
+    await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
+    await screen.findByText(t("explore.play.first", { from: "Art. 15", to: "Art. 18" }));
+    const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
+    const status = () => container.querySelector(".play__status")?.textContent;
+    for (const [i, to] of [[18, "Art. 11"], [26, "Art. 31"], [10, "Art. 35"]] as const) {
+      await userEvent.click(keys()[i]!);
+      await waitFor(() => expect(container.querySelector(".play__caption")?.textContent).toContain(`Art. ${i + 1} → ${to}`));
+      expect(status()).toBe(t("explore.status.checked"));
+    }
+    await userEvent.click(keys()[34]!);
+    await waitFor(() => expect(container.querySelector(".play__caption")?.textContent).toContain("Art. 35 → Art. 20"));
+    expect(status()).not.toBe(t("explore.status.checked"));
   });
 });
