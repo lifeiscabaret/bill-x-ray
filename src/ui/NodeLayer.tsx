@@ -1,10 +1,14 @@
 // Node layer (scan-screen 3.2): focusable HTML buttons for version nodes, clause nodes and
-// path labels. Every word comes from en.json through t(); every fact comes from the model.
+// path labels. Every word comes from en.json through t(); every fact comes from the model. On the
+// English screen an identifier is written the English way and a name or excerpt the translation
+// table holds is shown in English (D-035).
 // Opening the evidence panel is task 5: this layer only calls `onSelect`.
 import type { ReactNode } from "react";
 import type { DocumentVersion, Endpoint, Evidence, ScanModel } from "../contract";
 import { t } from "../i18n/t";
 import { NODE_SIZE, SCALE, boxSize, pixelOf } from "./ConnectorLayer";
+import { artName, docName } from "./explore/names";
+import { nameOf, translationOf } from "./explore/translations";
 import type { LayoutLabel, LayoutNode, ScanLayout } from "./layout";
 
 export type Selection =
@@ -56,12 +60,15 @@ function dateLines(model: ScanModel, d: DocumentVersion): string[] {
 }
 
 function VersionNode({ model, d }: { model: ScanModel; d: DocumentVersion }) {
+  // A stage the translation table holds reads in English on the English screen (D-035); the
+  // evidence panel shows it as the source writes it.
+  const stage = nameOf(d.localEventLabel);
   return (
     <>
-      <strong className="node__title">{d.documentId}</strong>
+      <strong className="node__title">{docName(d.documentId)}</strong>
       {d.localEventLabel ? (
-        <span className="node__stage" lang={d.language}>
-          {d.localEventLabel}
+        <span className="node__stage" lang={stage === d.localEventLabel ? d.language : undefined}>
+          {stage}
         </span>
       ) : null}
       {dateLines(model, d).map((line, i) => (
@@ -76,14 +83,22 @@ function VersionNode({ model, d }: { model: ScanModel; d: DocumentVersion }) {
 function ClauseNode({ e, d }: { e: Evidence; d: DocumentVersion | undefined }) {
   const other = isOtherOutlet(d);
   const text = other ? (d?.factSentence ?? "") : e.excerpt;
+  // On the English screen an official excerpt the table translates shows its translation here,
+  // labelled; the panel shows the excerpt itself with it (D-035).
+  const english = other ? null : translationOf(e.excerpt);
+  const anchor = artName(e.anchor);
   return (
     <>
       {/* A long heading ends in an ellipsis inside the fixed box (styles.css); the pointer shows it whole. */}
-      <strong className="node__title" title={e.anchor}>
-        {e.anchor}
+      <strong className="node__title" title={anchor}>
+        {anchor}
       </strong>
-      <span className="node__doc">{e.documentId}</span>
-      {text === "" ? (
+      <span className="node__doc">{docName(e.documentId)}</span>
+      {english ? (
+        <span className="node__text">
+          <span className="node__translation">{t("panel.translation")}</span> {firstChars(english)}
+        </span>
+      ) : text === "" ? (
         <span className="node__text">{t("timing.unknown")}</span>
       ) : (
         // The excerpt is in the document's language. Our own fact sentence is written by the
@@ -147,7 +162,7 @@ function PathLabel({ model, l, pos, onSelect, describe }: {
   describe: (e: Endpoint) => string;
 }) {
   const path = model.case.paths.find((p) => p.pathId === l.pathId);
-  const kind = t(l.kindKey, l.params);
+  const kind = t(l.kindKey, l.params.documentId === undefined ? l.params : { ...l.params, documentId: docName(l.params.documentId) });
   const status = l.statusKey === null ? null : t(l.statusKey);
   // The accessible name spells out the whole line: track, both ends, kind and status.
   const name = path
@@ -185,9 +200,9 @@ export function NodeLayer({ model, layout, onSelect }: NodeLayerProps) {
 
   const describe = (e: Endpoint): string => {
     if (e.type === "promise") return t("kind.promise");
-    if (e.type === "version") return t("kind.endpoint.version", { documentId: e.documentId, versionId: e.versionId });
+    if (e.type === "version") return t("kind.endpoint.version", { documentId: docName(e.documentId), versionId: e.versionId });
     const ev = evidence.get(e.evidenceId);
-    return ev ? t("kind.endpoint.clause", { documentId: ev.documentId, anchor: ev.anchor }) : t("timing.unknown");
+    return ev ? t("kind.endpoint.clause", { documentId: docName(ev.documentId), anchor: artName(ev.anchor) }) : t("timing.unknown");
   };
 
   return (

@@ -334,7 +334,8 @@
       "art": "Art. {n}",
       "artSub": "Art. {n}-{sub}",
       "act": "Act No. {n}",
-      "docStage": "{doc} ({stage})"
+      "docStage": "{doc} ({stage})",
+      "titled": "{art} ({title})"
     },
     "headline": "Did that clause make it into the final law?",
     "lede": "Bill numbers change at every stage. Bill X-Ray follows the words of a clause instead, with the sequence alignment biologists use to find a gene after it has moved and mutated.",
@@ -349,6 +350,7 @@
     },
     "live": "Real data · 5 official texts",
     "note": "Engine and AI results are candidates. \"Confirmed\" appears only where two people each opened the official pages and checked exactly what is shown: the same words, or words that are not there. No scores are shown.",
+    "translated": "Korean titles, names and texts appear in English in the team's own translation, which is not official and is never evidence. Where a record is quoted word for word, the official Korean stays on screen above the translation; the two people checked the Korean.",
     "missing": "No engine result for this question.",
     "questionsLabel": "Clauses to trace",
     "q": {
@@ -612,13 +614,14 @@
         "moved": "{anchor} of the original bill → {doc} (the number changed)",
         "absent": "{anchor} of the original bill → {doc} (not in the final law)"
       },
+      "exampleNote": "The examples paste the official Korean texts, because the engine aligns the words exactly as the official text writes them. The result shows the clause in English too.",
       "clauseLabel": "1. The clause to trace",
-      "clauseHint": "Paste the body of one clause. A heading at its start, such as 제15조(…) or SEC. 2., is left out: the engine never reads numbers or titles.",
+      "clauseHint": "Paste the body of one clause. A heading at its start, such as a Korean article number and title or SEC. 2., is left out: the engine never reads numbers or titles.",
       "docLabel": "2. The later document",
-      "docHint": "Paste the whole text. Units are found by their headings (제N조, SEC. N.); without headings, each paragraph is one unit.",
+      "docHint": "Paste the whole text. Units are found by their headings (Korean article numbers, SEC. N.); without headings, each paragraph is one unit.",
       "chars": "{n} characters to align",
       "shape": {
-        "ko-article": "{n} articles found by their 제N조 headings",
+        "ko-article": "{n} articles found by their Korean article headings",
         "us-section": "{n} sections found by their SEC. N. headings",
         "paragraph": "No headings found: {n} paragraphs, each one unit"
       },

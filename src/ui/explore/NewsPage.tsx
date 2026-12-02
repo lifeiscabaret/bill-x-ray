@@ -3,9 +3,11 @@
 // the original bill, its root in the final law, and whether two roles checked it.
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
-import { ALIGNMENTS, absenceOf, checkOf, directOf, NEWS, type NewsArticle, type NewsClaim, sourceUrlOf, traceFor } from "./data";
+import { ALIGNMENTS, absenceOf, checkOf, directOf, languageOf, NEWS, type NewsArticle, type NewsClaim, sourceUrlOf, traceFor } from "./data";
 import { artName } from "./names";
 import { go, hrefOf } from "./router";
+import { Recorded, Terms, Translation, withNodes } from "./Translated";
+import { nameOf } from "./translations";
 
 type Relation = "same" | "different";
 
@@ -67,7 +69,7 @@ function DirectPath({ a, c, d, model }: { a: NewsArticle; c: NewsClaim; d: NonNu
       <li className="flow__node flow__node--law flow__node--found">
         <span className="flow__label">{t("explore.news.inLawDirect")}</span>
         <p>
-          <strong>{artName(d.anchor)}</strong> {d.title}
+          <strong>{artName(d.anchor)}</strong> {nameOf(d.title)}
         </p>
         {url ? (
           <p className="flow__links">
@@ -104,14 +106,21 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
     <ol className="flow" aria-live="polite">
       <li className="flow__node flow__node--news">
         <span className="flow__label">{t("explore.news.step.report")}</span>
-        {c.quote ? <blockquote lang={a.language}>{c.quote}</blockquote> : <p className="flow__muted">{t("explore.news.quoteWithheld")}</p>}
+        {c.quote ? (
+          <>
+            <blockquote lang={a.language}>{c.quote}</blockquote>
+            <Translation of={c.quote} />
+          </>
+        ) : (
+          <p className="flow__muted">{t("explore.news.quoteWithheld")}</p>
+        )}
       </li>
       <li className="flow__node flow__node--ai">
         <span className="flow__label">
           {t("explore.news.step.ai")} <span className="chip chip--candidate">{t("explore.news.proposal")}</span>
         </span>
         <p>
-          <strong>{t(`explore.news.claim.${c.claimByModel}`, { provision: c.provision })}</strong>
+          <strong>{t(`explore.news.claim.${c.claimByModel}`, { provision: nameOf(c.provision) })}</strong>
         </p>
         {direct ? <Votes votes={c.finalVotes ?? []} kept={direct.anchor} where="law" /> : <Votes votes={c.votes ?? []} kept={c.located.anchor} where="bill" />}
       </li>
@@ -123,7 +132,7 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
             <span className="flow__label">{t("explore.news.inBill")}</span>
             {c.located.anchor ? (
               <p>
-                <strong>{artName(c.located.anchor)}</strong> {c.located.title}
+                <strong>{artName(c.located.anchor)}</strong> {nameOf(c.located.title)}
               </p>
             ) : (
               <p className="flow__muted">{t("explore.news.notLocated")}</p>
@@ -142,7 +151,7 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
         <p>
           {confirmed
             ? absence && relation === "same"
-              ? t("explore.news.relation.sameAbsence", { terms: absence.terms.join(", ") })
+              ? withNodes("explore.news.relation.sameAbsence", { terms: <Terms terms={absence.terms} lang={languageOf(model, absence.version)} /> })
               : relation
                 ? t(`explore.news.relation.${relation}`)
                 : t("explore.news.checked")
@@ -178,8 +187,9 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
         {ARTICLES.map((x) => (
           <a key={x.inputId} className="articles__tab" href={hrefOf({ page: "news", article: x.inputId, claim: null })} aria-current={x.inputId === a.inputId ? "page" : undefined}>
             <span className="articles__lang">{t(`explore.news.lang.${x.language}`)}</span>
-            <span className="articles__title" lang={x.language}>
-              {x.title}
+            {/* A headline the table translates reads in the page's language; the paper below keeps the original. */}
+            <span className="articles__title" lang={nameOf(x.title) === x.title ? x.language : undefined}>
+              {nameOf(x.title)}
             </span>
           </a>
         ))}
@@ -189,13 +199,13 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
         <article className="paper">
           <header className="paper__head">
             <p className="paper__meta">
-              {t("explore.news.source", { publisher: a.publisher, date: a.date })}{" "}
+              {t("explore.news.source", { publisher: nameOf(a.publisher), date: a.date })}{" "}
               <a href={a.url} target="_blank" rel="noreferrer">
                 {t("explore.news.open")}
               </a>
             </p>
-            <h2 className="paper__title" lang={a.language}>
-              {a.title}
+            <h2 className="paper__title">
+              <Recorded value={a.title} english={nameOf(a.title)} lang={a.language} />
             </h2>
             <p className="paper__hint">{t("explore.news.pickHint")}</p>
           </header>
@@ -203,8 +213,9 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
             {sentencesOf(a).map((s, k) => (
               <div key={k} className="sentence">
                 {s.quote ? (
-                  <p className="sentence__text" lang={a.language}>
-                    {s.quote}
+                  <p className="sentence__text">
+                    <span lang={a.language}>{s.quote}</span>
+                    <Translation of={s.quote} className="sentence__translation" />
                   </p>
                 ) : (
                   <p className="sentence__text sentence__text--withheld">{t("explore.news.quoteWithheld")}</p>
@@ -217,7 +228,7 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
                     return (
                       <button key={i} type="button" className={`claimchip${ok ? " claimchip--checked" : ""}`} aria-pressed={i === at} onClick={() => pick(i)}>
                         <span className="claimchip__dot" aria-hidden="true" />
-                        {x.provision}
+                        <span className="claimchip__text">{nameOf(x.provision)}</span>
                         {anchor ? <span className="claimchip__anchor">{anchor}</span> : null}
                       </button>
                     );
