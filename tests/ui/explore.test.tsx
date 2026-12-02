@@ -127,7 +127,7 @@ describe("root finder", () => {
     expect(bill!.textContent).toContain(t("explore.status.checked"));
     expect(within(bill!).getByRole("link", { name: t("explore.paths.link.us2Bill") }).getAttribute("href")).toBe("https://www.govinfo.gov/content/pkg/PLAW-116publ136/html/PLAW-116publ136.htm");
     expect(clause!.textContent).toContain(t("explore.paths.track.clause"));
-    expect(clause!.textContent).toContain("Tax repeal → separate law, P.L. 116-94 §503, ");
+    expect(clause!.textContent).toContain("Tax repeal → separate law, P.L. 116-94 §503, December 20, 2019");
     expect(clause!.textContent).toContain(t("explore.status.checked"));
     expect(within(clause!).getByRole("link", { name: t("explore.paths.link.us2Clause") }).getAttribute("href")).toBe("https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleD-chap43.htm");
     // Both paths are read from the case file: the number-track path from the traced clause's version, and the checked clause path.
