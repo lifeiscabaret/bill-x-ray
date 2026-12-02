@@ -30,7 +30,7 @@ Submitted by Seoul Economic Daily (Organization)
 | Potential impact | The two cases and the question they answer | `data/cases/`, `data/verification/` (two-role recheck records); live site https://bx.sedaily.ai |
 | Technological implementation (Kiro) | Specs written before code, steering, five hooks, an MCP server, a custom agent, property-based tests | `.kiro/`, [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md); `npx vitest run tests/kiro` checks that every hook command and reference exists |
 | Innovation | Sequence alignment on law, and news claims traced to official clauses | `npm run align:demo` reproduces the four claims below offline, with no keys; spec in `.kiro/specs/sequence-alignment/` |
-| Design | The screen | `npm run dev` |
+| Design | Five screens, one per feature: dashboard, root finder, from the news, clause gene map, try your own text | https://bx.sedaily.ai, or `npm run dev` |
 | Honesty of results | Where a simple baseline does as well, and what the model gets wrong | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Experiments" |
 
 `npm run align:demo` checks, against official texts pinned by SHA-256 in `data/sources/`:
@@ -40,16 +40,36 @@ enacted law; its 제34조 (working-hours exemption) has no root there; H.R. 748'
 SEC. 503 of Division N of a separate law, P.L. 116-94. Each of the four was first checked
 by two people on the official pages.
 
+### Prior work, and what is different here
+
+Smith-Waterman alignment has been used on legislation before. The Legislative Influence
+Detector ([KDD 2016](https://dl.acm.org/doi/10.1145/2939672.2939697)) uses it to find
+passages that U.S. state bills copy from model legislation, and Wilkerson, Smith and Stramp
+([AJPS 2015](https://www.khoury.northeastern.edu/home/dasmith/wilkerson-smith-stramp-AJPS.pdf))
+use text reuse to trace policy ideas from bills that died into bills that became law. Bill
+X-Ray takes the method from that line of work and points it at a reporter's question about
+one law:
+
+- every clause of one bill gets its root in a named later document, with the exact span on
+  both official texts and the words that changed;
+- Korean law is aligned syllable by syllable, U.S. law word by word;
+- the starting point can be a sentence of a Seoul Economic Daily report, in Korean or
+  English, traced to a Korean statute;
+- nothing reads as confirmed until two people have opened the official pages;
+- anyone can paste a clause and a later document and run the alignment in the browser.
+
 ## Status
 
-State of 2026-12-01.
+State of 2026-12-02.
 
 - The engine, the data and the checks are done: clause alignment, the news-claim trace,
-  two rechecked cases, `align:demo` (4 of 4), and 1,154 tests.
-- The screen is being rebuilt on top of them (2026-12-02 to 12-03). Until then the app shows
-  the earlier scan screen.
-- https://bx.sedaily.ai serves the build of commit `c030537` (first upload, 2026-12-01,
-  D-026). It is updated after the screen work, through [docs/DEPLOY.md](docs/DEPLOY.md).
+  two rechecked cases, `align:demo` (4 of 4), and 1,208 tests.
+- The screen has five routes, one per feature (dashboard, root finder, from the news, clause
+  gene map, try your own text), plus the earlier scan screen and the form under Cases. It
+  opens in English with Korean on the toggle.
+- https://bx.sedaily.ai serves the build of `main` at `755d03f` (fifth upload, D-033). Each
+  upload is signed off in [docs/DECISIONS.md](docs/DECISIONS.md) and done through
+  [docs/DEPLOY.md](docs/DEPLOY.md).
 
 What is finished, what is left and what waits on a decision is in
 [docs/HANDOFF.md](docs/HANDOFF.md). The specs are in `.kiro/specs/`, and the steering files
