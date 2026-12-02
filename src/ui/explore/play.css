@@ -1,0 +1,152 @@
+/* The instrument (#/play). A dark reading room: one Start button, the final law as a strand,
+   the original bill as keys. Effects use opacity and transform only. */
+body.is-playing { margin: 0; background: #050b13; overflow: hidden; }
+body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw, 56px); padding: 6px 12px; border-radius: 999px; font: 700 13px/1 system-ui, sans-serif; min-height: 0; background: rgba(255, 255, 255, 0.08); color: #dbe8ef; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: none; }
+
+.explore--play { background: #050b13; min-height: 100vh; }
+.play {
+  --glow: #7fdcff;
+  --moved: #2fd3c0;
+  --kept: #8aa4bd;
+  --none: #ff7a7a;
+  --new: #b69cff;
+  --checked: #ffd23f;
+  position: relative; height: 100vh; min-height: 520px; overflow: hidden; color: #dbe8ef;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 0 clamp(16px, 4vw, 56px);
+  background:
+    radial-gradient(1100px 520px at 50% 58%, rgba(30, 80, 120, 0.35), transparent 70%),
+    linear-gradient(rgba(127, 220, 255, 0.04) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(127, 220, 255, 0.04) 1px, transparent 1px) 0 0 / 44px 44px,
+    #050b13;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  word-break: keep-all;
+}
+.explore .play a, .play a { color: var(--glow); text-decoration: none; }
+.play :focus-visible { outline: 2px solid var(--checked); outline-offset: 3px; }
+
+.play__top { display: flex; align-items: center; gap: 16px; padding: 16px 84px 0 0; min-height: 30px; }
+.play__brand { font: 800 13px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.16em; color: #fff !important; }
+.play__brand span { margin-left: 8px; font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; color: #93aab8; }
+.play__lab { margin-left: auto; font-size: 13px; font-weight: 700; color: #93aab8 !important; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; }
+.play__lab:hover { color: #fff !important; }
+
+/* The readout: the question before Start, then what the last key found. */
+.play__readout { min-height: clamp(120px, 24vh, 210px); padding-top: clamp(8px, 3vh, 28px); text-align: center; display: grid; align-content: start; justify-items: center; gap: 10px; }
+.play__headline {
+  margin: 0; font-weight: 800; letter-spacing: -0.02em;
+  font-size: clamp(22px, 3.2vw, 40px); color: #fff; transition: font-size 0.5s, color 0.5s;
+}
+.play.is-started .play__headline { font-size: clamp(13px, 1.2vw, 15px); font-weight: 700; letter-spacing: 0.02em; color: #6f889b; }
+
+.play__stage { position: relative; min-height: 0; }
+.play__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.play__strandname { fill: #6f889b; font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: 0.14em; }
+
+/* Final law strand */
+.play__final { opacity: 0.12; transition: opacity 0.6s; }
+.play.is-started .play__final { opacity: 1; }
+.play__bar rect { fill: #24405a; transition: fill 0.25s, filter 0.25s; }
+.play__bar--new rect { fill: #5b4a91; }
+.play__bar--new[role="button"] { cursor: pointer; }
+.play__bar--new[role="button"]:hover rect { fill: var(--new); }
+.play__bar.is-lit rect { fill: #e6fbff; filter: drop-shadow(0 0 10px var(--glow)); }
+.play__bar--new.is-lit rect { fill: var(--new); filter: drop-shadow(0 0 10px var(--new)); }
+.play__beam { animation: play-beam var(--dur, 1000ms) cubic-bezier(0.45, 0, 0.25, 1) forwards; mix-blend-mode: screen; }
+@keyframes play-beam { from { transform: translateX(0); } to { transform: translateX(var(--to)); } }
+
+/* Keys */
+.play__key { cursor: pointer; outline: none; }
+.play__key rect { fill: #14283a; stroke: #2a4458; stroke-width: 1; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), fill 0.2s, filter 0.2s; transform-box: fill-box; transform-origin: bottom; }
+.play__key text { fill: #6f889b; font: 700 9px ui-monospace, Menlo, monospace; pointer-events: none; }
+.play__key[aria-disabled="true"] { cursor: default; }
+.play:not(.is-started) .play__key rect { fill: #0d1a26; stroke: #1a2c3b; }
+.play.is-started .play__key:hover rect, .play__key:focus-visible rect { fill: #1d3a52; transform: translateY(-6px); }
+.play__key.is-on rect { transform: translateY(-22px); fill: #2a5675; filter: drop-shadow(0 0 12px var(--glow)); }
+.play__key.is-on text { fill: #fff; font-size: 12px; }
+.play__key.is-read.play__key--moved rect { fill: #0f4a48; stroke: var(--moved); }
+.play__key.is-read.play__key--kept rect { fill: #2a3a4a; stroke: var(--kept); }
+.play__key.is-read.play__key--none rect { fill: #4a1f26; stroke: var(--none); }
+.play__key.is-read.is-checked rect { stroke: var(--checked); stroke-width: 2; }
+.play__key.is-read text { fill: #dbe8ef; }
+
+/* Ribbons */
+.play__rib { fill: none; stroke-linecap: round; }
+.play__rib.is-past { stroke-width: 2; opacity: 0.28; }
+.play__rib.is-now { stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: play-draw 0.7s ease-out forwards; filter: drop-shadow(0 0 8px currentColor); }
+.play__rib--moved { stroke: var(--moved); color: var(--moved); }
+.play__rib--kept { stroke: var(--kept); color: var(--kept); }
+.play__rib--none { stroke: var(--none); color: var(--none); stroke-dasharray: 6 7; }
+.play__rib--none.is-now { stroke-dasharray: 1; }
+.play__rib.is-checked { stroke: var(--checked); color: var(--checked); }
+@keyframes play-draw { to { stroke-dashoffset: 0; } }
+.play__lost { fill: none; stroke: var(--none); stroke-width: 2.5; animation: play-pop 0.4s ease-out both; }
+@keyframes play-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+
+/* Mutation flash: the words that changed, beside the ribbon */
+.play__mutations {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center;
+  pointer-events: none; max-width: min(980px, 100%);
+}
+.play__mutations li {
+  padding: 4px 12px; border-radius: 8px; background: rgba(5, 11, 19, 0.82); border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: clamp(12px, 1.2vw, 15px); animation: play-mut 2.2s ease-out both;
+}
+.play__mutations del { color: #ffb0b0; text-decoration: line-through; text-decoration-color: rgba(255, 143, 143, 0.7); }
+.play__mutations ins { color: #8ef0b8; text-decoration: underline; text-decoration-color: rgba(87, 227, 155, 0.6); text-underline-offset: 3px; }
+@keyframes play-mut { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0.0; } }
+.play.is-done .play__mutations li { animation-name: play-mut-stay; }
+@keyframes play-mut-stay { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
+
+/* Start */
+.play__start {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%);
+  width: clamp(120px, 14vw, 168px); aspect-ratio: 1; border-radius: 50%; border: none; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #d9f6ff, #7fdcff 45%, #1d6f9a 100%); color: #031522;
+  box-shadow: 0 0 0 10px rgba(127, 220, 255, 0.08), 0 0 60px rgba(127, 220, 255, 0.45);
+  font: 800 clamp(16px, 1.6vw, 20px)/1 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  transition: transform 0.2s;
+}
+.play__start:hover { transform: translate(-50%, -50%) scale(1.04); }
+.play__start:active { transform: translate(-50%, -50%) scale(0.97); }
+.play__ring { position: absolute; inset: -18px; border-radius: 50%; border: 1px solid rgba(127, 220, 255, 0.5); animation: play-breathe 2.6s ease-in-out infinite; }
+@keyframes play-breathe { 0%, 100% { transform: scale(0.94); opacity: 0.25; } 50% { transform: scale(1.08); opacity: 0.8; } }
+.play__startlabel { position: relative; }
+
+/* Bottom line */
+.play__bottom { min-height: 44px; padding: 6px 0 16px; text-align: center; }
+.play__caption { margin: 0; max-width: 1100px; line-height: 1.5; font-size: clamp(15px, 1.7vw, 22px); color: #fff; animation: play-pop 0.35s ease-out both; }
+.play__caption--wait { color: #93aab8; font-size: clamp(14px, 1.3vw, 17px); }
+.play__caption strong { font-weight: 800; }
+.play__title { color: #93aab8; font-weight: 500; margin: 0 8px; }
+.play__status { display: inline-block; margin: 0 8px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; vertical-align: 3px; }
+.play__status--checked { background: rgba(255, 210, 63, 0.16); color: var(--checked); border: 1px solid rgba(255, 210, 63, 0.55); }
+.play__status--candidate { color: #b6c6d3; border: 1px dashed #5d7891; }
+.play__open { font-size: 14px; font-weight: 800; white-space: nowrap; vertical-align: 2px; }
+.play__next { margin: 0; color: #6f889b; font-size: 13px; }
+.play__note { position: absolute; left: clamp(16px, 4vw, 56px); bottom: 16px; margin: 0; max-width: min(34%, 500px); text-align: left; color: #4f6678; font-size: 11px; line-height: 1.4; }
+.play__count { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 16px; margin: 0; color: #6f889b; font: 700 12px ui-monospace, Menlo, monospace; letter-spacing: 0.06em; }
+
+.play__rotate { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .play > :not(.play__rotate) { display: none; }
+  .play { display: grid; place-items: center; }
+  .play__rotate { display: block; font-size: 18px; font-weight: 700; color: #fff; text-align: center; padding: 0 32px; }
+}
+@media (max-height: 520px) {
+  .play { min-height: 0; }
+  .play__top { padding-top: 8px; }
+  .play__headline { font-size: 18px; }
+  .play.is-started .play__headline { display: none; }
+  .play__readout { min-height: 64px; padding-top: 4px; gap: 4px; }
+  .play__caption { font-size: 14px; }
+  .play__mutations li { font-size: 11px; padding: 1px 8px; }
+  .play__mutations li:nth-child(n + 3) { display: none; }
+  .play__bottom { min-height: 32px; padding-bottom: 8px; }
+  .play__count { bottom: 10px; }
+}
+
+:root[data-motion="reduce"] .play *, :root[data-motion="reduce"] .play *::before, :root[data-motion="reduce"] .play *::after {
+  animation: none !important; transition: none !important;
+}
+:root[data-motion="reduce"] .play__rib.is-now { stroke-dashoffset: 0; }
+:root[data-motion="reduce"] .play__beam { display: none; }

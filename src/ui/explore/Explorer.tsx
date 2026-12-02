@@ -11,6 +11,7 @@ import { Home } from "./Home";
 import { NewsPage } from "./NewsPage";
 import { hrefOf, PAGES, parseRoute, type Page, type Route, useHash } from "./router";
 import { TracePage } from "./TracePage";
+import { PlayPage } from "./PlayPage";
 import { showsTranslations } from "./translations";
 import { TryPage } from "./TryPage";
 import "./explore.css";
@@ -21,6 +22,7 @@ const NAV_ROUTE: Record<Page, Route> = {
   news: { page: "news", article: null, claim: null },
   genome: { page: "genome", anchor: null },
   try: { page: "try" },
+  play: { page: "play" },
   cases: { page: "cases" },
 };
 
@@ -45,6 +47,14 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
   useEffect(() => {
     window.scrollTo?.({ top: 0 });
   }, [route.page]);
+
+  // The instrument fills the screen on its own: no top bar, no footer.
+  if (route.page === "play")
+    return (
+      <div className="explore explore--play">
+        <PlayPage modelOf={modelOf} />
+      </div>
+    );
 
   return (
     <div className={`explore explore--${route.page}`}>

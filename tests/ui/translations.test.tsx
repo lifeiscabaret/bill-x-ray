@@ -125,8 +125,20 @@ const at = (hash: string) => {
 };
 
 describe("the English screen", () => {
-  it.each(["", "#/trace/kr15", "#/trace/kr34", "#/trace/us2", "#/genome", "#/try"])("leaves no Korean unmarked at %s", (hash) => {
+  it.each(["", "#/trace/kr15", "#/trace/kr34", "#/trace/us2", "#/genome", "#/try", "#/play"])("leaves no Korean unmarked at %s", (hash) => {
     const { container } = at(hash);
+    expect(unmarked(container)).toEqual([]);
+  });
+
+  it("leaves no Korean unmarked on the instrument after Start and a key with no root", async () => {
+    document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
+    const { container } = at("#/play");
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    await screen.findByText(/^Art\. 15 → Art\. 18\./);
+    expect(unmarked(container)).toEqual([]);
+    expect(container.querySelector(".play__title")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
+    await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 34 / })[0]!);
+    await screen.findByText(/^Art\. 34\. Not found/);
     expect(unmarked(container)).toEqual([]);
   });
 

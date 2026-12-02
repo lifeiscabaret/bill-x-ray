@@ -35,6 +35,7 @@ describe("routes", () => {
       { page: "news", article: "sedaily-20002418", claim: 3 },
       { page: "news", article: null, claim: null },
       { page: "try" },
+      { page: "play" },
       { page: "cases" },
     ] as const)
       expect(parseRoute(hrefOf(r))).toEqual(r);
@@ -286,5 +287,26 @@ describe("record-state rules", () => {
     }
     expect(relatedOf(g, { side: "from", anchor: "제15조" }).to).toEqual(new Set(["제18조"]));
     expect(relatedOf(g, { side: "to", anchor: "제8조" }).from.size).toBe(0);
+  });
+});
+
+describe("instrument (#/play)", () => {
+  it("opens on one Start button, then plays Art. 15 and lets every key be played", async () => {
+    document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
+    at("#/play");
+    expect(screen.queryByRole("navigation", { name: t("explore.navLabel") })).toBeNull();
+    const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
+    expect(keys()).toHaveLength(41);
+    expect(keys()[0]!.getAttribute("aria-disabled")).toBe("true");
+
+    await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
+    expect(await screen.findByText(t("explore.play.first", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
+    expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
+
+    await userEvent.click(keys()[33]!);
+    expect(await screen.findByText(t("explore.play.none", { anchor: "Art. 34" }))).toBeTruthy();
+    expect(screen.getByText(t("explore.play.count", { n: 2, total: 41 }))).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/%|similar|score\b|deleted/i);
   });
 });
