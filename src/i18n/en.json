@@ -604,6 +604,27 @@
       "pathLabel": "From the report to the clause",
       "run": "AI run: {model}, {date}. The screen shows this recorded run."
     },
+    "play": {
+      "by": "Seoul Economic Daily",
+      "lab": "Lab",
+      "start": "Start",
+      "hint": "Press Start. One clause of the original bill will show where it went.",
+      "reading": "Reading the X-ray…",
+      "stageLabel": "The original bill's {from} articles as keys, under the {to} articles of the final law",
+      "finalStrand": "FINAL LAW · {n} articles",
+      "originalStrand": "ORIGINAL BILL · {n} articles · tap a gene",
+      "keyLabel": "{anchor} {title}",
+      "first": "{from} → {to}. The number changed. The words stayed.",
+      "moved": "{from} → {to}. Moved.",
+      "kept": "{anchor} → {anchor}. Same number.",
+      "none": "{anchor}. Not found in this final version.",
+      "only": "{anchor}. Only in the final law.",
+      "open": "Open the film →",
+      "next": "Tap any gene.",
+      "count": "{n} of {total} read",
+      "mutationsLabel": "Words that changed",
+      "rotate": "Turn your phone sideways."
+    },
     "try": {
       "title": "Try your own text",
       "lede": "Paste one clause and the later document it may have gone into. The engine aligns the clause with every unit of that document, here in your browser. Nothing you paste leaves this page.",
