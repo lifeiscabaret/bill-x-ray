@@ -1,5 +1,5 @@
 {
- "note": "Seoul Economic Daily articles traced to the original bill by scripts/ai/trace-news.ts (D-028). claimByModel and statuteQueriesByModel are model proposals; located.anchor is the engine's match in the original bill; only verifiedPathId marks a path two roles checked.",
+ "note": "Seoul Economic Daily articles traced to the original bill by scripts/ai/trace-news.ts (D-028, D-031). claimByModel and statuteQueriesByModel are model proposals; located.anchor is the engine's match in the original bill and located.finalAnchor that article's root in the final law; final.anchor is the engine's match when the final law itself is searched, for claims that the final law holds a provision, and final.from the original articles whose root it is; only verifiedPathId marks a path two roles checked.",
  "runAt": "2026-12-01T18:10:10+09:00",
  "promptVersion": "clause-v1",
  "model": "us.anthropic.claude-sonnet-5-5",
@@ -41,7 +41,9 @@
       "finalResult": "no_root",
       "finalAnchor": null,
       "verifiedPathId": "kr-semi-34-not-found"
-     }
+     },
+     "finalVotes": [],
+     "final": null
     },
     {
      "quote": "이번에 통과된 반도체특별법은 반도체클러스터 지정과 재정 지원 근거를 담았다.",
@@ -65,6 +67,17 @@
       "finalResult": "root_found",
       "finalAnchor": "제12조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제12조",
+      "제12조"
+     ],
+     "final": {
+      "anchor": "제12조",
+      "title": "반도체클러스터 지정의 변경 및 해제",
+      "from": [
+       "제23조"
+      ]
      }
     },
     {
@@ -91,6 +104,18 @@
       "finalResult": "root_found",
       "finalAnchor": "제20조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제20조",
+      "제20조",
+      "제17조"
+     ],
+     "final": {
+      "anchor": "제20조",
+      "title": "고용에 대한 재정지원 등",
+      "from": [
+       "제35조"
+      ]
      }
     },
     {
@@ -113,6 +138,17 @@
       "finalResult": "root_found",
       "finalAnchor": "제18조",
       "verifiedPathId": "kr-semi-15-to-18"
+     },
+     "finalVotes": [
+      "제18조",
+      "제18조"
+     ],
+     "final": {
+      "anchor": "제18조",
+      "title": "반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충",
+      "from": [
+       "제15조"
+      ]
      }
     },
     {
@@ -135,6 +171,15 @@
       "finalResult": "root_found",
       "finalAnchor": "제9조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제23조",
+      "제32조"
+     ],
+     "final": {
+      "anchor": "제23조",
+      "title": "규제 개선의 신청 등",
+      "from": []
      }
     },
     {
@@ -157,6 +202,17 @@
       "finalResult": "root_found",
       "finalAnchor": "제31조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제31조",
+      "제31조"
+     ],
+     "final": {
+      "anchor": "제31조",
+      "title": "반도체산업 관련 기업에 대한 세제 지원",
+      "from": [
+       "제27조"
+      ]
      }
     },
     {
@@ -179,6 +235,17 @@
       "finalResult": "root_found",
       "finalAnchor": "제35조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제35조",
+      "제35조"
+     ],
+     "final": {
+      "anchor": "제35조",
+      "title": "반도체산업경쟁력강화특별회계의 설치ㆍ운용ㆍ관리",
+      "from": [
+       "제11조"
+      ]
      }
     }
    ],
@@ -216,7 +283,9 @@
       "finalResult": "no_root",
       "finalAnchor": null,
       "verifiedPathId": "kr-semi-34-not-found"
-     }
+     },
+     "finalVotes": [],
+     "final": null
     },
     {
      "quote": "The Semiconductor Special Act passed Thursday contains provisions for designating semiconductor clusters and providing fiscal support.",
@@ -242,6 +311,18 @@
       "finalResult": "root_found",
       "finalAnchor": "제12조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제12조",
+      "제21조",
+      "제4조"
+     ],
+     "final": {
+      "anchor": "제12조",
+      "title": "반도체클러스터 지정의 변경 및 해제",
+      "from": [
+       "제23조"
+      ]
      }
     },
     {
@@ -268,6 +349,18 @@
       "finalResult": "root_found",
       "finalAnchor": "제20조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제20조",
+      "제3조",
+      "제29조"
+     ],
+     "final": {
+      "anchor": "제20조",
+      "title": "고용에 대한 재정지원 등",
+      "from": [
+       "제35조"
+      ]
      }
     },
     {
@@ -292,6 +385,18 @@
       "finalResult": "root_found",
       "finalAnchor": "제18조",
       "verifiedPathId": "kr-semi-15-to-18"
+     },
+     "finalVotes": [
+      "제18조",
+      "제18조",
+      "제16조"
+     ],
+     "final": {
+      "anchor": "제18조",
+      "title": "반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충",
+      "from": [
+       "제15조"
+      ]
      }
     },
     {
@@ -316,6 +421,16 @@
       "finalResult": "root_found",
       "finalAnchor": "제9조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제23조",
+      "제23조",
+      "제23조"
+     ],
+     "final": {
+      "anchor": "제23조",
+      "title": "규제 개선의 신청 등",
+      "from": []
      }
     },
     {
@@ -340,6 +455,18 @@
       "finalResult": "root_found",
       "finalAnchor": "제31조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제31조",
+      "제31조",
+      "제31조"
+     ],
+     "final": {
+      "anchor": "제31조",
+      "title": "반도체산업 관련 기업에 대한 세제 지원",
+      "from": [
+       "제27조"
+      ]
      }
     },
     {
@@ -364,6 +491,18 @@
       "finalResult": "root_found",
       "finalAnchor": "제35조",
       "verifiedPathId": null
+     },
+     "finalVotes": [
+      "제35조",
+      "제35조",
+      "제35조"
+     ],
+     "final": {
+      "anchor": "제35조",
+      "title": "반도체산업경쟁력강화특별회계의 설치ㆍ운용ㆍ관리",
+      "from": [
+       "제11조"
+      ]
      }
     }
    ],
