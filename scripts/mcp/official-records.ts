@@ -204,7 +204,9 @@ const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("hex
 async function get(deps: Deps, url: string, init?: Parameters<FetchLike>[1]) {
   const res = await deps.fetch(url, { ...init, signal: AbortSignal.timeout(20_000) });
   const body = await res.text();
-  return { status: res.status, contentType: res.headers.get("content-type"), body, sha256: sha256(body), bytes: body.length };
+  // bytes are the UTF-8 bytes the hash is taken over, not the string length (a Korean page has
+  // about two bytes per character more; found in Kiro IDE on 2026-12-01).
+  return { status: res.status, contentType: res.headers.get("content-type"), body, sha256: sha256(body), bytes: Buffer.byteLength(body, "utf8") };
 }
 
 function envelope(deps: Deps, tool: string, sourceUrl: string, r: { status: number; contentType: string | null; sha256: string; bytes: number }, data: unknown) {
