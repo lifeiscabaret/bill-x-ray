@@ -58,6 +58,14 @@ describe("govinfo_document", () => {
     expect(p.data.text.startsWith("[match 1 at")).toBe(true);
   });
 
+  it("counts the body in UTF-8 bytes, the bytes its hash is taken over", async () => {
+    const body = "<pre>제18조 전력망</pre>";
+    const { f } = fakeFetch(() => ({ body }));
+    const p = payload(await callTool("govinfo_document", { packageId: "BILLS-116hr748ih" }, deps(f)));
+    expect(p.bodyBytes).toBe(new TextEncoder().encode(body).length);
+    expect(p.bodyBytes).toBeGreaterThan(body.length);
+  });
+
   it("refuses a malformed package id without a request", async () => {
     const { f, calls } = fakeFetch(() => ({ body: "" }));
     expect((await callTool("govinfo_document", { packageId: "../etc" }, deps(f))).isError).toBe(true);
