@@ -63,7 +63,7 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     script, each matcher compiles), the MCP config and the steering and agent references.
     Not yet run in Kiro IDE (role A).
 
-- [ ] 5. Worker for pasted texts
+- [x] 5. Worker for pasted texts
   - Depends on: 1 · Writes: `src/compare/align.worker.ts`, `src/compare/alignClient.ts`,
     `tests/compare/align.worker.test.ts`
   - Done when: a 20-million-cell input returns without blocking the page in a real
@@ -73,6 +73,11 @@ the `scan-screen` plan: one top-level task is one working session, finished when
     the worker found 제18조 for the 제15조 span in 89 ms while a page timer kept running, and
     a 36-million-cell input came back `too_costly`. Not yet timed at 20 million cells, and
     not yet wired into "Scan your own bill" (role A, screen work).
+  - Result (2026-12-02): timed on https://bx.sedaily.ai in WebKit with the deployed worker
+    and a 50 ms page timer running. 19,888,000 cells (a 400-character source against 44
+    units of 1,130 characters, synthetic Hangul) answered in 116 ms while the page timer kept
+    ticking; 22,000,000 cells came back `too_costly` in 9 ms. The screen that uses it is
+    task 6.
 
 - [x] 6. "Try your own text" screen
   - Depends on: 2, 5 · Writes: `src/compare/units.ts` (moved from `scripts/align/units.ts`,
