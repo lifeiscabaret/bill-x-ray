@@ -31,6 +31,8 @@ export interface MapRow {
   result: "root_found" | "no_root";
   to: string | null;
   toTitle: string | null;
+  /** The case path two roles checked between this article and its root, written by align:build. */
+  verifiedPathId?: string | null;
 }
 
 export interface AlignMap {
@@ -316,6 +318,7 @@ function strand<T extends { chars: number }>(units: T[]): (T & { a: number; b: n
 /** Anchors of original articles whose result two roles checked: a root pair or a checked absence. */
 export function checkedAnchors(file: AlignFile, m: AlignMap, model: ScanModel | null | undefined): Set<string> {
   const out = new Set<string>();
+  for (const r of m.rows) if (r.verifiedPathId && checkOf(model, r.verifiedPathId)?.confirmed) out.add(r.anchor);
   for (const c of file.clauses) {
     if (c.verifiedPathId && checkOf(model, c.verifiedPathId)?.confirmed) out.add(c.from.anchor);
     if (c.result === "no_root" && checkOf(model, absencePathFor(model, c.from, m.searched))?.confirmed) out.add(c.from.anchor);

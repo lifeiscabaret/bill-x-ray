@@ -50,5 +50,83 @@
     "checkedAt": "2026-11-30",
     "confirm": { "by": "B", "at": "2026-11-30", "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309", "result": "matched" },
     "note": "The text in force from 2026-08-11. Later amendments 21467 and 21738 do not change 제18조. Both roles searched this page for 근로시간 and found none (the not_included path of 제34조)."
+  },
+  {
+    "recheckId": "kr-semi-rc-bill19",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-bill19" },
+    "sourceUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+    "anchor": "제19조(반도체클러스터의 지정)",
+    "excerpt": "① 산업통상자원부장관은 반도체산업의 혁신생태계를 조성하여 국내외 투자, 기술개발 및 설계ㆍ제조ㆍ공급ㆍ연구ㆍ판매 등이 촉진되도록 하기 위하여 반도체클러스터를 지정할 수 있다.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-12-02",
+    "confirm": { "by": "B", "at": "2026-12-02", "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p", "result": "matched" },
+    "note": "Pages 15 and 16 of the original bill in the viewer; the first sentence ends on the first line of page 16. Both roles copied the words, and role A sent a screen capture; the words are the same. The middle dot is written as ㆍ (U+318D), the character the viewer gives when its text is copied."
+  },
+  {
+    "recheckId": "kr-semi-rc-law11",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-law11" },
+    "sourceUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+    "anchor": "제11조(반도체클러스터의 지정)",
+    "excerpt": "① 산업통상부장관은 반도체산업의 혁신생태계를 조성하여 국내외 투자, 기술개발 및 설계ㆍ제조ㆍ공급ㆍ연구ㆍ판매 등이 촉진되도록 하기 위하여 반도체클러스터를 지정할 수 있다.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-12-02",
+    "confirm": { "by": "B", "at": "2026-12-02", "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309", "result": "matched" },
+    "note": "Both roles copied the first sentence of ① from the page, and role A sent a screen capture; the copies are the same. 제12조(반도체클러스터 지정의 변경 및 해제) is a different article and is not this row."
+  },
+  {
+    "recheckId": "kr-semi-rc-bill27",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-bill27" },
+    "sourceUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+    "anchor": "제27조(세제지원에 관한 특례)",
+    "excerpt": "국가 및 지방자치단체는 반도체산업의 경쟁력 강화를 지원하고 혁신생태계를 조성하기 위하여 반도체산업 관련 기업에 대하여 「조세특례제한법」, 「지방세특례제한법」 등 관련 세법에서 정하는 기준에 따라 조세의 감면 등 각종 세제에 대한 지원을 할 수 있다.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-12-02",
+    "confirm": { "by": "B", "at": "2026-12-02", "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p", "result": "matched" },
+    "note": "Page 21 of the original bill in the viewer. Both roles copied the article, which has one paragraph, and role A sent a screen capture; the copies are the same."
+  },
+  {
+    "recheckId": "kr-semi-rc-law31",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-law31" },
+    "sourceUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+    "anchor": "제31조(반도체산업 관련 기업에 대한 세제 지원)",
+    "excerpt": "국가 및 지방자치단체는 반도체산업의 경쟁력을 강화하고 혁신생태계를 조성하기 위하여 반도체산업 관련 기업에 대하여 「조세특례제한법」, 「지방세특례제한법」 등 관련 세법에서 정하는 기준에 따라 조세의 감면 등 각종 세제에 대한 지원을 할 수 있다.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-12-02",
+    "confirm": { "by": "B", "at": "2026-12-02", "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309", "result": "matched" },
+    "note": "Both roles copied the article, which has one paragraph; the words are the same. Role B's paste ended without the final full stop; role A's copy and screen capture show it, so the excerpt keeps it."
+  },
+  {
+    "recheckId": "kr-semi-rc-bill11",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-bill11" },
+    "sourceUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+    "anchor": "제11조(반도체산업 경쟁력 강화 및 공급망 안정화 특별회계의 설치)",
+    "excerpt": "① 정부는 반도체산업의 경쟁력 강화와 혁신성장, 공급망 안정화를 위한 특별회계를 설치ㆍ운용할 수 있다.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-12-02",
+    "confirm": { "by": "B", "at": "2026-12-02", "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p", "result": "matched" },
+    "note": "Page 12 of the original bill in the viewer. Both roles copied the first sentence of ①, and role A sent a screen capture; the words are the same. The middle dot is written as ㆍ (U+318D), the character the viewer gives when its text is copied."
+  },
+  {
+    "recheckId": "kr-semi-rc-law35",
+    "caseId": "kr-semiconductor-special-act",
+    "target": { "researchId": null, "evidenceId": "kr-semi-law35" },
+    "sourceUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+    "anchor": "제35조(반도체산업경쟁력강화특별회계의 설치ㆍ운용ㆍ관리)",
+    "excerpt": "① 반도체산업의 경쟁력 강화를 안정적으로 지원하기 위한 재원 확보와 관련 사업의 효율적 시행을 위하여 반도체산업경쟁력강화특별회계(이하 \"특별회계\"라 한다)를 설치한다.",
+    "result": "matched",
+    "checkedBy": "A",
+    "checkedAt": "2026-12-02",
+    "confirm": { "by": "B", "at": "2026-12-02", "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309", "result": "matched" },
+    "note": "Both roles copied the first sentence of ①, and role A sent a screen capture; the copies are the same. Role B also saw the addendum on the same page, which keeps the special account in force until 2036-12-31."
   }
 ]

@@ -100,6 +100,102 @@
         "confirmedAt": "2026-11-30",
         "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
       }
+    },
+    {
+      "evidenceId": "kr-semi-bill19",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제19조(반도체클러스터의 지정)",
+      "excerpt": "① 산업통상자원부장관은 반도체산업의 혁신생태계를 조성하여 국내외 투자, 기술개발 및 설계ㆍ제조ㆍ공급ㆍ연구ㆍ판매 등이 촉진되도록 하기 위하여 반도체클러스터를 지정할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-02",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-02",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law11",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제11조(반도체클러스터의 지정)",
+      "excerpt": "① 산업통상부장관은 반도체산업의 혁신생태계를 조성하여 국내외 투자, 기술개발 및 설계ㆍ제조ㆍ공급ㆍ연구ㆍ판매 등이 촉진되도록 하기 위하여 반도체클러스터를 지정할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-02",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-02",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill27",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제27조(세제지원에 관한 특례)",
+      "excerpt": "국가 및 지방자치단체는 반도체산업의 경쟁력 강화를 지원하고 혁신생태계를 조성하기 위하여 반도체산업 관련 기업에 대하여 「조세특례제한법」, 「지방세특례제한법」 등 관련 세법에서 정하는 기준에 따라 조세의 감면 등 각종 세제에 대한 지원을 할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-02",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-02",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law31",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제31조(반도체산업 관련 기업에 대한 세제 지원)",
+      "excerpt": "국가 및 지방자치단체는 반도체산업의 경쟁력을 강화하고 혁신생태계를 조성하기 위하여 반도체산업 관련 기업에 대하여 「조세특례제한법」, 「지방세특례제한법」 등 관련 세법에서 정하는 기준에 따라 조세의 감면 등 각종 세제에 대한 지원을 할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-02",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-02",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill11",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제11조(반도체산업 경쟁력 강화 및 공급망 안정화 특별회계의 설치)",
+      "excerpt": "① 정부는 반도체산업의 경쟁력 강화와 혁신성장, 공급망 안정화를 위한 특별회계를 설치ㆍ운용할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-02",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-02",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law35",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제35조(반도체산업경쟁력강화특별회계의 설치ㆍ운용ㆍ관리)",
+      "excerpt": "① 반도체산업의 경쟁력 강화를 안정적으로 지원하기 위한 재원 확보와 관련 사업의 효율적 시행을 위하여 반도체산업경쟁력강화특별회계(이하 \"특별회계\"라 한다)를 설치한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-02",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-02",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
     }
   ],
   "events": [
@@ -155,7 +251,34 @@
         "confirmedAt": "2026-11-30"
       },
       "note": "Not found in this final version. Role A also searched 근로기준법, with no result."
+    },
+    {
+      "pathId": "kr-semi-19-to-11",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill19" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law11" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill19", "kr-semi-law11"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제19조 of the original bill is 제11조 of the Act. The minister is 산업통상부장관 where the bill wrote 산업통상자원부장관, and the second sentence of ① also lets the minister designate a cluster directly."
+    },
+    {
+      "pathId": "kr-semi-27-to-31",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill27" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law31" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill27", "kr-semi-law31"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제27조 of the original bill is 제31조 of the Act, with one phrase reworded (경쟁력을 강화하고 where the bill wrote 경쟁력 강화를 지원하고)."
+    },
+    {
+      "pathId": "kr-semi-11-to-35",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill11" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law35" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill11", "kr-semi-law35"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제11조 of the original bill is 제35조 of the Act, which sets up the special account under the name 반도체산업경쟁력강화특별회계."
     }
   ],
-  "provenance": ["Two-role recheck of 2026-11-30 and 2026-12-01, recorded in data/verification/kr-semiconductor-special-act.json"]
+  "provenance": ["Two-role recheck of 2026-11-30, 2026-12-01 and 2026-12-02, recorded in data/verification/kr-semiconductor-special-act.json"]
 }

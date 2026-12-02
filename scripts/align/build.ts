@@ -27,7 +27,7 @@ const file = (caseId: string, tokens: string) => {
 const tokensOf = (caseId: string) => (caseId.startsWith("kr-") ? "ko-char" : "en-word");
 
 for (const t of expected.traces) file(t.caseId, tokensOf(t.caseId)).clauses.push(runTrace(t, sources, readCase(t.caseId)));
-for (const m of expected.maps) file(m.caseId, tokensOf(m.caseId)).maps.push(runMap(m, sources));
+for (const m of expected.maps) file(m.caseId, tokensOf(m.caseId)).maps.push(runMap(m, sources, readCase(m.caseId)));
 
 for (const [caseId, f] of byCase) {
   writeFileSync(join("data", "alignment", `${caseId}.json`), JSON.stringify(f, null, 1) + "\n");
