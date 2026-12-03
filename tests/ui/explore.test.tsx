@@ -36,6 +36,8 @@ describe("routes", () => {
       { page: "news", article: null, claim: null },
       { page: "try" },
       { page: "play" },
+      { page: "root", id: "kr15" },
+      { page: "root", id: null },
       { page: "cases" },
     ] as const)
       expect(parseRoute(hrefOf(r))).toEqual(r);
@@ -313,24 +315,37 @@ describe("instrument (#/play)", () => {
     expect(screen.getByRole("link", { name: t("explore.play.lab") }).getAttribute("href")).toBe("#/lab");
   });
 
-  it("opens on one Start button, then plays Art. 15 and lets every key be played", async () => {
+  it("opens on the keys with Start between them, stamps Art. 15, and returns to the keys", async () => {
     document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
     at("#/play");
     expect(screen.queryByRole("navigation", { name: t("explore.navLabel") })).toBeNull();
     const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
-    expect(keys()).toHaveLength(41);
-    expect(keys()[0]!.getAttribute("aria-disabled")).toBe("true");
+    // The first screen shows the keys as a picture; Start is the one thing to press.
+    expect(screen.queryAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(0);
+    expect(screen.getByText(t("explore.play.count", { n: 0, total: 41 }))).toBeTruthy();
 
     await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
     expect(await screen.findByText(t("explore.play.first", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
-    expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
-    expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
+    // The stamp names which side each number is on.
+    expect(document.querySelector(".stamp__top")?.textContent).toBe(`${t("explore.play.stampBill", { from: "Art. 15" })} → ${t("explore.play.stampLaw", { to: "Art. 18" })}`);
+    expect(screen.queryAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(0);
+    // On the English screen the official Korean of each edit waits under a KOR switch.
+    const kor = screen.getAllByRole("button", { name: t("explore.kor.button") });
+    expect(kor.length).toBeGreaterThanOrEqual(4);
+    expect(kor[0]!.getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(kor[0]!);
+    expect(kor[0]!.getAttribute("aria-expanded")).toBe("true");
 
     // Art. 15 names its edits in English above the chips, and links to the full trace.
     expect(screen.getByText(t("explore.play.mutationsSum", { n: 4 }))).toBeTruthy();
-    expect(screen.getByRole("link", { name: t("explore.play.open") }).getAttribute("href")).toBe("#/trace/kr15");
+    expect(screen.getAllByRole("link", { name: t("explore.play.open") })[0]!.getAttribute("href")).toBe("#/root/kr15");
     expect(t("explore.play.open")).not.toMatch(/film/i);
 
+    // After the stamp the keys open, and Start is gone.
+    await userEvent.click(screen.getByRole("button", { name: t("explore.play.back") }));
+    expect(keys()).toHaveLength(41);
+    expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
+    expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
     await userEvent.click(keys()[33]!);
     expect(await screen.findByText(t("explore.play.none", { anchor: "Art. 34" }))).toBeTruthy();
     expect(screen.getByText(t("explore.play.count", { n: 2, total: 41 }))).toBeTruthy();
@@ -341,7 +356,7 @@ describe("instrument (#/play)", () => {
     document.documentElement.dataset.motion = "reduce";
     const { container } = at("#/play");
     await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
-    await screen.findByText(t("explore.play.first", { from: "Art. 15", to: "Art. 18" }));
+    await userEvent.click(await screen.findByRole("button", { name: t("explore.play.back") }));
     const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
     const status = () => container.querySelector(".play__status")?.textContent;
     for (const [i, to] of [[18, "Art. 11"], [26, "Art. 31"], [10, "Art. 35"]] as const) {
@@ -352,5 +367,62 @@ describe("instrument (#/play)", () => {
     await userEvent.click(keys()[34]!);
     await waitFor(() => expect(container.querySelector(".play__caption")?.textContent).toContain("Art. 35 → Art. 20"));
     expect(status()).not.toBe(t("explore.status.checked"));
+  });
+});
+
+describe("root finder (#/root)", () => {
+  it("sets Art. 15 against Art. 18 syllable by syllable, with the two roles' stamps", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at("#/root/kr15");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t("explore.root.headFound", { from: "Art. 15", to: "Art. 18" }));
+    // 44 articles in the strip, the 18th lit.
+    const boxes = container.querySelectorAll(".rscan__box");
+    expect(boxes).toHaveLength(44);
+    expect(container.querySelector(".rscan__box.is-hit")?.textContent).toBe("18");
+    // One screen first: the counts and who checked it; the syllables wait behind one button.
+    expect([...container.querySelectorAll(".rfact__n")].map((n) => n.textContent)).toEqual(["6", "4"]);
+    expect(container.querySelector(".rfact--who .play__status")?.textContent).toBe(t("explore.status.checked"));
+    expect(container.querySelector(".aln")).toBeNull();
+    const more = screen.getByRole("button", { name: new RegExp(t("explore.root.openFound")) });
+    await userEvent.click(more);
+    expect(screen.getByRole("dialog", { name: t("explore.root.detailFound", { from: "Art. 15", to: "Art. 18" }) })).toBeTruthy();
+    // Counts only: 6 same stretches, 4 changed, each changed stretch numbered once.
+    expect(screen.getByText(t("explore.root.alnSame", { n: 6 }))).toBeTruthy();
+    expect(screen.getByText(t("explore.root.alnSub", { n: 4 }))).toBeTruthy();
+    expect([...container.querySelectorAll(".aln__n")].map((n) => n.textContent)).toEqual(["1", "2", "3", "4"]);
+    // Every syllable of both official texts is in the alignment, in order.
+    const c = ALIGNMENTS.find((a) => a.caseId === "kr-semiconductor-special-act")!.clauses.find((x) => x.from.anchor === "제15조" && x.result === "root_found")!;
+    const strip = (s: string) => s.replace(/\s/g, "");
+    const side = (cls: string) => strip([...container.querySelectorAll(cls)].map((n) => n.textContent).join("").replace(/–/g, ""));
+    expect(side(".aln__b")).toBe(strip(c.segments.map((s) => s[1]).join("")));
+    expect(side(".aln__l")).toBe(strip(c.segments.map((s) => (s[0] === "same" ? s[1] : s[2])).join("")));
+    // Two stamps, and Confirmed only because both roles checked.
+    expect(container.querySelectorAll(".rstamp__mark")).toHaveLength(2);
+    expect(container.querySelector(".rrec .play__status")?.textContent).toBe(t("explore.status.checked"));
+    // The Seoul Economic Daily sentence is a Proposal, under 200 characters.
+    const quote = container.querySelector(".rnews__quote")?.textContent ?? "";
+    expect(quote.length).toBeGreaterThan(0);
+    expect(quote.length).toBeLessThanOrEqual(200);
+    expect(screen.getByText(t("explore.root.proposal"))).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/%|similar|score\b|deleted/i);
+    // Escape closes the sheet and hands focus back to the button.
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: new RegExp(t("explore.root.openFound")) }));
+  });
+
+  it("shows Art. 34 as not found in this final version, with the search both roles ran", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at("#/root/kr34");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t("explore.root.headNone", { from: "Art. 34" }));
+    expect(container.querySelector(".rscan__box.is-hit")).toBeNull();
+    expect(screen.getByText(t("explore.play.noMatch", { n: 44 }))).toBeTruthy();
+    expect(container.querySelector(".rfact__terms")?.textContent).toContain("근로시간");
+    expect(container.querySelector(".rfact__n--none")?.textContent).toBe("0");
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(t("explore.root.openNone")) }));
+    expect(container.querySelector(".rsearch__field")?.textContent).toContain("근로시간");
+    expect(container.querySelector(".rsearch__n b")?.textContent).toBe("0");
+    expect(container.querySelector(".rrec .play__status")?.textContent).toBe(t("explore.status.checked"));
+    expect(document.body.textContent).not.toMatch(/deleted|removed|dropped/i);
   });
 });

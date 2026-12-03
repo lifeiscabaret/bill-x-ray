@@ -12,6 +12,7 @@ import { NewsPage } from "./NewsPage";
 import { hrefOf, PAGES, parseRoute, type Page, type Route, useHash } from "./router";
 import { TracePage } from "./TracePage";
 import { PlayPage } from "./PlayPage";
+import { RootPage } from "./RootPage";
 import { showsTranslations } from "./translations";
 import { TryPage } from "./TryPage";
 import "./explore.css";
@@ -23,6 +24,7 @@ const NAV_ROUTE: Record<Page, Route> = {
   genome: { page: "genome", anchor: null },
   try: { page: "try" },
   play: { page: "play" },
+  root: { page: "root", id: null },
   cases: { page: "cases" },
 };
 
@@ -53,6 +55,13 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
     return (
       <div className="explore explore--play">
         <PlayPage modelOf={modelOf} />
+      </div>
+    );
+  // The root finder in the print-shop look (2026-12-03 redesign) has its own header too.
+  if (route.page === "root")
+    return (
+      <div className="explore explore--root">
+        <RootPage modelOf={modelOf} id={route.id} />
       </div>
     );
 

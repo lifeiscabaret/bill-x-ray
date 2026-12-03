@@ -11,6 +11,7 @@ export type Route =
   | { page: "news"; article: string | null; claim: number | null }
   | { page: "try" }
   | { page: "play" }
+  | { page: "root"; id: string | null }
   | { page: "cases" };
 
 export type Page = Route["page"];
@@ -46,6 +47,8 @@ export function parseRoute(hash: string): Route {
     }
     case "try":
       return { page: "try" };
+    case "root":
+      return { page: "root", id: decode(a) };
     case "lab":
       return { page: "home" };
     case "cases":
@@ -69,6 +72,8 @@ export function hrefOf(r: Route): string {
       return "#/try";
     case "play":
       return "#/play";
+    case "root":
+      return r.id ? `#/root/${encodeURIComponent(r.id)}` : "#/root";
     case "cases":
       return "#/cases";
   }

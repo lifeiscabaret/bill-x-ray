@@ -138,16 +138,17 @@ describe("the English screen", () => {
     document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
     const { container } = at("#/play");
     await userEvent.click(screen.getByRole("button", { name: "Start" }));
-    await screen.findByText(/^Art\. 15 → Art\. 18\./);
+    await screen.findByText(/^Art\. 15 of the bill is Art\. 18 of the final law\./);
     expect(unmarked(container)).toEqual([]);
-    expect(container.querySelector(".play__title")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
-    // Each mutation chip keeps the aligned words in Korean and gives their English under them.
-    const chips = [...container.querySelectorAll(".play__mutations li")];
+    expect(container.querySelector(".hero__sub")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
+    // Each edit reads in English, with the aligned official Korean kept under its KOR switch.
+    const chips = [...container.querySelectorAll(".ed li")];
     expect(chips.length).toBeGreaterThan(0);
     for (const chip of chips) {
-      const [from, to] = [...chip.querySelectorAll(".play__mut-ko [lang='ko']")].map((n) => n.textContent ?? "");
-      expect(chip.querySelector(".play__mut-en")?.textContent).toBe(`${t("panel.translation")} ${translationOf(from)} → ${translationOf(to)}`);
+      const [from, to] = [...chip.querySelectorAll(".kor__text .ed__ko [lang='ko']")].map((n) => n.textContent ?? "");
+      expect(chip.querySelector(".ed__en")?.textContent).toBe(`${translationOf(from)} → ${translationOf(to)}`);
     }
+    await userEvent.click(screen.getByRole("button", { name: "Now press every article →" }));
     await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 34 / })[0]!);
     await screen.findByText(/^Art\. 34\. Not found/);
     expect(unmarked(container)).toEqual([]);
