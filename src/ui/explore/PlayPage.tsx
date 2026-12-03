@@ -67,8 +67,9 @@ function MutationChip({ from, to }: { from: string; to: string }) {
         <del lang={from ? "ko" : undefined}>{from || nothing}</del> <span aria-hidden="true">→</span> <ins lang={to ? "ko" : undefined}>{to || nothing}</ins>
       </span>
       {enFrom && enTo ? (
-        <span className="play__mut-en" title={`${enFrom} → ${enTo}`}>
-          <span className="play__mut-label">{t("panel.translation")}</span> {enFrom} <span aria-hidden="true">→</span> {enTo}
+        <span className="play__mut-en">
+          <span className="play__mut-label">{t("panel.translation")}</span> <span className="play__mut-from">{enFrom}</span> <span aria-hidden="true">→</span>{" "}
+          <span className="play__mut-to">{enTo}</span>
         </span>
       ) : null}
     </>

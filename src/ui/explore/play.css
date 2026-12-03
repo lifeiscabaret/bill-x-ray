@@ -94,11 +94,16 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
 }
 .play__mutations li { max-width: 100%; min-width: 0; box-sizing: border-box; }
 .play__mut-ko, .play__mut-en { display: block; }
-/* One line of English under the Korean; the full English is on hover and under the film's track. */
-.play__mut-en { margin-top: 1px; font-size: 0.82em; color: rgba(214, 228, 240, 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
-.play__mut-label { font-size: 0.85em; font-weight: 800; letter-spacing: 0.04em; color: rgba(214, 228, 240, 0.55); margin-right: 4px; }
+/* The official Korean stays first, small, as the record (D-035); the English under it is the line
+   a reader reads, in full. On the Korean screen there is no English and the Korean is the line. */
+.play__mut-ko { font-size: 0.8em; opacity: 0.72; }
+.play__mut-en { margin-top: 2px; font-size: 1.04em; line-height: 1.35; color: #fff; }
+.play__mut-label { font-size: 0.68em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(214, 228, 240, 0.55); margin-right: 6px; vertical-align: 1px; }
+.play__mut-from { color: #ffc4c4; }
+.play__mut-to { color: #b8f5d2; }
 .play__mutations del { color: #ffb0b0; text-decoration: line-through; text-decoration-color: rgba(255, 143, 143, 0.7); }
 .play__mutations ins { color: #8ef0b8; text-decoration: underline; text-decoration-color: rgba(87, 227, 155, 0.6); text-underline-offset: 3px; }
+.play__mutations li:not(:has(.play__mut-en)) .play__mut-ko { font-size: 1em; opacity: 1; }
 @keyframes play-mut { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0.0; } }
 .play.is-done .play__mutations li { animation-name: play-mut-stay; }
 @keyframes play-mut-stay { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
