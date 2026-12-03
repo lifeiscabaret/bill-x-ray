@@ -83,6 +83,7 @@ body.is-playing:has(.play) .language-toggle { top: 16px; right: clamp(16px, 4vw,
 @keyframes play-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 
 /* Mutation flash: the words that changed, beside the ribbon */
+.play__mutsum { margin: 0; color: #93aab8; font: 700 12px/1.3 ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; animation: play-pop 0.35s ease-out both; }
 .play__mutations {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center;
   pointer-events: none; max-width: min(980px, 100%); min-width: 0;

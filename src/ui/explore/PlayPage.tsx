@@ -191,7 +191,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   return (
     <div className={`play${started ? " is-started" : ""}${play ? ` is-${play.phase}` : ""}`}>
       <header className="play__top">
-        <a className="play__brand" href={hrefOf({ page: "home" })}>
+        <a className="play__brand" href={hrefOf({ page: "play" })}>
           {t("explore.brand")} <span>{t("explore.play.by")}</span>
         </a>
         <a className="play__lab" href={hrefOf({ page: "home" })}>
@@ -202,6 +202,9 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
       <section className="play__readout" aria-live="polite">
         <h1 className="play__headline">{t("explore.headline")}</h1>
         {play ? <Caption key={`${play.side}:${play.anchor}:${play.phase === "done"}`} g={g} play={play} /> : <p className="play__caption play__caption--wait">{t("explore.play.hint")}</p>}
+        {mutations.length && (play?.phase === "land" || play?.phase === "done") ? (
+          <p className="play__mutsum">{t("explore.play.mutationsSum", { n: mutations.length })}</p>
+        ) : null}
         {mutations.length && (play?.phase === "land" || play?.phase === "done") ? (
           <ul className="play__mutations" aria-label={t("explore.play.mutationsLabel")}>
             {mutations.map((m, i) => (

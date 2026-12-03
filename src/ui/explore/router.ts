@@ -1,6 +1,7 @@
 // Feature routes in the address hash (#/genome/제15조, #/trace/kr34, #/news/…). A hash keeps every
 // route on the one index.html the static host serves, so a link to any screen works without a
 // server rewrite rule. The earlier tab hashes (#news, #map, #cases) still open their screens.
+// The bare address opens the instrument (#/play), the front door; the dashboard is #/lab.
 import { useSyncExternalStore } from "react";
 
 export type Route =
@@ -13,7 +14,7 @@ export type Route =
   | { page: "cases" };
 
 export type Page = Route["page"];
-export const PAGES: Page[] = ["home", "trace", "news", "genome", "try", "cases"];
+export const PAGES: Page[] = ["play", "home", "trace", "news", "genome", "try", "cases"];
 
 const LEGACY: Record<string, Route> = {
   news: { page: "news", article: null, claim: null },
@@ -45,19 +46,19 @@ export function parseRoute(hash: string): Route {
     }
     case "try":
       return { page: "try" };
-    case "play":
-      return { page: "play" };
+    case "lab":
+      return { page: "home" };
     case "cases":
       return { page: "cases" };
     default:
-      return { page: "home" };
+      return { page: "play" };
   }
 }
 
 export function hrefOf(r: Route): string {
   switch (r.page) {
     case "home":
-      return "#/";
+      return "#/lab";
     case "genome":
       return r.anchor ? `#/genome/${encodeURIComponent(r.anchor)}` : "#/genome";
     case "trace":
