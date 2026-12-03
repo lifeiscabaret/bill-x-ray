@@ -1,67 +1,74 @@
-// The instrument (#/play), 2026-12-03 redesign, third pass. One question and one Start button.
-// Start reads the first clause the way a lab reads a sample: a few lines of what it is doing, then
-// one answer stamped on the page. Everything else waits below, one section at a time: the words
-// that changed, every article of the bill as a key (the original bill as a row of peaks under the
-// 44 articles of the final law; pressing one plays where its words went), who checked it, and
-// where to look closer. Counts only, never a score (D-012); Confirmed only where two roles checked
-// (D-027). On the English screen the official Korean sits under a KOR switch.
+// The instrument (#/play), 2026-12-03 fourth pass. The board is the front door: the 41 articles of
+// the original bill as peaks under the 44 articles of the final law, both drawn at once and both
+// pressable. There is no demo to sit through: point at a peak and its thread comes alive, press it
+// and the article opens on a specimen card where the rubber stamp, the verdict, the word-by-word
+// edits and the official text belong to that article alone. What the reader has opened stays for
+// the session (sessionStorage), so a trip to the Lab and back returns to the same board, not to a
+// fresh cover. Counts only, never a score (D-012); Confirmed only where two roles checked (D-027).
+// On the English screen the official Korean sits under a KOR switch.
 import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
-import { ALIGNMENTS, type FromBand, type Genome, mainGenome, mutationOf, passesOf, TRACES, traceFor } from "./data";
+import { ALIGNMENTS, type FromBand, type Genome, mainGenome, mutationOf, sourceUrlOf, traceFor } from "./data";
 import { Kor } from "./Kor";
 import { Logo } from "./Logo";
 import { artName } from "./names";
-import { Record, ROOT_IDS } from "./RootPage";
+import { ROOT_IDS } from "./RootPage";
 import { hrefOf } from "./router";
 import { nameOf, showsTranslations, translationOf } from "./translations";
+import { Translation } from "./Translated";
 import "./play.css";
 
 const W = 1000;
-const H = 350;
-const LAW = [6, 42] as const;
-const BASE = 312;
-const PEAK_MIN = 26;
-const PEAK_MAX = 168;
-const FIRST = "제15조";
-const PHRASE_MS = 850;
+/** The label gutter at the left of the board. */
+const X0 = 62;
+/** Full-height board, and a shorter one for a phone held sideways. */
+interface Board {
+  H: number;
+  LAW: readonly [number, number];
+  BASE: number;
+  MIN: number;
+  MAX: number;
+}
+const BOARD: Board = { H: 500, LAW: [76, 118], BASE: 446, MIN: 30, MAX: 270 };
+const SHORT_BOARD: Board = { H: 300, LAW: [38, 70], BASE: 268, MIN: 18, MAX: 148 };
 
-const motionFull = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, motionFull() ? ms : 0));
-const secNo = (n: number) => String(n).padStart(2, "0");
 const numOf = (anchor: string) => anchor.replace(/^제/, "").replace(/조$/, "");
+
+export type Pick = { side: "from" | "to"; anchor: string };
 
 /** Peaks grow with the square root of the article's length, so the longest (1,438 characters)
  *  does not flatten the shortest, and never fall below a pressable height. */
-export function peakLayout(bands: FromBand[]): { anchor: string; x: number; h: number; w: number }[] {
+export function peakLayout(bands: FromBand[], board: Board = BOARD): { anchor: string; x: number; h: number; w: number }[] {
   const w = W / Math.max(bands.length, 1);
   const top = Math.sqrt(Math.max(...bands.map((b) => b.chars), 1));
-  return bands.map((b, i) => ({ anchor: b.anchor, x: (i + 0.5) * w, w, h: PEAK_MIN + (PEAK_MAX - PEAK_MIN) * (Math.sqrt(Math.max(b.chars, 1)) / top) }));
+  return bands.map((b, i) => ({ anchor: b.anchor, x: (i + 0.5) * w, w, h: board.MIN + (board.MAX - board.MIN) * (Math.sqrt(Math.max(b.chars, 1)) / top) }));
 }
 
 /** A smooth bell, as a sequencer draws one base. */
-function peakPath(x: number, h: number, w: number): string {
+function peakPath(x: number, h: number, w: number, base: number): string {
   const half = w * 0.92;
   const sigma = w * 0.27;
   const pts: string[] = [];
   for (let i = 0; i <= 28; i++) {
     const dx = -half + (2 * half * i) / 28;
-    pts.push(`${(x + dx).toFixed(2)},${(BASE - h * Math.exp(-(dx * dx) / (2 * sigma * sigma))).toFixed(2)}`);
+    pts.push(`${(x + dx).toFixed(2)},${(base - h * Math.exp(-(dx * dx) / (2 * sigma * sigma))).toFixed(2)}`);
   }
   return `M${pts.join(" L")} Z`;
-}
-
-type Phase = "idle" | "rise" | "scan" | "land" | "done";
-interface Play {
-  side: "from" | "to";
-  anchor: string;
-  phase: Phase;
 }
 
 /** The changed stretches of a traced clause (only traced clauses have them). */
 function mutationsOf(caseId: string, anchor: string): { from: string; to: string }[] {
   const c = ALIGNMENTS.find((x) => x.caseId === caseId)?.clauses.find((x) => x.from.anchor === anchor && x.result === "root_found");
   return (c?.segments ?? []).filter((s) => mutationOf(s) !== null).map((s) => ({ from: s[1].trim(), to: (s[0] === "changed" ? s[2] : s[1]).trim() }));
+}
+
+/** The official row the case holds for an article of one version, and the page it came from. */
+function recordOf(model: ScanModel | null, ref: Genome["from"], anchor: string): { excerpt: string; url: string | null } {
+  const rows = model?.case.evidence.filter((e) => e.documentId === ref.documentId && e.versionId === ref.versionId) ?? [];
+  const starts = (a: string) => a === anchor || (a.startsWith(anchor) && !/^[0-9의]/.test(a.slice(anchor.length)));
+  const row = rows.find((e) => starts(e.anchor));
+  return { excerpt: row?.excerpt ?? "", url: sourceUrlOf(model, ref) };
 }
 
 /**
@@ -105,16 +112,27 @@ function Title({ of, className = "play__title" }: { of: string; className?: stri
 }
 
 /** The two article numbers, printed large. Decoration for the eye; the caption carries the words. */
-function BigPair({ g, play }: { g: Genome; play: Play }) {
-  if (play.side === "to") {
+function BigPair({ g, pick }: { g: Genome; pick: Pick }) {
+  if (pick.side === "to") {
+    const to = g.toBands.find((x) => x.anchor === pick.anchor)!;
+    const src = to.fate === "linked" ? g.fromBands.find((x) => x.to === to.anchor) : undefined;
+    if (!src) {
+      return (
+        <p className="play__big" aria-hidden="true">
+          <span className="play__op play__op--new">+</span>
+          <span className="play__num play__num--law">{numOf(pick.anchor)}</span>
+        </p>
+      );
+    }
     return (
       <p className="play__big" aria-hidden="true">
-        <span className="play__op play__op--new">+</span>
-        <span className="play__num play__num--law">{numOf(play.anchor)}</span>
+        <span className="play__num play__num--bill">{numOf(src.anchor)}</span>
+        <span className={`play__op play__op--${src.fate}`}>{src.fate === "kept" ? "=" : "→"}</span>
+        <span className="play__num play__num--law">{numOf(to.anchor)}</span>
       </p>
     );
   }
-  const b = g.fromBands.find((x) => x.anchor === play.anchor)!;
+  const b = g.fromBands.find((x) => x.anchor === pick.anchor)!;
   return (
     <p className="play__big" aria-hidden="true">
       <span className="play__num play__num--bill">{numOf(b.anchor)}</span>
@@ -130,149 +148,16 @@ function BigPair({ g, play }: { g: Genome; play: Play }) {
   );
 }
 
-const MONO = '500 12px "BX Mono", ui-monospace, Menlo, monospace';
-const NOISE = "abcdefghijklmnopqrstuvwxyz0123456789ACGT";
-/** Where the reading locks: the share of the reading spent searching before the answer is found. */
-const LOCK = 0.5;
-const INK = "rgb(63,65,82)";
-const SKY = "rgb(5,150,105)";
-const GREEN = "rgb(16,185,129)";
-
-interface Cell {
-  x: number;
-  y: number;
-  /** Distance from the readout, on an ellipse a little wider than tall. */
-  d: number;
-  seed: number;
-  ch: string;
-  next: number;
-  /** Until when this cell glows as a probe of the search, and in which colour. */
-  probe: number;
-}
-
 /**
- * While the first clause is read: a grid of machine letters spreads outward from the readout and
- * flickers, a few cells light up as the search probes them, and when the answer is found the cells
- * around the readout settle green. Decoration only; it is never drawn when motion is reduced, and
- * the readout above it carries the words.
+ * The verdict for one article, as a rubber stamp: a double ring, the two article numbers round the
+ * top, the status round the bottom, and the verdict on a band across the middle. The ink filter
+ * roughens the edges and leaves a few dry spots, as a real stamp does. Confirmed is pressed in red
+ * with a solid inner ring; Engine candidate in graphite with a dashed one, so the eye can tell
+ * what a person checked from what the engine proposed.
  */
-function DataField({ ms, at }: { ms: number; at: () => { x: number; y: number } }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const cv = ref.current;
-    const ctx = cv?.getContext?.("2d");
-    if (!cv || !ctx) return;
-    const hash = (n: number) => {
-      const s = Math.sin(n * 12.9898) * 43758.5453;
-      return s - Math.floor(s);
-    };
-    const CW = 13;
-    const CH = 20;
-    let cells: Cell[] = [];
-    let far = 1;
-    const layout = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.round(innerWidth * dpr);
-      cv.height = Math.round(innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const c0 = at();
-      const cols = Math.ceil(innerWidth / CW);
-      const rows = Math.ceil(innerHeight / CH);
-      cells = [];
-      far = 1;
-      for (let r = 0; r < rows; r++) {
-        for (let q = 0; q < cols; q++) {
-          const x = q * CW + CW / 2;
-          const y = r * CH + CH / 2;
-          const dx = x - c0.x;
-          const dy = y - c0.y;
-          // Keep the readout and its phrase clear.
-          if (Math.abs(dx) < 300 && dy > -110 && dy < 130) continue;
-          const d = Math.hypot(dx, dy / 0.7);
-          const seed = hash(r * 977 + q * 13 + 1);
-          // Sparser toward the edges, and in slow drifting bands, so it reads as data, not a texture.
-          const band = 0.5 + 0.5 * Math.sin(q * 0.21 + r * 0.05);
-          if (seed > 0.18 + 0.42 * band) continue;
-          far = Math.max(far, d);
-          cells.push({ x, y, d, seed, ch: NOISE[Math.floor(seed * 997) % NOISE.length]!, next: 0, probe: 0 });
-        }
-      }
-    };
-    layout();
-    window.addEventListener("resize", layout);
-    if (document.fonts?.load) void document.fonts.load(MONO);
-    const t0 = performance.now();
-    let raf = 0;
-    const draw = (now: number) => {
-      const p = Math.min((now - t0) / ms, 1);
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      ctx.font = MONO;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const front = Math.min(p / 0.3, 1) * far;
-      const settle = p < LOCK ? 0 : Math.min((p - LOCK) / 0.08, 1);
-      const out = p > 0.84 ? 1 - (p - 0.84) / 0.16 : 1;
-      for (const c of cells) {
-        if (c.d > front) continue;
-        if (now > c.next) {
-          c.ch = NOISE[Math.floor(Math.random() * NOISE.length)]!;
-          c.next = now + 50 + Math.random() * (p < LOCK ? 260 : 1400);
-          if (p < LOCK && Math.random() < 0.012) c.probe = now + 260 + Math.random() * 240;
-        }
-        const edge = Math.max(0, 1 - (front - c.d) / 90);
-        let alpha = (0.1 + 0.14 * c.seed) * (1 - (c.d / far) * 0.55);
-        let ink = INK;
-        if (c.probe > now) {
-          ink = SKY;
-          alpha = 0.85;
-        } else if (edge > 0.05) {
-          ink = SKY;
-          alpha += 0.5 * edge;
-        }
-        if (settle > 0) {
-          if (c.d < 360) {
-            ink = GREEN;
-            alpha = (0.25 + 0.5 * (1 - c.d / 360)) * settle + alpha * (1 - settle);
-          } else alpha *= 1 - settle * 0.6;
-        }
-        ctx.globalAlpha = Math.min(alpha, 1) * out;
-        ctx.fillStyle = ink;
-        ctx.fillText(c.ch, c.x, c.y);
-      }
-      if (p < 1) raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", layout);
-    };
-    // Runs once per reading.
-  }, []);
-  return <canvas className="play__field" ref={ref} aria-hidden="true" />;
-}
-
-/** The article numbers the reading runs through, two digits, until it locks on the answer. */
-function Counter({ total, hit, locked }: { total: number; hit: number; locked: boolean }) {
-  const [n, setN] = useState(1);
-  useEffect(() => {
-    if (locked || !motionFull()) return;
-    const id = window.setInterval(() => setN((x) => (x % total) + 1), 34);
-    return () => window.clearInterval(id);
-  }, [locked, total]);
-  return <span className={`hero__try${locked ? " is-hit" : ""}`}>{String(locked ? hit : n).padStart(2, "0")}</span>;
-}
-
-/**
- * The answer for the first clause, as a rubber stamp: a double ring, the two article numbers
- * round the top, the status round the bottom, and the verdict on a band across the middle. The
- * ink filter roughens the edges and leaves a few dry spots, as a real stamp does. Confirmed has a
- * solid inner ring; Engine candidate a dashed one.
- */
-function Stamp({ g }: { g: Genome }) {
-  const b = g.fromBands.find((x) => x.anchor === FIRST)!;
-  const status = t(b.checked ? "explore.status.checked" : "explore.status.candidate");
+function Stamp({ top, status, word, checked }: { top: string; status: string; word: string; checked: boolean }) {
   return (
-    <div className={`stamp${b.checked ? " is-checked" : " is-candidate"}`} aria-hidden="true">
+    <div className={`stamp${checked ? " is-checked" : " is-candidate"}`} aria-hidden="true">
       <svg className="stamp__svg" viewBox="0 0 260 260">
         <defs>
           <filter id="bx-stamp-ink" x="-6%" y="-6%" width="112%" height="112%">
@@ -291,7 +176,7 @@ function Stamp({ g }: { g: Genome }) {
           <circle className="stamp__ring stamp__ring--inner" cx="130" cy="130" r="80" />
           <text className="stamp__arc stamp__top">
             <textPath href="#bx-stamp-top" startOffset="50%" textAnchor="middle">
-              {t("explore.play.stampBill", { from: artName(b.anchor) })} → {t("explore.play.stampLaw", { to: artName(b.to) })}
+              {top}
             </textPath>
           </text>
           <text className="stamp__arc stamp__bottom">
@@ -303,7 +188,7 @@ function Stamp({ g }: { g: Genome }) {
           <text className="stamp__star" x="232" y="136" textAnchor="middle">★</text>
           <rect className="stamp__band" x="42" y="107" width="176" height="46" />
           <text className="stamp__word" x="130" y="142" textAnchor="middle">
-            {t("explore.play.stampMoved")}
+            {word}
           </text>
         </g>
       </svg>
@@ -311,162 +196,279 @@ function Stamp({ g }: { g: Genome }) {
   );
 }
 
-function Result({ g, play }: { g: Genome; play: Play }) {
-  if (play.phase !== "done") return <p className="play__caption play__caption--wait">{t("explore.play.reading")}</p>;
-  if (play.side === "to") {
-    const b = g.toBands.find((x) => x.anchor === play.anchor)!;
-    return (
-      <div className="play__result">
-        <BigPair g={g} play={play} />
-        <div className="play__said">
-          <p className="play__caption">
-            <strong>{t("explore.play.only", { anchor: artName(b.anchor) })}</strong> <Title of={b.title} />
-          </p>
-        </div>
-      </div>
-    );
+const STORE_KEY = "billxray.play.v2";
+
+interface Saved {
+  read: string[];
+  last: Pick | null;
+}
+
+function loadSaved(): Saved {
+  try {
+    const raw = typeof window === "undefined" ? null : window.sessionStorage.getItem(STORE_KEY);
+    const saved = raw ? (JSON.parse(raw) as Partial<Saved>) : null;
+    const read = Array.isArray(saved?.read) ? saved.read.filter((s): s is string => typeof s === "string") : [];
+    const p = saved?.last;
+    const last = p && (p.side === "from" || p.side === "to") && typeof p.anchor === "string" ? p : null;
+    return { read, last };
+  } catch {
+    return { read: [], last: null };
   }
-  const b = g.fromBands.find((x) => x.anchor === play.anchor)!;
-  const to = b.to ? g.toBands.find((x) => x.anchor === b.to) : null;
-  const trace = traceFor(g.caseId, b.anchor);
-  const line =
-    b.fate === "none"
-      ? t("explore.play.none", { anchor: artName(b.anchor) })
-      : b.fate === "kept"
-        ? t("explore.play.kept", { anchor: artName(b.anchor) })
-        : b.anchor === FIRST
-          ? t("explore.play.first", { from: artName(b.anchor), to: artName(b.to) })
-          : t("explore.play.moved", { from: artName(b.anchor), to: artName(b.to) });
+}
+
+/** A phone held sideways gets the same board, drawn shorter. */
+function useShortBoard(): boolean {
+  const query = "(max-height: 560px)";
+  const [short, setShort] = useState(() => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(query).matches : false));
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia(query);
+    const onChange = () => setShort(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return short;
+}
+
+/** The specimen card: one article, its stamp, its words, and where to look closer. */
+function Detail({
+  g,
+  pick,
+  model,
+  onClose,
+  onStep,
+  closeRef,
+}: {
+  g: Genome;
+  pick: Pick;
+  model: ScanModel | null;
+  onClose: () => void;
+  onStep: (by: -1 | 1) => void;
+  closeRef: React.RefObject<HTMLButtonElement | null>;
+}) {
+  const fromBand = pick.side === "from" ? g.fromBands.find((x) => x.anchor === pick.anchor) : undefined;
+  const toBand = pick.side === "to" ? g.toBands.find((x) => x.anchor === pick.anchor) : undefined;
+  const band = fromBand ?? toBand;
+  if (!band) return null;
+  const ref = pick.side === "from" ? g.from : g.to;
+  const source = toBand?.fate === "linked" ? g.fromBands.find((x) => x.to === toBand.anchor) : undefined;
+  const pair = fromBand ?? source;
+  const checked = !!pair?.checked;
+  const status = t(checked ? "explore.status.checked" : "explore.status.candidate");
+  const to = fromBand?.to ? g.toBands.find((x) => x.anchor === fromBand.to) : undefined;
+  const title = to?.title ?? (toBand?.title || fromBand?.title || "");
+  const mutations = pair ? mutationsOf(g.caseId, pair.anchor) : [];
+  const { excerpt, url } = recordOf(model, ref, band.anchor);
+  const trace = pair ? traceFor(g.caseId, pair.anchor) : null;
+  const line = pair
+    ? pair.fate === "none"
+      ? t("explore.play.none", { anchor: artName(pair.anchor) })
+      : pair.fate === "kept"
+        ? t("explore.play.kept", { anchor: artName(pair.anchor) })
+        : t("explore.play.moved", { from: artName(pair.anchor), to: artName(pair.to) })
+    : t("explore.play.only", { anchor: artName(pick.anchor) });
+  const word = !pair ? t("explore.play.stampNew") : pair.fate === "none" ? t("explore.play.stampNone") : pair.fate === "kept" ? t("explore.play.stampSame") : t("explore.play.stampMoved");
+  const top = pair
+    ? pair.fate === "none"
+      ? t("explore.play.stampBill", { from: artName(pair.anchor) })
+      : `${t("explore.play.stampBill", { from: artName(pair.anchor) })} → ${t("explore.play.stampLaw", { to: artName(pair.to) })}`
+    : t("explore.play.stampLaw", { to: artName(toBand!.anchor) });
   return (
-    <div className="play__result">
-      <BigPair g={g} play={play} />
-      <div className="play__said">
-        <p className="play__caption">
-          <strong>{line}</strong> <Title of={to?.title ?? b.title} />
+    <div className="pdetail" role="dialog" aria-modal="true" aria-labelledby="pdetail-title" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <aside className="pdetail__panel">
+        <header className="pdetail__top">
+          <p className="pdetail__kicker">{pick.side === "from" ? t("explore.play.stampBill", { from: artName(pick.anchor) }) : t("explore.play.stampLaw", { to: artName(pick.anchor) })}</p>
+          <button type="button" className="pdetail__close" ref={closeRef} onClick={onClose} aria-label={t("explore.play.close")}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+
+        <div className="pdetail__hero">
+          <BigPair g={g} pick={pick} />
+          <div className="pdetail__stamp">
+            <Stamp top={top} status={status} word={word} checked={checked} />
+          </div>
+        </div>
+
+        <h2 className="pdetail__line" id="pdetail-title">
+          {line}
+        </h2>
+        {title ? <Title of={title} className="pdetail__title" /> : null}
+
+        <p className={`play__status play__status--${checked ? "checked" : "candidate"} pdetail__status`}>
+          <span className="play__seal" aria-hidden="true" />
+          {status}
         </p>
-        <div className="play__verdict">
-          <p className={`play__status play__status--${b.checked ? "checked" : "candidate"}`}>
-            <span className="play__seal" aria-hidden="true" />
-            {t(b.checked ? "explore.status.checked" : "explore.status.candidate")}
-          </p>
+        <p className="pdetail__note">{t(checked ? "explore.play.checkedNote" : "explore.play.candidateNote")}</p>
+
+        {mutations.length > 0 ? (
+          <section className="pdetail__sec">
+            <h3 className="pdetail__h">{t("explore.play.mutationsLabel")}</h3>
+            <ol className="ed ed--detail" aria-label={t("explore.play.mutationsLabel")}>
+              {mutations.map((m, i) => (
+                <li key={i}>
+                  <Edit from={m.from} to={m.to} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : pair ? (
+          <p className="pdetail__empty">{t("explore.play.noWords")}</p>
+        ) : (
+          <p className="pdetail__empty">{t("explore.gene.newHint")}</p>
+        )}
+
+        {excerpt ? (
+          <section className="pdetail__sec">
+            <h3 className="pdetail__h">{t("explore.play.source")}</h3>
+            <Translation of={excerpt} className="pdetail__translation" />
+            <Kor block>
+              <blockquote className="pdetail__quote" lang="ko">
+                {excerpt}
+              </blockquote>
+            </Kor>
+            {url ? (
+              <a className="pdetail__ext" href={url} target="_blank" rel="noreferrer">
+                {t("explore.check.open")} ↗
+              </a>
+            ) : null}
+          </section>
+        ) : null}
+
+        <div className="pdetail__links">
           {trace ? (
-            <a className="play__open" href={ROOT_IDS.includes(trace.id) ? hrefOf({ page: "root", id: trace.id }) : hrefOf({ page: "trace", id: trace.id })}>
+            <a className="pdetail__open" href={ROOT_IDS.includes(trace.id) ? hrefOf({ page: "root", id: trace.id }) : hrefOf({ page: "trace", id: trace.id })}>
               {t("explore.play.open")}
             </a>
-          ) : null}
+          ) : (
+            <a className="pdetail__open" href={hrefOf({ page: "genome", anchor: pick.side === "to" ? `to:${pick.anchor}` : pick.anchor })}>
+              {t("explore.play.openMap")}
+            </a>
+          )}
         </div>
-      </div>
+
+        <nav className="pdetail__walk" aria-label={t("explore.play.walk")}>
+          <button type="button" onClick={() => onStep(-1)} aria-label={t("explore.play.prev")}>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button type="button" onClick={() => onStep(1)} aria-label={t("explore.play.nextArticle")}>
+            <span aria-hidden="true">→</span>
+          </button>
+        </nav>
+      </aside>
     </div>
   );
 }
 
-type Stage = "idle" | "loading" | "stamp";
-
 export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel | null }) {
   const g = useMemo(() => mainGenome(modelOf), [modelOf]);
-  const peaks = useMemo(() => (g ? peakLayout(g.fromBands) : []), [g]);
-  const [stage, setStage] = useState<Stage>("idle");
-  // One thing to press at a time: Start first; the keys open only after the stamp.
-  const [open, setOpen] = useState(false);
-  const [phrase, setPhrase] = useState(0);
-  const [play, setPlay] = useState<Play | null>(null);
-  const [read, setRead] = useState<Set<string>>(() => new Set());
-  const [scanMs, setScanMs] = useState(1000);
-  const readout = useRef<HTMLParagraphElement>(null);
-  const busy = useRef(false);
-  const started = stage === "stamp";
+  const short = useShortBoard();
+  const board = short ? SHORT_BOARD : BOARD;
+  const peaks = useMemo(() => (g ? peakLayout(g.fromBands, board) : []), [g, board]);
+  const [saved] = useState(loadSaved);
+  const [read, setRead] = useState<Set<string>>(() => new Set(saved.read));
+  const [last, setLast] = useState<Pick | null>(saved.last);
+  const [open, setOpen] = useState<Pick | null>(null);
+  const [hover, setHover] = useState<Pick | null>(null);
+  const glow = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const model = g ? modelOf(g.caseId) : null;
 
   useEffect(() => {
     document.body.classList.add("is-playing");
     return () => document.body.classList.remove("is-playing");
   }, []);
 
+  // What was opened stays for the session (a trip to the Lab and back).
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(STORE_KEY, JSON.stringify({ read: [...read], last }));
+    } catch {
+      // A browser that refuses storage still gets the whole board; it just starts fresh.
+    }
+  }, [read, last]);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("has-sheet");
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("has-sheet");
+    };
+    // `open` and the board it reads are the inputs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   if (!g) return <p className="page">{t("explore.missing")}</p>;
-  const first = g.fromBands.find((x) => x.anchor === FIRST)!;
-  const firstTrace = traceFor(g.caseId, FIRST);
   const peakOf = new Map(peaks.map((k) => [k.anchor, k]));
   const fromOf = new Map(g.fromBands.map((b) => [b.anchor, b]));
-  const cell = W / Math.max(g.toBands.length, 1);
   const lawIndex = new Map(g.toBands.map((b, i) => [b.anchor, i]));
-  const lawX = (anchor: string) => (lawIndex.get(anchor)! + 0.5) * cell;
-  const firstHit = first.to ? lawIndex.get(first.to)! : -1;
-  const phrases = [
-    t("explore.play.load1", { from: artName(FIRST) }),
-    t("explore.play.load2", { n: g.counts.toTotal }),
-    t("explore.play.load3"),
-    t("explore.play.load4"),
-  ];
+  const cell = W / Math.max(g.toBands.length, 1);
+  const lawX = (anchor: string) => X0 + (lawIndex.get(anchor)! + 0.5) * cell;
+  const fromRead = [...read].filter((r) => r.startsWith("from:")).length;
+  const ordered = open?.side === "to" ? g.toBands : g.fromBands;
+  const tallest = peaks.reduce((m, p, i) => (p.h > peaks[m]!.h ? i : m), 0);
 
-  const run = async (side: "from" | "to", anchor: string) => {
-    if (busy.current) return;
-    busy.current = true;
-    setPlay({ side, anchor, phase: "rise" });
-    await wait(side === "from" ? 300 : 100);
-    const ms = side === "from" ? 900 : 300;
-    setScanMs(ms);
-    setPlay({ side, anchor, phase: "scan" });
-    await wait(ms);
-    setPlay({ side, anchor, phase: "land" });
-    await wait(650);
-    setPlay({ side, anchor, phase: "done" });
-    setRead((r) => new Set(r).add(`${side}:${anchor}`));
-    busy.current = false;
-  };
-
-  // The field spreads from the readout; before it is laid out, from the middle of the window.
-  const centerOf = () => {
-    const r = readout.current?.getBoundingClientRect();
-    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 + 20 } : { x: innerWidth / 2, y: innerHeight / 2 };
-  };
-
-  const start = async () => {
-    setStage("loading");
-    for (let i = 0; i < phrases.length; i++) {
-      setPhrase(i);
-      await wait(PHRASE_MS);
-    }
-    setStage("stamp");
-    setRead((x) => new Set(x).add(`from:${FIRST}`));
-  };
-
-  // How far the highlighter runs along the final law: to the landing box, or all the way.
-  const scanTo = (() => {
-    if (!play) return 0;
-    if (play.side === "to") return (lawIndex.get(play.anchor)! + 1) * cell;
-    const b = fromOf.get(play.anchor)!;
-    return b.to ? (lawIndex.get(b.to)! + 1) * cell : W;
-  })();
-
+  const keyOf = (p: Pick) => `${p.side}:${p.anchor}`;
   const line = (b: FromBand) => {
     const p = peakOf.get(b.anchor)!;
-    const top = BASE - p.h;
-    if (!b.to) return `M${p.x},${top} L${p.x},${LAW[1] + 70}`;
+    const top = board.BASE - p.h;
+    const x = X0 + p.x;
+    if (!b.to) return "";
     const x2 = lawX(b.to);
-    return `M${p.x},${top} C${p.x},${top - 70} ${x2},${LAW[1] + 80} ${x2},${LAW[1]}`;
+    return `M${x},${top} C${x},${top - 70} ${x2},${board.LAW[1] + 84} ${x2},${board.LAW[1]}`;
   };
+  const lineClass = (b: FromBand) => `play__line play__line--${b.fate}${b.checked ? " is-checked" : " is-candidate"}`;
 
-  const mutations = mutationsOf(g.caseId, FIRST);
-  const current = play?.side === "from" ? fromOf.get(play.anchor) : null;
-  const landed = play?.phase === "land" || play?.phase === "done";
-  const onKey = (side: "from" | "to", anchor: string) => (e: KeyboardEvent) => {
+  const pickArticle = (side: Pick["side"], anchor: string) => {
+    const p = { side, anchor };
+    setOpen(p);
+    setLast(p);
+    setRead((r) => new Set(r).add(keyOf(p)));
+  };
+  const close = () => {
+    const was = open;
+    setOpen(null);
+    if (was) requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-key="${keyOf(was)}"]`)?.focus());
+  };
+  const step = (by: -1 | 1) => {
+    if (!open) return;
+    const i = ordered.findIndex((b) => b.anchor === open.anchor);
+    const next = ordered[(i + by + ordered.length) % ordered.length]!;
+    setOpen({ side: open.side, anchor: next.anchor });
+    setRead((r) => new Set(r).add(keyOf({ side: open.side, anchor: next.anchor })));
+    setLast({ side: open.side, anchor: next.anchor });
+  };
+  const onKey = (side: Pick["side"], anchor: string) => (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      void run(side, anchor);
+      pickArticle(side, anchor);
     }
   };
-  const fromRead = [...read].filter((r) => r.startsWith("from:")).length;
-  const lineClass = (b: FromBand) => `play__line play__line--${b.fate}${b.checked ? " is-checked" : " is-candidate"}`;
-  const q15 = TRACES.find((x) => x.id === ROOT_IDS[0]);
-  const c15 = q15 ? passesOf(q15)[0] : undefined;
-  const back = () => {
-    setOpen(true);
-    setStage("idle");
-    setPlay({ side: "from", anchor: FIRST, phase: "done" });
-    window.scrollTo({ top: 0 });
-  };
+
+  const tip = hover;
+  const tipBand = tip ? (tip.side === "from" ? fromOf.get(tip.anchor) : g.toBands.find((b) => b.anchor === tip.anchor)) : null;
+  const tipPos = (() => {
+    if (!tip) return null;
+    if (tip.side === "from") {
+      const p = peakOf.get(tip.anchor)!;
+      return { left: `${((X0 + p.x) / (X0 + W)) * 100}%`, top: `${((board.BASE - p.h - 16) / board.H) * 100}%` };
+    }
+    const i = lawIndex.get(tip.anchor)!;
+    return { left: `${((X0 + (i + 0.5) * cell) / (X0 + W)) * 100}%`, top: `${((board.LAW[0] - 10) / board.H) * 100}%` };
+  })();
+  const tipFate = tipBand ? (tip!.side === "to" ? t((tipBand as (typeof g.toBands)[number]).fate === "new" ? "explore.gene.fate.new" : "explore.gene.fate.linked") : t(`explore.gene.fate.${(tipBand as FromBand).fate}`)) : "";
+  const tipTitle = tipBand ? nameOf(tipBand.title) : "";
 
   return (
-    <div className={`play play--${stage}${play ? ` is-${play.phase}` : ""}`}>
+    <div className={`play${open ? " is-detail" : ""}`}>
       <header className="play__top">
         <a className="play__brand" href={hrefOf({ page: "play" })}>
           <Logo sub={t("explore.play.by")} />
@@ -476,212 +478,168 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         </a>
       </header>
 
-      {stage === "idle" ? (
-        <section className="main" aria-live="polite">
-          <div className="main__top">
-            <div className="main__ask">
-              {play ? (
-                <Result key={`${play.side}:${play.anchor}:${play.phase === "done"}`} g={g} play={play} />
-              ) : (
-                <>
-                  <h1 className="hero__title">
-                    <span>{t("explore.play.headA")}</span> <span className="hero__title-2">{t("explore.play.headB")}</span>
-                  </h1>
-                  <p className="hero__lede">{t("explore.play.lede")}</p>
-                </>
-              )}
-            </div>
-            <p className="main__count" aria-hidden="true">
-              <span className="main__n">
-                <b className="play__num play__num--bill">{g.counts.total}</b>
-                <small>{t("explore.play.billCount")}</small>
-              </span>
-              <span className="main__arrow">→</span>
-              <span className="main__n">
-                <b className="play__num play__num--law">{g.counts.toTotal}</b>
-                <small>{t("explore.play.lawCount")}</small>
-              </span>
-            </p>
-          </div>
+      <main className="play__main">
+        <div className="play__intro">
+          <h1 className="play__hero">
+            <span>{t("explore.play.heroA")} </span>
+            <span className="play__hero-word">{t("explore.play.heroWord")}</span>
+            <span>{t("explore.play.heroB")}</span>
+          </h1>
+          <p className="play__scale" aria-hidden="true">
+            {g.counts.total} <span>→</span> {g.counts.toTotal}
+          </p>
+        </div>
 
-          <div className={`play__stage${open ? " is-open" : " is-waiting"}`}>
-            <p className="play__strandname play__strandname--law">
-              <i aria-hidden="true" /> {t("explore.play.finalStrand", { n: g.counts.toTotal })}
-            </p>
-            <svg className="play__svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t("explore.play.stageLabel", { from: g.counts.total, to: g.counts.toTotal })}>
-              <g className="play__final">
-                {play && play.phase !== "rise" ? (
-                  <rect key={`${play.side}:${play.anchor}`} className="play__scan" x={0} y={LAW[0] - 4} width={scanTo} height={LAW[1] - LAW[0] + 8} style={{ "--dur": `${scanMs}ms` } as CSSProperties} />
-                ) : null}
-                {g.toBands.map((b, i) => {
-                  const lit = landed ? (play!.side === "to" ? play!.anchor === b.anchor : current?.to === b.anchor) : false;
-                  const linked = g.fromBands.some((f) => f.to === b.anchor && read.has(`from:${f.anchor}`));
-                  const pressable = open && b.fate === "new";
-                  return (
-                    <g
-                      key={b.anchor}
-                      className={`play__box play__box--${b.fate}${lit ? " is-lit" : ""}${linked ? " is-linked" : ""}`}
-                      role={pressable ? "button" : undefined}
-                      tabIndex={pressable ? 0 : undefined}
-                      aria-label={b.fate === "new" ? t("explore.gene.aria.toNew", { anchor: artName(b.anchor), title: nameOf(b.title) }) : undefined}
-                      onClick={pressable ? () => void run("to", b.anchor) : undefined}
-                      onKeyDown={pressable ? onKey("to", b.anchor) : undefined}
-                    >
-                      <rect x={i * cell + 1.5} y={LAW[0]} width={cell - 3} height={LAW[1] - LAW[0]} />
-                      <text x={(i + 0.5) * cell} y={(LAW[0] + LAW[1]) / 2 + 3.5} textAnchor="middle" aria-hidden="true">
-                        {numOf(b.anchor)}
-                      </text>
-                      {b.fate === "new" ? (
-                        <text className="play__plus" x={(i + 0.5) * cell} y={LAW[1] + 14} textAnchor="middle" aria-hidden="true">
-                          +
-                        </text>
-                      ) : null}
-                    </g>
-                  );
-                })}
-              </g>
+        <div
+          className="play__stage"
+          onPointerMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            glow.current?.style.setProperty("--x", `${e.clientX - r.left}px`);
+            glow.current?.style.setProperty("--y", `${e.clientY - r.top}px`);
+          }}
+          onPointerLeave={() => setHover(null)}
+        >
+          <div className="play__glow" ref={glow} aria-hidden="true" />
+          <svg
+            className="play__svg"
+            viewBox={`0 0 ${X0 + W} ${board.H}`}
+            role="group"
+            aria-label={t("explore.play.stageLabel", { from: g.counts.total, to: g.counts.toTotal })}
+          >
+            <defs>
+              <linearGradient id="bx-hover-law" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#10b981" />
+                <stop offset="1" stopColor="#047857" />
+              </linearGradient>
+            </defs>
 
-              {/* Lines already played stay, so the map builds up as one plays. */}
-              <g className="play__lines" aria-hidden="true">
-                {g.fromBands
-                  .filter((b) => read.has(`from:${b.anchor}`) && !(play?.side === "from" && play.anchor === b.anchor))
-                  .map((b) => (
-                    <path key={b.anchor} className={`${lineClass(b)} is-past`} d={line(b)} />
-                  ))}
-                {current && landed ? <path className={`${lineClass(current)} is-now`} d={line(current)} pathLength={1} /> : null}
-                {current && current.fate === "none" && play?.phase === "done" ? (
-                  <g className="play__nomatch">
-                    <circle cx={peakOf.get(current.anchor)!.x} cy={LAW[1] + 62} r="7" />
-                    <text x={peakOf.get(current.anchor)!.x + (peakOf.get(current.anchor)!.x > W * 0.8 ? -14 : 14)} y={LAW[1] + 66} textAnchor={peakOf.get(current.anchor)!.x > W * 0.8 ? "end" : "start"}>
-                      {t("explore.play.noMatch", { n: g.counts.toTotal })}
+            <g className="play__axis" aria-hidden="true">
+              <text className="play__rowlabel" x="0" y={board.LAW[0] + (board.LAW[1] - board.LAW[0]) / 2 + 3}>
+                {t("explore.play.rowLaw", { n: g.counts.toTotal })}
+              </text>
+              <text className="play__rowlabel" x="0" y={board.BASE - 8}>
+                {t("explore.play.rowBill", { n: g.counts.total })}
+              </text>
+            </g>
+
+            <g className="play__final">
+              {g.toBands.map((b, i) => {
+                const lit = hover?.side === "to" && hover.anchor === b.anchor;
+                const linked = hover?.side === "from" && fromOf.get(hover.anchor)?.to === b.anchor;
+                return (
+                  <g
+                    key={b.anchor}
+                    data-key={`to:${b.anchor}`}
+                    className={`play__box play__box--${b.fate}${lit ? " is-hover" : ""}${linked ? " is-linked" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={t(b.fate === "new" ? "explore.gene.aria.toNew" : "explore.gene.aria.toLinked", {
+                      anchor: artName(b.anchor),
+                      title: nameOf(b.title),
+                      from: b.from.map(artName).join(", "),
+                    })}
+                    style={{ "--i": i } as CSSProperties}
+                    onPointerEnter={() => setHover({ side: "to", anchor: b.anchor })}
+                    onFocus={() => setHover({ side: "to", anchor: b.anchor })}
+                    onBlur={() => setHover(null)}
+                    onClick={() => pickArticle("to", b.anchor)}
+                    onKeyDown={onKey("to", b.anchor)}
+                  >
+                    <rect x={X0 + i * cell + 1.5} y={board.LAW[0]} width={cell - 3} height={board.LAW[1] - board.LAW[0]} />
+                    <text x={X0 + (i + 0.5) * cell} y={(board.LAW[0] + board.LAW[1]) / 2 + 3.5} textAnchor="middle" aria-hidden="true">
+                      {numOf(b.anchor)}
                     </text>
-                  </g>
-                ) : null}
-              </g>
-
-              <g className="play__peaks">
-                <line className="play__baseline" x1="0" x2={W} y1={BASE} y2={BASE} />
-                {peaks.map((k) => {
-                  const b = fromOf.get(k.anchor)!;
-                  const on = play?.side === "from" && play.anchor === k.anchor;
-                  const done = read.has(`from:${k.anchor}`);
-                  return (
-                    <g
-                      key={k.anchor}
-                      data-anchor={k.anchor}
-                      className={`play__peak play__peak--${b.fate}${on ? " is-on" : ""}${done ? " is-read" : ""}${b.checked ? " is-checked" : " is-candidate"}`}
-                      role={open ? "button" : undefined}
-                      tabIndex={open ? 0 : undefined}
-                      aria-label={open ? t("explore.play.keyLabel", { anchor: artName(b.anchor), title: nameOf(b.title) }) : undefined}
-                      onClick={open ? () => void run("from", k.anchor) : undefined}
-                      onKeyDown={open ? onKey("from", k.anchor) : undefined}
-                    >
-                      <rect className="play__hit" x={k.x - k.w / 2} y={BASE - PEAK_MAX - 12} width={k.w} height={PEAK_MAX + 40} />
-                      <path d={peakPath(k.x, k.h, k.w)} />
-                      <text x={k.x} y={BASE + 22} textAnchor="middle" aria-hidden="true">
-                        {numOf(k.anchor)}
+                    {b.fate === "new" ? (
+                      <text className="play__plus" x={X0 + (i + 0.5) * cell} y={board.LAW[1] + 13} textAnchor="middle" aria-hidden="true">
+                        +
                       </text>
-                    </g>
-                  );
-                })}
-              </g>
-            </svg>
-            {open ? null : (
-              <button type="button" className="play__start" onClick={() => void start()} aria-label={t("explore.play.start")}>
-                <span className="play__startlabel">{t("explore.play.start")}</span>
-              </button>
-            )}
-            <p className="play__strandname play__strandname--bill">
-              <i aria-hidden="true" /> {t("explore.play.originalStrand", { n: g.counts.total })}
-            </p>
-          </div>
+                    ) : null}
+                  </g>
+                );
+              })}
+            </g>
 
-          <footer className="play__bottom">
-            {read.size > 0 ? (
-              <ul className="play__legend" aria-label={t("explore.legend.toggle")}>
-                <li className="play__lg play__lg--moved">{t("explore.gene.fate.moved")}</li>
-                <li className="play__lg play__lg--kept">{t("explore.gene.fate.kept")}</li>
-                <li className="play__lg play__lg--none">{t("explore.gene.fate.none")}</li>
-                <li className="play__lg play__lg--new">{t("explore.gene.fate.new")}</li>
-              </ul>
-            ) : (
-              <p className="play__prompt">{t(open ? "explore.play.next" : "explore.play.hint")}</p>
-            )}
-            <p className="play__count">{t("explore.play.count", { n: fromRead, total: g.counts.total })}</p>
-          </footer>
-        </section>
-      ) : null}
-
-      <section className="hero" aria-live="polite" hidden={stage === "idle"}>
-        {stage === "loading" ? (
-          <div className="hero__reading">
-            <p className="hero__scan" ref={readout} aria-hidden="true">
-              <span className="hero__from">{numOf(FIRST)}</span>
-              <span className="hero__arrow">→</span>
-              <Counter total={g.counts.toTotal} hit={firstHit + 1} locked={phrase >= 2} />
-            </p>
-            <p className="hero__phrase" key={phrase}>
-              {phrases[phrase]}
-            </p>
-          </div>
-        ) : null}
-
-        {stage === "stamp" ? (
-          <div className="hero__answer">
-            <p className="hero__kicker">{t("explore.headline")}</p>
-            <Stamp g={g} />
-            <h2 className="hero__line">{t("explore.play.first", { from: artName(FIRST), to: artName(first.to) })}</h2>
-            <Title of={g.toBands.find((x) => x.anchor === first.to)?.title ?? first.title} className="hero__sub" />
-            <div className="hero__links">
-              {firstTrace ? (
-                <a className="hero__open" href={hrefOf({ page: "root", id: firstTrace.id })}>
-                  {t("explore.play.open")}
-                </a>
+            {/* Threads: the ones already opened stay, the one under the pointer draws itself. */}
+            <g className="play__lines" aria-hidden="true">
+              {g.fromBands
+                .filter((b) => b.to && read.has(`from:${b.anchor}`) && !(hover?.side === "from" && hover.anchor === b.anchor))
+                .map((b) => (
+                  <path key={b.anchor} className={`${lineClass(b)} is-past`} d={line(b)} />
+                ))}
+              {hover?.side === "from" && fromOf.get(hover.anchor)?.to ? (
+                <path className={`${lineClass(fromOf.get(hover.anchor)!)} is-hover`} d={line(fromOf.get(hover.anchor)!)} pathLength={1} />
               ) : null}
-              <button type="button" className="hero__scroll" onClick={back}>
-                {t("explore.play.back")}
-              </button>
+              {last && last.side === "from" && fromOf.get(last.anchor)?.to && !open ? (
+                <path className={`${lineClass(fromOf.get(last.anchor)!)} is-last`} d={line(fromOf.get(last.anchor)!)} />
+              ) : null}
+            </g>
+
+            <g className="play__peaks">
+              {peaks.map((k, i) => {
+                const b = fromOf.get(k.anchor)!;
+                const on = hover?.side === "from" && hover.anchor === k.anchor;
+                const done = read.has(`from:${k.anchor}`);
+                return (
+                  <g
+                    key={k.anchor}
+                    data-key={`from:${k.anchor}`}
+                    className={`play__peak play__peak--${b.fate}${on ? " is-hover" : ""}${done ? " is-read" : ""}${last?.side === "from" && last.anchor === k.anchor ? " is-last" : ""}${b.checked ? " is-checked" : " is-candidate"}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={t("explore.play.keyLabel", { anchor: artName(b.anchor), title: nameOf(b.title) })}
+                    style={{ "--i": i } as CSSProperties}
+                    onPointerEnter={() => setHover({ side: "from", anchor: k.anchor })}
+                    onFocus={() => setHover({ side: "from", anchor: k.anchor })}
+                    onBlur={() => setHover(null)}
+                    onClick={() => pickArticle("from", k.anchor)}
+                    onKeyDown={onKey("from", k.anchor)}
+                  >
+                    <rect className="play__hit" x={X0 + k.x - k.w / 2} y={board.BASE - board.MAX - 14} width={k.w} height={board.MAX + 44} />
+                    <path d={peakPath(X0 + k.x, k.h, k.w, board.BASE)} />
+                    <text x={X0 + k.x} y={board.BASE + 22} textAnchor="middle" aria-hidden="true">
+                      {numOf(k.anchor)}
+                    </text>
+                    {read.size === 0 && !open && i === tallest ? (
+                      <circle className="play__beckon" cx={X0 + k.x} cy={board.BASE - k.h + 8} r="5" />
+                    ) : null}
+                  </g>
+                );
+              })}
+            </g>
+
+            <line className="play__baseline" x1={X0} x2={X0 + W} y1={board.BASE} y2={board.BASE} />
+          </svg>
+
+          {tip && tipBand && tipPos ? (
+            <div className="play__tip" style={tipPos} aria-hidden="true">
+              <b>{artName(tipBand.anchor)}</b>
+              <span className="play__tip-title">{tipTitle}</span>
+              <span className="play__tip-fate">{tipFate}</span>
             </div>
-          </div>
-        ) : null}
-      </section>
-
-      {stage === "loading" && motionFull() ? <DataField ms={PHRASE_MS * phrases.length} at={centerOf} /> : null}
-
-      {started ? (
-        <>
-          <section className="sec" id="play-edits">
-            <header className="sec__head">
-              <span className="sec__no">{secNo(1)}</span>
-              <div>
-                <h2 className="sec__title">{t("explore.play.sec1")}</h2>
-                <p className="sec__desc">{t("explore.play.mutationsSum", { n: mutations.length })}</p>
-              </div>
-            </header>
-            <ol className="ed" aria-label={t("explore.play.mutationsLabel")}>
-              {mutations.map((m, i) => (
-                <li key={i}>
-                  <Edit from={m.from} to={m.to} />
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {q15 && c15 ? (
-            <section className="sec sec--who">
-              <header className="sec__head">
-                <span className="sec__no">{secNo(2)}</span>
-                <div>
-                  <h2 className="sec__title">{t("explore.play.sec3")}</h2>
-                  <p className="sec__desc">{t("explore.play.sec3Desc")}</p>
-                </div>
-              </header>
-              <Record q={q15} c={c15} model={modelOf(q15.caseId)} />
-            </section>
           ) : null}
+        </div>
 
-          {showsTranslations() ? <p className="play__note">{t("explore.translated")}</p> : null}
-        </>
+        <footer className="play__foot">
+          <ul className="play__legend" aria-label={t("explore.legend.toggle")}>
+            <li className="play__lg play__lg--moved">{t("explore.gene.fate.moved")}</li>
+            <li className="play__lg play__lg--kept">{t("explore.gene.fate.kept")}</li>
+            <li className="play__lg play__lg--none">{t("explore.gene.fate.none")}</li>
+            <li className="play__lg play__lg--new">{t("explore.gene.fate.new")}</li>
+          </ul>
+          <p className="play__count">{t("explore.play.count", { n: fromRead, total: g.counts.total })}</p>
+        </footer>
+      </main>
+
+      {open ? (
+        <Detail
+          key={keyOf(open)}
+          g={g}
+          pick={open}
+          model={model}
+          onClose={close}
+          onStep={step}
+          closeRef={closeRef}
+        />
       ) : null}
       <p className="play__rotate">{t("explore.play.rotate")}</p>
     </div>

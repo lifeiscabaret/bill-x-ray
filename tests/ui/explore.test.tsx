@@ -15,6 +15,8 @@ import { hrefOf, parseRoute } from "../../src/ui/explore/router";
 afterEach(() => {
   cleanup();
   setLanguage("en");
+  window.sessionStorage.clear();
+  delete document.documentElement.dataset.motion;
   window.history.replaceState(null, "", "/");
 });
 
@@ -372,64 +374,56 @@ describe("record-state rules", () => {
 });
 
 describe("instrument (#/play)", () => {
-  it("is what the bare address opens, with a way to the Lab and back", () => {
+  it("is what the bare address opens: every article is a key, and the Lab is one link away", () => {
     at("");
-    expect(screen.getByRole("button", { name: t("explore.play.start") })).toBeTruthy();
     expect(screen.getByRole("link", { name: t("explore.play.lab") }).getAttribute("href")).toBe("#/lab");
+    expect(screen.getAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(41);
+    expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
   });
 
-  it("opens on the keys with Start between them, stamps Art. 15, and returns to the keys", async () => {
-    document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
-    at("#/play");
-    expect(screen.queryByRole("navigation", { name: t("explore.navLabel") })).toBeNull();
-    const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
-    // The first screen shows the keys as a picture; Start is the one thing to press.
-    expect(screen.queryAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(0);
-    expect(screen.getByText(t("explore.play.count", { n: 0, total: 41 }))).toBeTruthy();
-
-    await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
-    expect(await screen.findByText(t("explore.play.first", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
-    // The stamp names which side each number is on.
-    expect(document.querySelector(".stamp__top")?.textContent).toBe(`${t("explore.play.stampBill", { from: "Art. 15" })} → ${t("explore.play.stampLaw", { to: "Art. 18" })}`);
-    expect(screen.queryAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(0);
+  it("opens one article on a specimen card, with its stamp, its edits and the way to the full trace", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at("#/play");
+    await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 15 / })[0]!);
+    const card = screen.getByRole("dialog");
+    expect(within(card).getByText(t("explore.play.moved", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
+    // The stamp names which side each number is on, and the verdict.
+    expect(card.querySelector(".stamp__top")?.textContent).toBe(`${t("explore.play.stampBill", { from: "Art. 15" })} → ${t("explore.play.stampLaw", { to: "Art. 18" })}`);
+    expect(card.querySelector(".stamp__word")?.textContent).toBe(t("explore.play.stampMoved"));
+    expect(within(card).getByText(t("explore.status.checked"))).toBeTruthy();
+    // Art. 15 names its edits in English above the chips, and links to the full trace.
+    expect(card.querySelectorAll(".ed li")).toHaveLength(4);
+    expect(within(card).getAllByRole("link", { name: t("explore.play.open") })[0]!.getAttribute("href")).toBe("#/root/kr15");
+    expect(t("explore.play.open")).not.toMatch(/film/i);
     // On the English screen the official Korean of each edit waits under a KOR switch.
-    const kor = screen.getAllByRole("button", { name: t("explore.kor.button") });
+    const kor = within(card).getAllByRole("button", { name: t("explore.kor.button") });
     expect(kor.length).toBeGreaterThanOrEqual(4);
     expect(kor[0]!.getAttribute("aria-expanded")).toBe("false");
     await userEvent.click(kor[0]!);
     expect(kor[0]!.getAttribute("aria-expanded")).toBe("true");
-
-    // Art. 15 names its edits in English above the chips, and links to the full trace.
-    expect(screen.getByText(t("explore.play.mutationsSum", { n: 4 }))).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: t("explore.play.open") })[0]!.getAttribute("href")).toBe("#/root/kr15");
-    expect(t("explore.play.open")).not.toMatch(/film/i);
-
-    // After the stamp the keys open, and Start is gone.
-    await userEvent.click(screen.getByRole("button", { name: t("explore.play.back") }));
-    expect(keys()).toHaveLength(41);
-    expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
+    // Closing returns to the board with the article kept, and the count moved.
+    await userEvent.click(within(card).getByRole("button", { name: t("explore.play.close") }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
-    await userEvent.click(keys()[33]!);
-    expect(await screen.findByText(t("explore.play.none", { anchor: "Art. 34" }))).toBeTruthy();
-    expect(screen.getByText(t("explore.play.count", { n: 2, total: 41 }))).toBeTruthy();
+    expect(container.querySelector('[data-key="from:제15조"]')!.classList.contains("is-read")).toBe(true);
     expect(document.body.textContent).not.toMatch(/%|similar|score\b|deleted/i);
   });
 
-  it("reads Confirmed on the keys whose paths two roles checked, and Engine candidate on the others", async () => {
+  it("reads Confirmed on the articles whose paths two roles checked, and Engine candidate on the others", async () => {
     document.documentElement.dataset.motion = "reduce";
-    const { container } = at("#/play");
-    await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
-    await userEvent.click(await screen.findByRole("button", { name: t("explore.play.back") }));
+    at("#/play");
     const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
-    const status = () => container.querySelector(".play__status")?.textContent;
     for (const [i, to] of [[18, "Art. 11"], [26, "Art. 31"], [10, "Art. 35"]] as const) {
       await userEvent.click(keys()[i]!);
-      await waitFor(() => expect(container.querySelector(".play__caption")?.textContent).toContain(`Art. ${i + 1} → ${to}`));
-      expect(status()).toBe(t("explore.status.checked"));
+      const card = screen.getByRole("dialog");
+      expect(within(card).getByText(t("explore.play.moved", { from: `Art. ${i + 1}`, to }))).toBeTruthy();
+      expect(card.querySelector(".play__status")?.textContent).toBe(t("explore.status.checked"));
+      await userEvent.click(within(card).getByRole("button", { name: t("explore.play.close") }));
     }
     await userEvent.click(keys()[34]!);
-    await waitFor(() => expect(container.querySelector(".play__caption")?.textContent).toContain("Art. 35 → Art. 20"));
-    expect(status()).not.toBe(t("explore.status.checked"));
+    const card = screen.getByRole("dialog");
+    expect(within(card).getByText(t("explore.play.moved", { from: "Art. 35", to: "Art. 20" }))).toBeTruthy();
+    expect(card.querySelector(".play__status")?.textContent).not.toBe(t("explore.status.checked"));
   });
 });
 

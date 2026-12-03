@@ -134,13 +134,12 @@ describe("the English screen", () => {
     expect(unmarked(container)).toEqual([]);
   });
 
-  it("leaves no Korean unmarked on the instrument after Start and a key with no root", async () => {
-    document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
+  it("leaves no Korean unmarked on the instrument with one article open", async () => {
+    document.documentElement.dataset.motion = "reduce";
     const { container } = at("#/play");
-    await userEvent.click(screen.getByRole("button", { name: "Start" }));
-    await screen.findByText(/^Art\. 15 of the bill is Art\. 18 of the final law\./);
+    await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 15 / })[0]!);
     expect(unmarked(container)).toEqual([]);
-    expect(container.querySelector(".hero__sub")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
+    expect(container.querySelector(".pdetail__title")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
     // Each edit reads in English, with the aligned official Korean kept under its KOR switch.
     const chips = [...container.querySelectorAll(".ed li")];
     expect(chips.length).toBeGreaterThan(0);
@@ -148,7 +147,7 @@ describe("the English screen", () => {
       const [from, to] = [...chip.querySelectorAll(".kor__text .ed__ko [lang='ko']")].map((n) => n.textContent ?? "");
       expect(chip.querySelector(".ed__en")?.textContent).toBe(`${translationOf(from)} → ${translationOf(to)}`);
     }
-    await userEvent.click(screen.getByRole("button", { name: "Now press every article →" }));
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
     await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 34 / })[0]!);
     await screen.findByText(/^Art\. 34\. Not found/);
     expect(unmarked(container)).toEqual([]);

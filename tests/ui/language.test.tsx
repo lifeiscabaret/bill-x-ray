@@ -67,7 +67,7 @@ describe("language toggle", () => {
     expect(initialLanguage("?lang=ko")).toBe("ko");
     expect(initialLanguage("?lang=fr")).toBe("en");
     render(<LanguageRoot start="ko" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(ko.explore.headline);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(`${ko.explore.play.heroA} ${ko.explore.play.heroWord}${ko.explore.play.heroB}`);
   });
 
   it("writes the chosen language into the address and keeps the route", async () => {
