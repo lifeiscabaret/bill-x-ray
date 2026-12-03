@@ -51,6 +51,20 @@ describe("the front door", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("says in one line, under the question, what the board is for", () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at();
+    const subtitle = container.querySelector(".play__subtitle")!;
+    expect(subtitle.textContent).toBe(t("explore.play.subtitle"));
+    expect(subtitle.getAttribute("aria-hidden")).toBeNull();
+    // The question, the line that answers it, then the scale: in that order and on every width.
+    expect([...container.querySelector(".play__intro")!.children].map((el) => el.className)).toEqual([
+      "play__hero",
+      "play__subtitle",
+      "play__scale",
+    ]);
+  });
+
   it("opens the board on Start, and the board stays opened for the session", () => {
     document.documentElement.dataset.motion = "reduce";
     const first = at();
@@ -82,6 +96,7 @@ describe("the front door", () => {
     at();
     expect(startButton().textContent).toBe("시작");
     expect(screen.getByText(t("explore.play.hint"))).toBeTruthy();
+    expect(screen.getByText(t("explore.play.subtitle"))).toBeTruthy();
   });
 });
 

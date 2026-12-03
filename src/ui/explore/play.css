@@ -62,18 +62,28 @@ body.is-playing:has(.play) .language-toggle {
 .logo__sub { margin-left: 10px; font-weight: 400; font-size: 13px; letter-spacing: -0.01em; color: var(--ink-3); }
 .play__lab { margin-left: auto; font-weight: 500; font-size: 14px; color: var(--ink-2) !important; }
 
-/* The first screen: a line of type, the whole board, and room to breathe. */
+/* The first screen: a line of type and the one line under it, the whole board, and room to breathe. */
 .play__main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; }
-.play__intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding: clamp(28px, 6vh, 66px) 0 clamp(10px, 2.4vh, 26px); }
+.play__intro {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 28px; row-gap: clamp(9px, 1.3vh, 15px);
+  padding: clamp(28px, 6vh, 66px) 0 clamp(10px, 2.4vh, 26px);
+}
 .play__hero {
+  grid-column: 1; grid-row: 1;
   margin: 0; max-width: 22em; font-weight: 600; font-size: clamp(30px, 3.5vw, 56px); line-height: 1.07; letter-spacing: -0.05em;
+}
+/* The one line that says what the board is for, directly under the question. */
+.play__subtitle {
+  grid-column: 1 / -1; grid-row: 2;
+  margin: 0; max-width: 52em; color: var(--ink-2); font-weight: 400; font-size: clamp(12.5px, 1.05vw, 15px);
+  line-height: 1.45; letter-spacing: -0.01em;
 }
 .play__hero > span { display: inline; }
 .play__hero-word {
   background-image: var(--grad-law); -webkit-background-clip: text; background-clip: text; color: transparent;
   padding-right: 0.02em;
 }
-.play__scale { margin: 0 0 0.5em; white-space: nowrap; font: 500 11px/1 "BX Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink-3); }
+.play__scale { grid-column: 2; grid-row: 1; margin: 0 0 0.5em; white-space: nowrap; font: 500 11px/1 "BX Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink-3); }
 .play__scale span { padding: 0 0.45em; color: var(--ink-4); }
 
 .play__stage { position: relative; flex: 1; min-height: 260px; display: flex; align-items: center; overflow: visible; isolation: isolate; padding-bottom: 84px; }
@@ -387,7 +397,8 @@ body.is-playing:has(.play) .language-toggle {
 
 /* Narrow and short screens: the card rises from the bottom, the board keeps its air. */
 @media (max-width: 980px) {
-  .play__intro { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .play__intro { grid-template-columns: minmax(0, 1fr); }
+  .play__hero, .play__subtitle, .play__scale { grid-column: 1; grid-row: auto; }
   .play__scale { margin: 0; }
   .pdetail { align-items: flex-end; }
   .pdetail__panel {
@@ -409,8 +420,9 @@ body.is-playing:has(.play) .language-toggle {
 @media (max-height: 620px) {
   .play { padding-bottom: 10px; }
   .play__top { padding-top: 14px; }
-  .play__intro { padding-top: 10px; padding-bottom: 2px; gap: 8px; }
+  .play__intro { padding-top: 10px; padding-bottom: 2px; row-gap: 6px; }
   .play__hero { font-size: clamp(22px, 2.8vw, 34px); }
+  .play__subtitle { font-size: 11.5px; line-height: 1.35; }
   .play__scale { font-size: 10px; }
   .play__stage { min-height: 0; padding-bottom: 60px; }
   .play__svg { height: 100%; }

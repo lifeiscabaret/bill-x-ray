@@ -884,6 +884,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
             <span className="play__hero-word">{t("explore.play.heroWord")}</span>
             <span>{t("explore.play.heroB")}</span>
           </h1>
+          <p className="play__subtitle">{t("explore.play.subtitle")}</p>
           <p className="play__scale" aria-hidden="true">
             {g.counts.total} <span>→</span> {g.counts.toTotal}
           </p>
