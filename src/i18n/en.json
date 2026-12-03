@@ -463,7 +463,7 @@
       "fromHint": "Continues from {from} of the original bill.",
       "fate": {
         "kept": "Same number",
-        "moved": "Moved",
+        "moved": "Moved · translocation",
         "none": "Not found in this final version",
         "new": "Only in the final law",
         "linked": "Continues from the original"
