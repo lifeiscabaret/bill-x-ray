@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -137,7 +137,10 @@ describe("the English screen", () => {
   it("leaves no Korean unmarked on the instrument with one article open", async () => {
     document.documentElement.dataset.motion = "reduce";
     const { container } = at("#/play");
+    await userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
     await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 15 / })[0]!);
+    expect(unmarked(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: t("explore.play.more") }));
     expect(unmarked(container)).toEqual([]);
     expect(container.querySelector(".pdetail__title")?.textContent).toBe(TRANSLATIONS.titles["반도체산업의 발전을 위한 산업기반시설의 설치ㆍ확충"]);
     // Each edit reads in English, with the aligned official Korean kept under its KOR switch.
@@ -147,7 +150,7 @@ describe("the English screen", () => {
       const [from, to] = [...chip.querySelectorAll(".kor__text .ed__ko [lang='ko']")].map((n) => n.textContent ?? "");
       expect(chip.querySelector(".ed__en")?.textContent).toBe(`${translationOf(from)} → ${translationOf(to)}`);
     }
-    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: t("explore.play.close") }));
     await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 34 / })[0]!);
     await screen.findByText(/^Art\. 34\. Not found/);
     expect(unmarked(container)).toEqual([]);

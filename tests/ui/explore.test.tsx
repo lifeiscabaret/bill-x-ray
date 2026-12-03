@@ -391,17 +391,27 @@ describe("record-state rules", () => {
 });
 
 describe("instrument (#/play)", () => {
-  it("is what the bare address opens: every article is a key, and the Lab is one link away", () => {
+  const start = () => userEvent.click(screen.getByRole("button", { name: t("explore.play.start") }));
+  const more = () => userEvent.click(screen.getByRole("button", { name: t("explore.play.more") }));
+
+  it("is what the bare address opens: one Start over the board, and the Lab is one link away", async () => {
+    document.documentElement.dataset.motion = "reduce";
     at("");
     expect(screen.getByRole("link", { name: t("explore.play.lab") }).getAttribute("href")).toBe("#/lab");
+    expect(screen.queryAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(0);
+    await start();
     expect(screen.getAllByRole("button", { name: /^Art\. \d+ / })).toHaveLength(41);
-    expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
   });
 
-  it("opens one article on a specimen card, with its stamp, its edits and the way to the full trace", async () => {
+  it("opens one article's reading in a bar under the board, and its card only on the bar's button", async () => {
     document.documentElement.dataset.motion = "reduce";
     const { container } = at("#/play");
+    await start();
     await userEvent.click(screen.getAllByRole("button", { name: /^Art\. 15 / })[0]!);
+    // The board is still the board: nothing covers it until the reader asks for the card.
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(within(screen.getByRole("status")).getByText(t("explore.play.moved", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
+    await more();
     const card = screen.getByRole("dialog");
     expect(within(card).getByText(t("explore.play.moved", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
     // The stamp names which side each number is on, and the verdict.
@@ -418,9 +428,10 @@ describe("instrument (#/play)", () => {
     expect(kor[0]!.getAttribute("aria-expanded")).toBe("false");
     await userEvent.click(kor[0]!);
     expect(kor[0]!.getAttribute("aria-expanded")).toBe("true");
-    // Closing returns to the board with the article kept, and the count moved.
+    // Closing the card hands the board back with the reading still in its bar, and the count moved.
     await userEvent.click(within(card).getByRole("button", { name: t("explore.play.close") }));
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("status")).toBeTruthy();
     expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
     expect(container.querySelector('[data-key="from:제15조"]')!.classList.contains("is-read")).toBe(true);
     expect(document.body.textContent).not.toMatch(/%|similar|score\b|deleted/i);
@@ -429,18 +440,20 @@ describe("instrument (#/play)", () => {
   it("reads Confirmed on the articles whose paths two roles checked, and Engine candidate on the others", async () => {
     document.documentElement.dataset.motion = "reduce";
     at("#/play");
+    await start();
     const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
     for (const [i, to] of [[18, "Art. 11"], [26, "Art. 31"], [10, "Art. 35"]] as const) {
       await userEvent.click(keys()[i]!);
+      expect(within(screen.getByRole("status")).getByText(t("explore.play.moved", { from: `Art. ${i + 1}`, to }))).toBeTruthy();
+      await more();
       const card = screen.getByRole("dialog");
-      expect(within(card).getByText(t("explore.play.moved", { from: `Art. ${i + 1}`, to }))).toBeTruthy();
       expect(card.querySelector(".play__status")?.textContent).toBe(t("explore.status.checked"));
       await userEvent.click(within(card).getByRole("button", { name: t("explore.play.close") }));
     }
     await userEvent.click(keys()[34]!);
-    const card = screen.getByRole("dialog");
-    expect(within(card).getByText(t("explore.play.moved", { from: "Art. 35", to: "Art. 20" }))).toBeTruthy();
-    expect(card.querySelector(".play__status")?.textContent).not.toBe(t("explore.status.checked"));
+    expect(within(screen.getByRole("status")).getByText(t("explore.play.moved", { from: "Art. 35", to: "Art. 20" }))).toBeTruthy();
+    await more();
+    expect(screen.getByRole("dialog").querySelector(".play__status")?.textContent).not.toBe(t("explore.status.checked"));
   });
 });
 

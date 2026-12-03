@@ -614,6 +614,7 @@
       "heroA": "Where did",
       "heroWord": "the words",
       "heroB": " go?",
+      "subtitle": "Tracing 41 articles of Korea's semiconductor bill into the final 44-article law.",
       "rowLaw": "Law · {n}",
       "rowBill": "Bill · {n}",
       "stampSame": "Same number",
@@ -673,7 +674,8 @@
       "sec4": "Look closer",
       "deep15": "{from} against {to}, syllable by syllable",
       "deep34": "{from}: the clause the headlines were about",
-      "deepLab": "All three cases in the Lab"
+      "deepLab": "All three cases in the Lab",
+      "more": "Open the card →"
     },
     "try": {
       "title": "Try your own text",
