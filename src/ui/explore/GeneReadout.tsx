@@ -56,7 +56,7 @@ export function GeneReadout({ genome, pick, empty }: { genome: Genome; pick: Pic
           {t("explore.gene.openTrace")}
         </a>
       ) : (
-        <p className="readout__hint">{t("explore.gene.candidateHint")}</p>
+        <p className="readout__hint">{t(b.checked ? "explore.gene.checkedHint" : "explore.gene.candidateHint")}</p>
       )}
     </div>
   );

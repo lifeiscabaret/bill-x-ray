@@ -459,6 +459,7 @@
       "noneLine": "No stretch of text continues anywhere in {doc}.",
       "openTrace": "See the full trace →",
       "candidateHint": "An engine candidate: no person has opened the official text for this one yet.",
+      "checkedHint": "Two people each opened the official texts and found the same result.",
       "newHint": "No article of the original bill continues into this one.",
       "fromHint": "Continues from {from} of the original bill.",
       "fate": {
