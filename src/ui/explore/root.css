@@ -13,7 +13,7 @@ body.is-riso { margin: 0; background: #fcfcfe; }
 .explore .root .root__cases a[aria-current="page"] { color: var(--ink); }
 /* The status note repeats what Run 1 and Run 2 already say on this page. */
 .rrec .play__statusnote, .rrec__note { display: none; }
-.root :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.root :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* Case tabs: the three clauses to trace, one row above the answer (the Lab's top bar is above them) */
 .root__cases { display: flex; flex-wrap: nowrap; gap: 2px; width: 100%; max-width: 1080px; margin: 18px auto 0; overflow-x: auto; scrollbar-width: none; }

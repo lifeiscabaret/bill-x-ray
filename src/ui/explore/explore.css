@@ -55,7 +55,8 @@ body:has(.lab) .language-toggle {
 }
 .explore a { color: var(--blue-ink, #065f46); text-decoration: none; }
 .explore a:hover { text-decoration: underline; text-underline-offset: 3px; }
-:where(.explore) :focus-visible { outline: 3px solid var(--pink, #34d399); outline-offset: 3px; border-radius: 4px; }
+/* The ring is the deep green (3.8:1 on the paper); the instrument keeps its own, lighter one. */
+:where(.explore) :focus-visible { outline: 3px solid var(--blue, #059669); outline-offset: 3px; border-radius: 4px; }
 /* Buttons keep the page's type, except where a rule of their own says otherwise. The scan screen's
    node and path-label buttons are fixed boxes (NODE_SIZE): the larger type cut words off inside
    them (review of 2026-12-01, item 2). */
@@ -521,7 +522,7 @@ g.gene__rib.is-checked path, g.gene__rib.is-checked circle { stroke: var(--ink);
 .tryform__label { font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
 .tryform__hint { color: var(--ink-3); font-size: 13.5px; }
 .tryform textarea { width: 100%; box-sizing: border-box; min-height: 200px; resize: vertical; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(17, 17, 20, 0.02); color: var(--ink); font: 14.5px/1.7 var(--sans); }
-.tryform textarea:focus { outline: 3px solid var(--pink); outline-offset: 1px; background: #fff; }
+.tryform textarea:focus { outline: 3px solid var(--blue); outline-offset: 1px; background: #fff; }
 .tryform__meta { font-size: 13px; color: var(--blue-ink); font-weight: 600; }
 .page--try .trace__bar { margin: 14px 0; }
 .page--try .trace__bar .btn { white-space: nowrap; flex: none; }
