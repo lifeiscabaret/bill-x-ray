@@ -451,8 +451,8 @@
       "next": "Not in this document, so the search moves to the next one."
     },
     "gene": {
-      "fromLabel": "Bill {doc}",
-      "toLabel": "Law {doc}",
+      "fromLabel": "Bill · {doc}",
+      "toLabel": "Law · {doc}",
       "units": "{n} articles",
       "originalShort": "Bill",
       "finalShort": "Law",
@@ -554,8 +554,8 @@
       "listToggle": "Show as a table",
       "tableTitle": "{filter} — {n} articles",
       "noOriginal": "No original article",
-      "colFrom": "Bill {doc}",
-      "colTo": "Law {doc}",
+      "colFrom": "Bill · {doc}",
+      "colTo": "Law · {doc}",
       "colCheck": "Check"
     },
     "news": {
