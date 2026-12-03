@@ -316,13 +316,18 @@ export function RootPage({ modelOf, id }: { modelOf: (caseId: string) => ScanMod
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
+  const casesRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.body.classList.add("is-riso");
     return () => document.body.classList.remove("is-riso");
   }, []);
-  // A new case opens on its one screen again.
-  useEffect(() => setOpen(false), [q.id]);
+  // A new case opens on its one screen again, and its tab is brought into view in the row that scrolls on a phone.
+  useEffect(() => {
+    setOpen(false);
+    const tab = casesRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (tab && casesRef.current) casesRef.current.scrollLeft = Math.max(0, tab.offsetLeft - 16);
+  }, [q.id]);
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
@@ -350,7 +355,7 @@ export function RootPage({ modelOf, id }: { modelOf: (caseId: string) => ScanMod
   return (
     <div className={`root${open ? " is-open" : ""}`}>
       {/* The top bar is the Lab's (LabBar); here only the three clauses to trace. */}
-      <nav className="root__cases" aria-label={t("explore.questionsLabel")}>
+      <nav className="root__cases" ref={casesRef} aria-label={t("explore.questionsLabel")}>
         {TRACES.map((x) => (
           <a key={x.id} href={hrefOf(traceRoute(x.id))} aria-current={x.id === q.id ? "page" : undefined}>
             {t(`explore.q.${x.id}Tag`)}

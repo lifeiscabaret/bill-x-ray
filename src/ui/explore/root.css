@@ -5,8 +5,8 @@
 body.is-riso { margin: 0; background: #fcfcfe; }
 /* The language switch on this page is the Lab's (explore.css), the same as on every Lab screen. */
 .explore--root { background: #fcfcfe; min-height: 100vh; }
-/* The paper and the three lights come from the Lab wrapper, under the Lab's top bar. */
-.root { min-height: calc(100vh - 64px); padding: 0 clamp(16px, 4vw, 56px) 40px; }
+/* The paper and the three lights come from the Lab wrapper, under the Lab's top bar. Secondary text is #6b6f7d (4.9:1 on the paper), as everywhere in the Lab. */
+.root { --ink-3: #6b6f7d; min-height: calc(100vh - 64px); padding: 0 clamp(16px, 4vw, 56px) 40px; }
 .explore .root a { color: var(--ink); }
 .explore .root a:hover { text-decoration: none; }
 .explore .root .root__cases a { color: var(--ink-2); }
@@ -50,8 +50,8 @@ body.is-riso { margin: 0; background: #fcfcfe; }
 .rfact--who .play__status { font-size: 16px; font-weight: 600; color: var(--ink); }
 .rfact__who { font-size: 13px; color: var(--ink-3); }
 .rmini { display: flex; }
-.rmini__ring { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--pink); background: #fff; color: var(--pink); font-weight: 700; font-size: 14px; }
-.rmini__ring--b { margin-left: -10px; border-color: var(--blue); color: var(--blue); }
+.rmini__ring { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--pink); background: #fff; color: var(--blue-ink); font-weight: 700; font-size: 14px; }
+.rmini__ring--b { margin-left: -10px; border-color: var(--blue); color: var(--blue-ink); }
 .rmini__ring.is-empty { border-style: dotted; border-color: var(--ink-4); color: var(--ink-4); }
 
 .root__actions { margin: clamp(22px, 4vh, 36px) 0 0; }
@@ -79,7 +79,7 @@ body.has-sheet { overflow: hidden; }
   background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.22)); transform-origin: left; animation: root-scan 1.3s cubic-bezier(0.45, 0, 0.25, 1) 0.2s both;
 }
 .rscan__box { position: relative; display: grid; place-items: center; height: 26px; border-radius: 4px; border: 1px solid rgba(20, 20, 28, 0.12); background: rgba(255, 255, 255, 0.75); font: 500 9.5px var(--mono); color: var(--ink-3); }
-.rscan__box.is-hit { background: var(--grad-law); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35); animation: root-pop 0.35s ease-out 1.45s both; }
+.rscan__box.is-hit { background: var(--blue-ink); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35); animation: root-pop 0.35s ease-out 1.45s both; }
 .rscan__label { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 10px 0 0; font: 600 13px var(--sans); color: var(--blue-ink); }
 .rscan--none .rscan__label { color: #4b4f5c; }
 .rscan__ring { width: 11px; height: 11px; border: 2.2px solid var(--orange); border-radius: 50%; }
@@ -180,6 +180,9 @@ body.has-sheet { overflow: hidden; }
 @media (max-width: 760px) {
   .rfacts { grid-template-columns: minmax(0, 1fr); }
   .rfact { min-height: 0; }
+  /* 44 boxes across a phone are a few pixels wide: no numbers inside them (the line under the strip names the article). */
+  .rscan__boxes { gap: 2px; }
+  .rscan__box { height: 22px; font-size: 0; border-radius: 3px; }
 }
 @media (max-width: 1100px) {
   .rsheet__body { grid-template-columns: minmax(0, 1fr); }

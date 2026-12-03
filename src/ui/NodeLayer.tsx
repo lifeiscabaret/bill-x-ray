@@ -59,13 +59,22 @@ function dateLines(model: ScanModel, d: DocumentVersion): string[] {
   });
 }
 
+/**
+ * The short name a version's title ends with, when it is an act's ("... the Example Act (Short Act)"),
+ * so the card says what the enrolled bill became without the whole title. A bracket that is not
+ * an act's name ("(대안)", the alternative) is left out.
+ */
+const shortName = (d: DocumentVersion): string | null => /\(([^()]*\bAct\b[^()]*)\)\s*$/.exec(d.title)?.[1]?.trim() ?? null;
+
 function VersionNode({ model, d }: { model: ScanModel; d: DocumentVersion }) {
   // A stage the translation table holds reads in English on the English screen (D-035); the
   // evidence panel shows it as the source writes it.
   const stage = nameOf(d.localEventLabel);
+  const name = shortName(d);
   return (
     <>
       <strong className="node__title">{docName(d.documentId)}</strong>
+      {name ? <span className="node__name">{name}</span> : null}
       {d.localEventLabel ? (
         <span className="node__stage" lang={stage === d.localEventLabel ? d.language : undefined}>
           {stage}

@@ -116,7 +116,7 @@ describe("dashboard", () => {
   it("names an article on the map when the pointer is on it", async () => {
     at("#/lab");
     const map = screen.getByRole("region", { name: t("explore.home.mapLabel") });
-    const band = within(map).getByRole("button", { name: /^Original Art\. 15 / });
+    const band = within(map).getByRole("button", { name: /^Bill Art\. 15 / });
     await userEvent.hover(band);
     expect(map.textContent).toContain("Art. 18");
     expect(map.textContent).toContain(t("explore.status.checked"));
@@ -220,7 +220,7 @@ describe("from the news", () => {
   it("links the regulatory-improvement claim to final 제23조 directly, with its lineage Not verified (item 1-2)", async () => {
     at("#/news/sedaily-20002418");
     const chip = screen.getByRole("button", { name: /Allowing requests for related regulatory improvements/ });
-    expect(chip.textContent).toContain("Final Art. 23");
+    expect(chip.textContent).toContain("Law Art. 23");
     expect(chip.className).not.toContain("claimchip--checked");
     await userEvent.click(chip);
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
@@ -279,7 +279,7 @@ describe("gene map", () => {
     at(`#/genome/${encodeURIComponent("제34조")}`);
     const side = screen.getByRole("complementary", { name: t("explore.genome.sideLabel") });
     expect(side.textContent).toContain(t("explore.gene.fate.none"));
-    await userEvent.click(screen.getByRole("button", { name: /^Original Art\. 15 / }));
+    await userEvent.click(screen.getByRole("button", { name: /^Bill Art\. 15 / }));
     expect(side.textContent).toContain("Art. 18");
     expect(decodeURIComponent(window.location.hash)).toBe("#/genome/제15조");
   });
@@ -296,7 +296,7 @@ describe("gene map", () => {
     const body = () => within(table()).getAllByRole("row").slice(1);
     expect(within(table()).getByText("All — 41 articles")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${t("explore.genome.filter.new")}`) }));
-    expect(within(table()).getByText("Only in final — 7 articles")).toBeTruthy();
+    expect(within(table()).getByText("Only in the final law — 7 articles")).toBeTruthy();
     expect(body()).toHaveLength(7);
     expect(body().every((r) => r.textContent?.includes(t("explore.gene.fate.new")))).toBe(true);
     expect(body().some((r) => r.textContent?.includes("Art. 23"))).toBe(true);
@@ -312,6 +312,14 @@ describe("cases", () => {
   it("keeps the earlier scan screen and the form on their own route", () => {
     at("#/cases");
     expect(screen.getByRole("button", { name: t("mode.own") })).toBeTruthy();
+  });
+
+  it("names the act on the enrolled bill's card, from the case's own title, and on no other card", async () => {
+    const { container } = at("#/cases");
+    const names = () => [...container.querySelectorAll(".node--version .node__name")].map((n) => n.textContent);
+    expect(names()).toEqual(["CARES Act"]);
+    await userEvent.click(screen.getByRole("button", { name: t("mode.kr") }));
+    expect(names()).toEqual([]);
   });
 });
 
