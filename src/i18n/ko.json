@@ -403,8 +403,8 @@
       "absence": "두 사람이 각자 이 최종본 전문에서 '{terms}'을(를) 찾았고, 나오지 않았어요.",
       "none": "아직 사람이 확인하지 않은 엔진 후보예요.",
       "row": "{doc} · {anchor}",
-      "roles": "역할 {a} {aDate} · 역할 {b} {bDate}",
-      "roleOne": "역할 {a} {aDate}",
+      "roles": "Role {a} · {aDate}, Role {b} · {bDate}",
+      "roleOne": "Role {a} · {aDate}",
       "open": "공식 원문 열기",
       "part": {
         "clause": "원안 조문",
@@ -423,7 +423,7 @@
     "ladder": {
       "side": "{doc} {anchor}",
       "nothing": "(없음)",
-      "legend": "보통 글자는 두 글이 같은 부분이에요. 빨강은 앞 글에만, 초록은 뒤 글에만 있는 글자예요."
+      "legend": "보통 글자는 두 글이 같은 부분이에요. 취소선이 그어진 글자는 앞 글에만, 굵고 바탕이 깔린 글자는 뒤 글에만 있어요."
     },
     "track": {
       "title": "두 원문 정렬",

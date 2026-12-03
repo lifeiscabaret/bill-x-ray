@@ -179,7 +179,6 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
   return (
     <div className="page page--news">
       <header className="page__head">
-        <p className="page__eyebrow">{t("explore.nav.news")}</p>
         <h1 className="page__title">{t("explore.news.title")}</h1>
         <p className="page__lede">{t("explore.news.intro")}</p>
       </header>

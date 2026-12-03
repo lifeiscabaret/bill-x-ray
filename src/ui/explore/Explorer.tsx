@@ -54,7 +54,6 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
             {route.page === "cases" ? (
               <div className="page page--cases">
                 <header className="page__head">
-                  <p className="page__eyebrow">{t("explore.nav.cases")}</p>
                   <h1 className="page__title">{t("explore.cases.title")}</h1>
                   <p className="page__lede">{t("explore.cases.lede")}</p>
                 </header>

@@ -50,8 +50,9 @@ function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc:
   return <ScanBar units={units} hit={hit} flag={c.to ? artName(bare(c.to.anchor)) : null} run={run} />;
 }
 
+// The same way the root page writes a record: the role, then the date written out in the reader's language.
 const rolesOf = (a: string, aDate: string, b: string | null, bDate: string | null) =>
-  b ? t("explore.check.roles", { a, aDate, b, bDate: bDate ?? "" }) : t("explore.check.roleOne", { a, aDate });
+  b ? t("explore.check.roles", { a, aDate: longDate(aDate), b, bDate: longDate(bDate ?? "") }) : t("explore.check.roleOne", { a, aDate: longDate(aDate) });
 
 /**
  * A checked absence in its own three parts (review of 2026-12-01, item 1-1): the original clause,
@@ -248,7 +249,6 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
   return (
     <div className="page page--trace">
       <header className="page__head">
-        <p className="page__eyebrow">{t("explore.nav.trace")}</p>
         <h1 className="page__title">{t("explore.trace.title")}</h1>
         <p className="page__lede">{t("explore.trace.lede")}</p>
       </header>

@@ -107,7 +107,6 @@ body:has(.lab) .language-toggle {
 
 .page { padding-top: clamp(28px, 5vh, 56px); }
 .page__head { margin: 0 0 clamp(22px, 3.4vh, 34px); max-width: 780px; }
-.page__eyebrow { margin: 0 0 10px; color: var(--blue-ink); font-weight: 600; font-size: 14px; letter-spacing: 0; }
 .page__title { margin: 0; font-weight: 700; font-size: clamp(32px, 4vw, 52px); line-height: 1.12; letter-spacing: -0.045em; }
 .page__lede { margin: 14px 0 0; max-width: 44em; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.65; letter-spacing: -0.015em; }
 .page__note { margin: 18px 0 0; color: var(--ink-3); font-size: 13px; }

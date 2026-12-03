@@ -403,8 +403,8 @@
       "absence": "Two people each searched the whole final text for {terms} and found none.",
       "none": "No person has checked this pair: it is an engine candidate.",
       "row": "{doc} · {anchor}",
-      "roles": "role {a} {aDate} · role {b} {bDate}",
-      "roleOne": "role {a} {aDate}",
+      "roles": "Role {a} · {aDate}, Role {b} · {bDate}",
+      "roleOne": "Role {a} · {aDate}",
       "open": "Open the official text",
       "part": {
         "clause": "Original clause",
@@ -423,7 +423,7 @@
     "ladder": {
       "side": "{doc} {anchor}",
       "nothing": "(nothing)",
-      "legend": "Plain text is the same in both. Red was in the first text, green is in the second."
+      "legend": "Plain text is the same in both. A struck-through stretch was in the first text only; a bold, tinted stretch is in the second only."
     },
     "track": {
       "title": "The two official texts, aligned",

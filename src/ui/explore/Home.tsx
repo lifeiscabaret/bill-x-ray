@@ -93,7 +93,7 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
             <dd>{t("explore.kpi.checkedValue", { n: c.checked, total: c.total })}</dd>
           </div>
         </dl>
-        <span className="kpis__real">{t("explore.home.real")}</span>
+        <span className="kpis__real">{t("explore.live")}</span>
         <p className="kpis__scope">{t("explore.kpi.scope", { n: c.checked, total: c.total, rest: c.total - c.checked })}</p>
       </section>
 
