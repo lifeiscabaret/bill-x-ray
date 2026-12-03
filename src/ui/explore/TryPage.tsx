@@ -122,7 +122,6 @@ export function TryPage({ modelOf }: { modelOf: (caseId: string) => ScanModel | 
   return (
     <div className="page page--try">
       <header className="page__head">
-        <p className="page__eyebrow">{t("explore.nav.try")}</p>
         <h1 className="page__title">{t("explore.try.title")}</h1>
         <p className="page__lede">{t("explore.try.lede")}</p>
       </header>

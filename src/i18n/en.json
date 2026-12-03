@@ -349,7 +349,7 @@
       "news": "From the news",
       "genome": "Clause gene map",
       "try": "Try it",
-      "cases": "Cases · your bill"
+      "cases": "Cases"
     },
     "live": "Real data · 5 official texts",
     "note": "Engine and AI results are candidates. \"Confirmed\" appears only where two people each opened the official pages and checked exactly what is shown: the same words, or words that are not there. No scores are shown.",
@@ -403,8 +403,8 @@
       "absence": "Two people each searched the whole final text for {terms} and found none.",
       "none": "No person has checked this pair: it is an engine candidate.",
       "row": "{doc} · {anchor}",
-      "roles": "role {a} {aDate} · role {b} {bDate}",
-      "roleOne": "role {a} {aDate}",
+      "roles": "Role {a} · {aDate}, Role {b} · {bDate}",
+      "roleOne": "Role {a} · {aDate}",
       "open": "Open the official text",
       "part": {
         "clause": "Original clause",
@@ -423,7 +423,7 @@
     "ladder": {
       "side": "{doc} {anchor}",
       "nothing": "(nothing)",
-      "legend": "Plain text is the same in both. Red was in the first text, green is in the second."
+      "legend": "Plain text is the same in both. A struck-through stretch was in the first text only; a bold, tinted stretch is in the second only."
     },
     "track": {
       "title": "The two official texts, aligned",
@@ -451,11 +451,11 @@
       "next": "Not in this document, so the search moves to the next one."
     },
     "gene": {
-      "fromLabel": "Original {doc}",
-      "toLabel": "Final {doc}",
+      "fromLabel": "Bill · {doc}",
+      "toLabel": "Law · {doc}",
       "units": "{n} articles",
-      "originalShort": "Original",
-      "finalShort": "Final",
+      "originalShort": "Bill",
+      "finalShort": "Law",
       "noneLine": "No stretch of text continues anywhere in {doc}.",
       "openTrace": "See the full trace →",
       "candidateHint": "An engine candidate: no person has opened the official text for this one yet.",
@@ -470,11 +470,11 @@
       },
       "aria": {
         "map": "Clause gene map of {from} and {to}",
-        "fromKept": "Original {anchor} {title}: same number, {to}",
-        "fromMoved": "Original {anchor} {title}: moved to {to}",
-        "fromNone": "Original {anchor} {title}: not found in this final version",
-        "toNew": "Final {anchor} {title}: only in the final law",
-        "toLinked": "Final {anchor} {title}: continues from {from}"
+        "fromKept": "Bill {anchor} {title}: same number, {to}",
+        "fromMoved": "Bill {anchor} {title}: moved to {to}",
+        "fromNone": "Bill {anchor} {title}: not found in this final version",
+        "toNew": "Law {anchor} {title}: only in the final law",
+        "toLinked": "Law {anchor} {title}: continues from {from}"
       }
     },
     "legend": {
@@ -506,8 +506,8 @@
       "doorsLabel": "Features",
       "door": {
         "trace": "Where did this clause go?",
-        "traceFrom": "Original Art. 15",
-        "traceTo": "Final Art. 18",
+        "traceFrom": "Bill Art. 15",
+        "traceTo": "Law Art. 18",
         "traceBody": "Pick one clause and the engine sets its words against every article of the final law to find the same root.",
         "news": "From one news sentence to the clause",
         "newsBody": "{n} provisions in {articles} Seoul Economic Daily reports, traced to the clause.",
@@ -528,11 +528,11 @@
     },
     "kpi": {
       "engine": "Engine results · candidates",
-      "total": "Original articles",
+      "total": "Articles in the bill",
       "found": "Root found",
       "moved": "Moved",
       "none": "Not found",
-      "added": "Only in final",
+      "added": "Only in the final law",
       "checked": "Human-confirmed",
       "checkedValue": "{n} of {total}",
       "scope": "Human-confirmed: {n} of {total} — the other {rest} are engine candidates awaiting a person's check."
@@ -546,7 +546,7 @@
         "moved": "Moved",
         "kept": "Same number",
         "none": "Not found",
-        "new": "Only in final"
+        "new": "Only in the final law"
       },
       "hint": "Click a bar to open it",
       "sideLabel": "Picked article",
@@ -554,8 +554,8 @@
       "listToggle": "Show as a table",
       "tableTitle": "{filter} — {n} articles",
       "noOriginal": "No original article",
-      "colFrom": "Original {doc}",
-      "colTo": "Final {doc}",
+      "colFrom": "Bill · {doc}",
+      "colTo": "Law · {doc}",
       "colCheck": "Check"
     },
     "news": {
@@ -589,8 +589,8 @@
       "notLocated": "The engine found no matching article",
       "finalRoot": "Its root is {anchor}",
       "finalNone": "No root found",
-      "originalArt": "Original {anchor}",
-      "finalArt": "Final {anchor}",
+      "originalArt": "Bill {anchor}",
+      "finalArt": "Law {anchor}",
       "inLawDirect": "In the final law, found directly",
       "lineage": "In the original bill",
       "onlyInFinal": "No article of the original bill continues into {anchor}: it is only in the final law. Its lineage in the original bill: Not verified.",
@@ -607,7 +607,7 @@
       "openTrace": "Open in the root finder",
       "openMap": "Show on the map",
       "pathLabel": "From the report to the clause",
-      "run": "AI run: {model}, {date}. The screen shows this recorded run."
+      "run": "The AI's reading was recorded on {date}. This screen replays that recording."
     },
     "play": {
       "by": "Seoul Economic Daily",

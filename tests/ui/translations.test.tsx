@@ -157,7 +157,7 @@ describe("the English screen", () => {
   it("leaves no Korean unmarked on the map with an article picked on either strand", async () => {
     const { container } = at(`#/genome/${encodeURIComponent("제15조")}`);
     expect(unmarked(container)).toEqual([]);
-    await userEvent.click(screen.getAllByRole("button", { name: /^Final Art\. 23 / })[0]!);
+    await userEvent.click(screen.getAllByRole("button", { name: /^Law Art\. 23 / })[0]!);
     expect(unmarked(container)).toEqual([]);
   });
 
@@ -195,7 +195,7 @@ describe("the English screen", () => {
   });
 
   it("gives each quoted news sentence its English, labelled", () => {
-    const { container } = at("#/news");
+    const { container } = at("#/news/sedaily-20002418");
     const sentences = [...container.querySelectorAll(".sentence__text")].filter((p) => p.querySelector("[lang='ko']"));
     expect(sentences.length).toBeGreaterThan(0);
     for (const s of sentences) expect(s.querySelector(".translation")?.textContent).toContain(t("panel.translation"));

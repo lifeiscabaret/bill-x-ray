@@ -10,18 +10,17 @@ import { type CSSProperties, Fragment, useEffect, useRef, useState } from "react
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { mutationCounts } from "./AlignTrack";
-import { absenceOf, absencePathFor, type AlignClause, checkOf, languageOf, NEWS, type NewsClaim, passesOf, type Segment, sourceRow, sourceUrlOf, TRACES, type TraceSpec } from "./data";
+import { absenceOf, absencePathFor, type AlignClause, checkOf, languageOf, NEWS, type NewsClaim, passesOf, ROOT_IDS, type Segment, sourceRow, sourceUrlOf, TRACES, traceRoute, type TraceSpec } from "./data";
 import { artName, docName, longDate } from "./names";
 import { Kor } from "./Kor";
-import { Logo } from "./Logo";
 import { hrefOf } from "./router";
 import { Terms, Translation, withNodes } from "./Translated";
 import { showsTranslations, translationOf } from "./translations";
 import "./play.css";
 import "./root.css";
 
-/** The traces this page draws: one clause of one bill against one final text. */
-export const ROOT_IDS = ["kr15", "kr34"];
+/** The traces this page draws: one clause of one bill against one final text (the list lives in data.ts). */
+export { ROOT_IDS };
 const PER_ROW = 36;
 const numOf = (anchor: string) => anchor.replace(/^제/, "").replace(/조.*$/, "");
 const bare = (anchor: string) => anchor.replace(/\(.*\)$/s, "");
@@ -317,13 +316,18 @@ export function RootPage({ modelOf, id }: { modelOf: (caseId: string) => ScanMod
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
+  const casesRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.body.classList.add("is-riso");
     return () => document.body.classList.remove("is-riso");
   }, []);
-  // A new case opens on its one screen again.
-  useEffect(() => setOpen(false), [q.id]);
+  // A new case opens on its one screen again, and its tab is brought into view in the row that scrolls on a phone.
+  useEffect(() => {
+    setOpen(false);
+    const tab = casesRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (tab && casesRef.current) casesRef.current.scrollLeft = Math.max(0, tab.offsetLeft - 16);
+  }, [q.id]);
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
@@ -350,24 +354,14 @@ export function RootPage({ modelOf, id }: { modelOf: (caseId: string) => ScanMod
 
   return (
     <div className={`root${open ? " is-open" : ""}`}>
-      <header className="play__top root__top">
-        <a className="play__brand" href={hrefOf({ page: "play" })}>
-          <Logo sub={t("explore.root.lab")} />
-        </a>
-        <nav className="root__cases" aria-label={t("explore.questionsLabel")}>
-          {TRACES.map((x) => (
-            <a key={x.id} href={ROOT_IDS.includes(x.id) ? hrefOf({ page: "root", id: x.id }) : hrefOf({ page: "trace", id: x.id })} aria-current={x.id === q.id ? "page" : undefined}>
-              {t(`explore.q.${x.id}Tag`)}
-            </a>
-          ))}
-        </nav>
-        <a className="root__back" href={hrefOf({ page: "play" })}>
-          {t("explore.root.back")}
-        </a>
-        <a className="play__lab" href={hrefOf({ page: "home" })}>
-          {t("explore.play.lab")}
-        </a>
-      </header>
+      {/* The top bar is the Lab's (LabBar); here only the three clauses to trace. */}
+      <nav className="root__cases" ref={casesRef} aria-label={t("explore.questionsLabel")}>
+        {TRACES.map((x) => (
+          <a key={x.id} href={hrefOf(traceRoute(x.id))} aria-current={x.id === q.id ? "page" : undefined}>
+            {t(`explore.q.${x.id}Tag`)}
+          </a>
+        ))}
+      </nav>
 
       {/* One screen: the answer, the scan that found it, three facts, and one way in. */}
       <main className="root__stage" key={q.id}>

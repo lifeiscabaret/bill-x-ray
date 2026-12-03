@@ -34,7 +34,6 @@ export function GenomePage({ modelOf, anchor }: { modelOf: (caseId: string) => S
   return (
     <div className="page page--genome">
       <header className="page__head">
-        <p className="page__eyebrow">{t("explore.nav.genome")}</p>
         <h1 className="page__title">{t("explore.genome.title")}</h1>
         <p className="page__lede">{t("explore.genome.lede", { from: docName(genome.from.documentId), to: docName(genome.to.documentId), total: c.total, toTotal: c.toTotal })}</p>
       </header>

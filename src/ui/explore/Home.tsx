@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { useOrientation } from "../useOrientation";
-import { checkOf, mainGenome, NEWS } from "./data";
+import { checkOf, mainGenome, NEWS, traceRoute } from "./data";
 import { GeneMap, type Pick, StrandLabels } from "./GeneMap";
 import { GeneReadout } from "./GeneReadout";
 import { Legend } from "./Legend";
@@ -66,7 +66,7 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
         <h1 className="hero__title">{t("explore.headline")}</h1>
         <p className="hero__lede">{t("explore.lede")}</p>
         <div className="hero__actions">
-          <a className="btn btn--primary" href={hrefOf({ page: "trace", id: "kr15" })}>
+          <a className="btn btn--primary" href={hrefOf(traceRoute("kr15"))}>
             {t("explore.home.ctaTrace")}
           </a>
           <a className="btn" href={hrefOf({ page: "news", article: null, claim: null })}>
@@ -93,7 +93,7 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
             <dd>{t("explore.kpi.checkedValue", { n: c.checked, total: c.total })}</dd>
           </div>
         </dl>
-        <span className="kpis__real">{t("explore.home.real")}</span>
+        <span className="kpis__real">{t("explore.live")}</span>
         <p className="kpis__scope">{t("explore.kpi.scope", { n: c.checked, total: c.total, rest: c.total - c.checked })}</p>
       </section>
 
@@ -114,7 +114,7 @@ export function Home({ modelOf }: { modelOf: (caseId: string) => ScanModel | nul
       </section>
 
       <section className="doors" aria-label={t("explore.home.doorsLabel")}>
-        <a className="door door--trace" href={hrefOf({ page: "trace", id: "kr15" })}>
+        <a className="door door--trace" href={hrefOf(traceRoute("kr15"))}>
           <span className="door__tag">{t("explore.nav.trace")}</span>
           <strong className="door__title">{t("explore.home.door.trace")}</strong>
           <span className="door__demo" aria-hidden="true">

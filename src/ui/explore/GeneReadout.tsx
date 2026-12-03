@@ -1,7 +1,7 @@
 // What one picked article on the gene map is, in record-state words: where its root is, whether
 // a person checked it, and where to read the full trace.
 import { t } from "../../i18n/t";
-import { traceFor, type Genome } from "./data";
+import { traceFor, traceRoute, type Genome } from "./data";
 import type { Pick } from "./GeneMap";
 import { artName, docName } from "./names";
 import { nameOf } from "./translations";
@@ -52,7 +52,7 @@ export function GeneReadout({ genome, pick, empty }: { genome: Genome; pick: Pic
         <p className="readout__line readout__line--none">{t("explore.gene.noneLine", { doc: docName(genome.to.documentId) })}</p>
       )}
       {trace ? (
-        <a className="readout__go" href={hrefOf({ page: "trace", id: trace.id })}>
+        <a className="readout__go" href={hrefOf(traceRoute(trace.id))}>
           {t("explore.gene.openTrace")}
         </a>
       ) : (

@@ -6,7 +6,7 @@ import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { AlignTrack } from "./AlignTrack";
 import {
-  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, languageOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES,
+  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, languageOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES, traceRoute,
   tracePathsOf, type TraceSpec, verdictOf,
 } from "./data";
 import { artName, docName, longDate, versionName } from "./names";
@@ -50,8 +50,9 @@ function ScanStrip({ c, units, doc, run }: { c: AlignClause; units: number; doc:
   return <ScanBar units={units} hit={hit} flag={c.to ? artName(bare(c.to.anchor)) : null} run={run} />;
 }
 
+// The same way the root page writes a record: the role, then the date written out in the reader's language.
 const rolesOf = (a: string, aDate: string, b: string | null, bDate: string | null) =>
-  b ? t("explore.check.roles", { a, aDate, b, bDate: bDate ?? "" }) : t("explore.check.roleOne", { a, aDate });
+  b ? t("explore.check.roles", { a, aDate: longDate(aDate), b, bDate: longDate(bDate ?? "") }) : t("explore.check.roleOne", { a, aDate: longDate(aDate) });
 
 /**
  * A checked absence in its own three parts (review of 2026-12-01, item 1-1): the original clause,
@@ -248,14 +249,13 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
   return (
     <div className="page page--trace">
       <header className="page__head">
-        <p className="page__eyebrow">{t("explore.nav.trace")}</p>
         <h1 className="page__title">{t("explore.trace.title")}</h1>
         <p className="page__lede">{t("explore.trace.lede")}</p>
       </header>
 
       <nav className="picker" aria-label={t("explore.questionsLabel")}>
         {TRACES.map((x) => (
-          <a key={x.id} className="picker__card" href={hrefOf({ page: "trace", id: x.id })} aria-current={x.id === q.id ? "page" : undefined}>
+          <a key={x.id} className="picker__card" href={hrefOf(traceRoute(x.id))} aria-current={x.id === q.id ? "page" : undefined}>
             <span className="picker__tag">{t(`explore.q.${x.id}Tag`)}</span>
             <span className="picker__text">{t(`explore.q.${x.id}`)}</span>
           </a>

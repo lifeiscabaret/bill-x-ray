@@ -2,8 +2,8 @@
 // sentence and the path draws itself: the report, the model's reading (a proposal), the clause in
 // the original bill, its root in the final law, and whether two roles checked it.
 import type { ScanModel } from "../../contract";
-import { t } from "../../i18n/t";
-import { ALIGNMENTS, absenceOf, checkOf, directOf, languageOf, NEWS, type NewsArticle, type NewsClaim, sourceUrlOf, traceFor } from "./data";
+import { getLanguage, t } from "../../i18n/t";
+import { ALIGNMENTS, absenceOf, checkOf, directOf, languageOf, NEWS, type NewsArticle, type NewsClaim, sourceUrlOf, traceFor, traceRoute } from "./data";
 import { artName } from "./names";
 import { go, hrefOf } from "./router";
 import { Recorded, Terms, Translation, withNodes } from "./Translated";
@@ -159,7 +159,7 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
         </p>
         {absence ? <p className="flow__muted">{t("explore.check.wordsOnly")}</p> : null}
         <p className="flow__links">
-          {trace ? <a href={hrefOf({ page: "trace", id: trace.id })}>{t("explore.news.openTrace")}</a> : null}
+          {trace ? <a href={hrefOf(traceRoute(trace.id))}>{t("explore.news.openTrace")}</a> : null}
           {mapAnchor ? <a href={hrefOf({ page: "genome", anchor: mapAnchor })}>{t("explore.news.openMap")}</a> : null}
         </p>
       </li>
@@ -168,7 +168,8 @@ function Path({ a, c, model }: { a: NewsArticle; c: NewsClaim; model: ScanModel 
 }
 
 export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string) => ScanModel | null; article: string | null; claim: number | null }) {
-  const a = ARTICLES.find((x) => x.inputId === article) ?? ARTICLES[0];
+  // With no article in the address, the edition in the reader's language opens first.
+  const a = ARTICLES.find((x) => x.inputId === article) ?? ARTICLES.find((x) => x.language === getLanguage()) ?? ARTICLES[0];
   if (!a) return <p className="page">{t("explore.missing")}</p>;
   const model = modelOf(a.caseId);
   const at = claim !== null && a.claims[claim] ? claim : 0;
@@ -178,7 +179,6 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
   return (
     <div className="page page--news">
       <header className="page__head">
-        <p className="page__eyebrow">{t("explore.nav.news")}</p>
         <h1 className="page__title">{t("explore.news.title")}</h1>
         <p className="page__lede">{t("explore.news.intro")}</p>
       </header>
@@ -242,7 +242,7 @@ export function NewsPage({ modelOf, article, claim }: { modelOf: (caseId: string
           <Path a={a} c={c} model={model} />
         </aside>
       </div>
-      <p className="page__note">{t("explore.news.run", { model: NEWS[0]?.model ?? "", date: (NEWS[0]?.runAt ?? "").slice(0, 10) })}</p>
+      <p className="page__note">{t("explore.news.run", { date: (NEWS[0]?.runAt ?? "").slice(0, 10) })}</p>
     </div>
   );
 }
