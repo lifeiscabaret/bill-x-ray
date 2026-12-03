@@ -286,6 +286,23 @@ describe("gene map", () => {
     expect(decodeURIComponent(window.location.hash)).toBe("#/genome/제15조");
   });
 
+  it("says a checked article was checked, also when the case holds no trace page for it", () => {
+    at(`#/genome/${encodeURIComponent("제27조")}`);
+    const side = screen.getByRole("complementary", { name: t("explore.genome.sideLabel") });
+    expect(side.textContent).toContain(t("explore.status.checked"));
+    expect(side.textContent).toContain(t("explore.gene.checkedHint"));
+    expect(side.textContent).not.toContain(t("explore.gene.candidateHint"));
+    expect(side.textContent).not.toContain(t("explore.status.candidate"));
+  });
+
+  it("keeps the candidate sentence for an article no person has checked", () => {
+    at(`#/genome/${encodeURIComponent("제5조")}`);
+    const side = screen.getByRole("complementary", { name: t("explore.genome.sideLabel") });
+    expect(side.textContent).toContain(t("explore.status.candidate"));
+    expect(side.textContent).toContain(t("explore.gene.candidateHint"));
+    expect(side.textContent).not.toContain(t("explore.gene.checkedHint"));
+  });
+
   it("filters the map without changing what it says", async () => {
     at("#/genome");
     await userEvent.click(screen.getByRole("button", { name: new RegExp(t("explore.genome.filter.none")) }));
