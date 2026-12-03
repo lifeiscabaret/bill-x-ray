@@ -50,6 +50,7 @@ describe("ko.json", () => {
 
 describe("language toggle", () => {
   it("opens in English and switches every string to Korean and back", async () => {
+    window.history.replaceState(null, "", "/#/lab");
     render(<LanguageRoot start="en" />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.explore.headline);
     await userEvent.click(screen.getByRole("button", { name: "Language: 한국어" }));
@@ -82,6 +83,7 @@ describe("language toggle", () => {
   });
 
   it("comes after the screens in the tab order", () => {
+    window.history.replaceState(null, "", "/#/lab");
     const { container } = render(<LanguageRoot start="en" />);
     const focusable = [...container.querySelectorAll<HTMLElement>("button, input, a[href], [tabindex]:not([tabindex='-1'])")];
     expect(focusable.at(-1)?.className).toBe("language-toggle");

@@ -341,6 +341,7 @@
     "lede": "Bill numbers change at every stage. Bill X-Ray follows the words of a clause instead, with the sequence alignment biologists use to find a gene after it has moved and mutated.",
     "navLabel": "Features",
     "nav": {
+      "play": "Play",
       "home": "Dashboard",
       "trace": "Root finder",
       "news": "From the news",
@@ -621,10 +622,11 @@
       "kept": "{anchor} → {anchor}. Same number.",
       "none": "{anchor}. Not found in this final version.",
       "only": "{anchor}. Only in the final law.",
-      "open": "Open the film →",
+      "open": "See full trace →",
       "next": "Tap any gene.",
       "count": "{n} of {total} read",
       "mutationsLabel": "Words that changed",
+      "mutationsSum": "Wording edits in the official Korean text: {n}",
       "rotate": "Turn your phone sideways."
     },
     "try": {

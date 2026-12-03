@@ -41,21 +41,25 @@ describe("routes", () => {
       expect(parseRoute(hrefOf(r))).toEqual(r);
   });
 
-  it("still opens the earlier tab addresses, and anything unknown opens the dashboard", () => {
+  it("still opens the earlier tab addresses, and the bare or an unknown address opens the instrument", () => {
     expect(parseRoute("#news")).toEqual({ page: "news", article: null, claim: null });
     expect(parseRoute("#map")).toEqual({ page: "genome", anchor: null });
     expect(parseRoute("#cases")).toEqual({ page: "cases" });
-    expect(parseRoute("#/nowhere")).toEqual({ page: "home" });
+    expect(parseRoute("#/nowhere")).toEqual({ page: "play" });
+    expect(parseRoute("")).toEqual({ page: "play" });
+    expect(parseRoute("#/")).toEqual({ page: "play" });
+    expect(parseRoute("#/lab")).toEqual({ page: "home" });
     expect(parseRoute("#/genome/%E0%A4%A")).toEqual({ page: "genome", anchor: null });
   });
 });
 
 describe("dashboard", () => {
   it("opens with the question, one link per feature, and counts from the bill-wide map", () => {
-    at("");
+    at("#/lab");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t("explore.headline"));
     const nav = screen.getByRole("navigation", { name: t("explore.navLabel") });
-    expect(within(nav).getAllByRole("link")).toHaveLength(6);
+    expect(within(nav).getAllByRole("link")).toHaveLength(7);
+    expect(within(nav).getByRole("link", { name: t("explore.nav.play") }).getAttribute("href")).toBe("#/play");
     expect(within(nav).getByRole("link", { name: t("explore.nav.home") }).getAttribute("aria-current")).toBe("page");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     const value = (k: string) => within(kpis).getByText(t(`explore.kpi.${k}`)).nextElementSibling?.textContent;
@@ -64,7 +68,7 @@ describe("dashboard", () => {
   });
 
   it("keeps the engine's counts apart from the five the people checked (review of 2026-12-01, item 4)", () => {
-    at("");
+    at("#/lab");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     expect(kpis.textContent).toContain(t("explore.kpi.engine"));
     expect(kpis.textContent).toContain("Human-confirmed: 5 of 41 — the other 36 are engine candidates awaiting a person's check.");
@@ -72,7 +76,7 @@ describe("dashboard", () => {
   });
 
   it("names an article on the map when the pointer is on it", async () => {
-    at("");
+    at("#/lab");
     const map = screen.getByRole("region", { name: t("explore.home.mapLabel") });
     const band = within(map).getByRole("button", { name: /^Original Art\. 15 / });
     await userEvent.hover(band);
@@ -303,6 +307,12 @@ describe("record-state rules", () => {
 });
 
 describe("instrument (#/play)", () => {
+  it("is what the bare address opens, with a way to the Lab and back", () => {
+    at("");
+    expect(screen.getByRole("button", { name: t("explore.play.start") })).toBeTruthy();
+    expect(screen.getByRole("link", { name: t("explore.play.lab") }).getAttribute("href")).toBe("#/lab");
+  });
+
   it("opens on one Start button, then plays Art. 15 and lets every key be played", async () => {
     document.documentElement.dataset.motion = "reduce"; // no timed scan in the test
     at("#/play");
@@ -315,6 +325,11 @@ describe("instrument (#/play)", () => {
     expect(await screen.findByText(t("explore.play.first", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
     expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
     expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
+
+    // Art. 15 names its edits in English above the chips, and links to the full trace.
+    expect(screen.getByText(t("explore.play.mutationsSum", { n: 4 }))).toBeTruthy();
+    expect(screen.getByRole("link", { name: t("explore.play.open") }).getAttribute("href")).toBe("#/trace/kr15");
+    expect(t("explore.play.open")).not.toMatch(/film/i);
 
     await userEvent.click(keys()[33]!);
     expect(await screen.findByText(t("explore.play.none", { anchor: "Art. 34" }))).toBeTruthy();

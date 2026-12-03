@@ -59,7 +59,7 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
   return (
     <div className={`explore explore--${route.page}`}>
       <header className="topbar">
-        <a className="topbar__brand" href={hrefOf({ page: "home" })}>
+        <a className="topbar__brand" href={hrefOf({ page: "play" })}>
           <Mark />
           <span className="topbar__name">{t("explore.brand")}</span>
         </a>

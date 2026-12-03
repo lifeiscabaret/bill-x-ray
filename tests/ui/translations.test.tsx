@@ -129,7 +129,7 @@ const at = (hash: string) => {
 };
 
 describe("the English screen", () => {
-  it.each(["", "#/trace/kr15", "#/trace/kr34", "#/trace/us2", "#/genome", "#/try", "#/play"])("leaves no Korean unmarked at %s", (hash) => {
+  it.each(["", "#/lab", "#/trace/kr15", "#/trace/kr34", "#/trace/us2", "#/genome", "#/try", "#/play"])("leaves no Korean unmarked at %s", (hash) => {
     const { container } = at(hash);
     expect(unmarked(container)).toEqual([]);
   });
