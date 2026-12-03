@@ -76,7 +76,7 @@ body.is-playing:has(.play) .language-toggle {
 .play__scale { margin: 0 0 0.5em; white-space: nowrap; font: 500 11px/1 "BX Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink-3); }
 .play__scale span { padding: 0 0.45em; color: var(--ink-4); }
 
-.play__stage { position: relative; flex: 1; min-height: 260px; display: flex; align-items: center; overflow: visible; isolation: isolate; }
+.play__stage { position: relative; flex: 1; min-height: 260px; display: flex; align-items: center; overflow: visible; isolation: isolate; padding-bottom: 84px; }
 /* A soft lamp that follows the pointer and wakes the paper under it. */
 .play__glow {
   --x: 50%; --y: 50%;
@@ -93,7 +93,9 @@ body.is-playing:has(.play) .language-toggle {
 }
 @keyframes play-head { from { transform: translateX(-110%); } to { transform: translateX(320%); } }
 
-.play__svg { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; }
+.play__svg { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; transition: opacity 0.55s ease; }
+.play.is-cover .play__svg { opacity: 0.62; touch-action: pan-y; cursor: grab; }
+.play.is-cover .play__svg:active { cursor: grabbing; }
 
 .play__axis { pointer-events: none; }
 .play__rowlabel { fill: var(--ink-3); font: 600 9.5px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
@@ -120,7 +122,6 @@ body.is-playing:has(.play) .language-toggle {
   animation-delay: calc(var(--i) * 16ms);
 }
 .play__peak text { fill: var(--ink-3); font: 500 10px var(--sans); pointer-events: none; }
-.play__peak { animation: peak-float 11s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s); }
 .play__stage:hover .play__peak path { fill-opacity: 0.18; }
 .play__peak:hover path, .play__peak.is-hover path, .play__peak:focus-visible path { fill-opacity: 0.34; stroke: var(--blue); transform: scaleY(1.06); }
 .play__peak:hover text, .play__peak.is-hover text, .play__peak:focus-visible text { fill: var(--ink); font-weight: 700; }
@@ -136,7 +137,6 @@ body.is-playing:has(.play) .language-toggle {
 .play__beckon { fill: none; stroke: var(--green); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; animation: beckon 3.4s ease-out infinite; }
 @keyframes beckon { 0% { transform: scale(0.5); opacity: 0.85; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
 @keyframes peak-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes peak-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.2px); } }
 
 .play__baseline { stroke: rgba(17, 17, 20, 0.2); stroke-width: 1; }
 
@@ -174,6 +174,99 @@ body.is-playing:has(.play) .language-toggle {
 .play__lg--none::before { width: 8px; height: 8px; border: 2px solid var(--coral); border-radius: 50%; }
 .play__lg--new::before { content: "+"; color: var(--green); font-weight: 700; font-size: 14px; line-height: 1; }
 .play__count { margin: 0; font-weight: 500; font-size: 12px; color: var(--ink-3); }
+
+/* The front door: a question, one Start in the middle, and the board drifting underneath. */
+.play__cover {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; padding-bottom: 84px; pointer-events: none; animation: cover-in 0.6s ease-out both;
+}
+@keyframes cover-in { from { opacity: 0; } to { opacity: 1; } }
+.play__start {
+  position: relative; pointer-events: auto; display: grid; place-items: center; width: clamp(90px, 8.2vw, 120px); aspect-ratio: 1;
+  border: 2.5px solid transparent; border-radius: 50%; cursor: pointer; color: var(--ink);
+  background: linear-gradient(#fff, #fff) padding-box, var(--grad-law) border-box;
+  box-shadow: 0 18px 50px rgba(16, 185, 129, 0.2), 0 4px 16px rgba(5, 150, 105, 0.16);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+}
+.explore button.play__start:not(.node):not(.label) { font: 600 clamp(16px, 1.35vw, 19px)/1 var(--sans); letter-spacing: -0.02em; }
+.play__start::before {
+  content: ""; position: absolute; inset: -15px; border-radius: 50%; border: 1px solid rgba(16, 185, 129, 0.3);
+  animation: start-halo 3.4s ease-out infinite; pointer-events: none;
+}
+.play__start:hover { transform: scale(1.06); box-shadow: 0 22px 60px rgba(16, 185, 129, 0.28), 0 6px 20px rgba(5, 150, 105, 0.2); }
+.play__start:active { transform: scale(0.97); }
+.play__hint {
+  margin: 0; max-width: 27em; padding: 9px 16px; text-align: center; color: var(--ink-2); font-size: 13px; line-height: 1.5; letter-spacing: -0.01em;
+  border-radius: 999px; background: rgba(252, 252, 254, 0.88); box-shadow: 0 6px 20px rgba(17, 17, 20, 0.05), 0 0 0 1px rgba(17, 17, 20, 0.04);
+  backdrop-filter: blur(3px);
+}
+@keyframes start-halo { 0% { transform: scale(0.86); opacity: 0.85; } 70%, 100% { transform: scale(1.42); opacity: 0; } }
+
+/* The X-ray: a soft beam runs along the row the answer must be in, and the row answers as it passes. */
+.play__beam { pointer-events: none; transform-box: fill-box; transform-origin: left center; animation: beam-sweep var(--dur, 620ms) cubic-bezier(0.42, 0, 0.28, 1) both; }
+.play__beam-fill { fill: url(#bx-beam); }
+/* Over the tall bill row the wash is lighter, so the peaks keep their lines as it passes. */
+.play__beam--to { opacity: 0.6; }
+.play__beam-edge { stroke: #059669; stroke-width: 2; stroke-linecap: round; }
+@keyframes beam-sweep { from { transform: scaleX(0.002); } to { transform: scaleX(1); } }
+.play__box.is-probed rect { animation: probe-box 520ms ease-out var(--delay, 0ms) both; }
+@keyframes probe-box { 0% { fill: rgba(16, 185, 129, 0); } 30% { fill: rgba(16, 185, 129, 0.34); stroke: var(--green); } 100% { fill: rgba(255, 255, 255, 0.9); } }
+.play__peak.is-probed path { animation: probe-peak 560ms ease-out var(--delay, 0ms) both; }
+@keyframes probe-peak { 0% { fill-opacity: 0.1; } 26% { fill-opacity: 0.46; stroke: var(--green); } 100% { fill-opacity: 0.1; } }
+
+/* What the beam found, ringed where it sits. */
+.play__ring {
+  fill: none; stroke: var(--blue); stroke-width: 2.4; vector-effect: non-scaling-stroke; pointer-events: none;
+  transform-box: fill-box; transform-origin: center; animation: ring-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.play__ring--none { stroke: var(--coral); }
+@keyframes ring-in { 0% { transform: scale(1.14); opacity: 0; stroke-width: 6; } 22% { opacity: 1; } 100% { transform: scale(1); opacity: 0.92; stroke-width: 2.2; } }
+.play__line.is-now { stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: play-draw 0.75s ease-out 0.1s forwards; }
+.play__line.is-now.is-candidate { stroke-dasharray: 6 5; stroke-dashoffset: 0; animation: line-fade 0.6s ease-out both; }
+.play.is-cover .play__tip { display: none; }
+
+/* The bar under the board, where the reading lands. It never covers the board. */
+.play__dock { position: absolute; z-index: 5; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; padding: 0 2px; }
+.play__dockhint { margin: 0; align-self: center; color: var(--ink-3); font-size: 12.5px; letter-spacing: -0.01em; animation: rise 0.5s ease-out both; }
+.pscan {
+  display: flex; align-items: center; gap: 16px; width: 100%; min-height: 54px; padding: 8px 10px 8px 16px;
+  border: 1px solid rgba(17, 17, 20, 0.09); border-radius: 14px; background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 14px 38px rgba(17, 17, 20, 0.09), 0 2px 8px rgba(17, 17, 20, 0.05);
+  animation: bar-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes bar-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pscan__pair { flex: none; display: inline-flex; align-items: baseline; gap: 0.04em; font-weight: 700; font-size: 25px; line-height: 1; letter-spacing: -0.05em; }
+.pscan__num { color: var(--ink); }
+.pscan__num--law { background-image: var(--grad-law); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pscan__num--law:not(.is-landed) { background: none; color: var(--ink-4); -webkit-text-fill-color: var(--ink-4); }
+.pscan__num--wait { color: var(--ink-4); min-width: 2ch; display: inline-block; text-align: right; }
+.pscan__num.is-landed { animation: num-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes num-in { 0% { opacity: 0.2; transform: translateY(-5px); } 100% { opacity: 1; transform: none; } }
+.pscan__op { font-weight: 400; font-size: 0.62em; padding: 0 0.12em; color: var(--ink-4); }
+.pscan__op--new { color: var(--green); }
+.pscan__op--none { flex: none; align-self: center; width: 0.42em; height: 0.42em; padding: 0; margin-left: 0.14em; border: 0.07em solid var(--coral); border-radius: 50%; }
+.pscan__say { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 1px 0; }
+.pscan__line { font-weight: 600; font-size: 14px; line-height: 1.35; letter-spacing: -0.02em; }
+.pscan__title { color: var(--ink-3); font-size: 12px; line-height: 1.5; letter-spacing: -0.005em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pscan__reading { color: var(--ink-2); font-weight: 500; font-size: 13.5px; letter-spacing: -0.015em; }
+.pscan__reading::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--green); vertical-align: 0.05em; animation: reading-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes reading-pulse { from { opacity: 0.2; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+.pscan__status { flex: none; font-size: 12px; gap: 7px; white-space: nowrap; }
+.pscan__status .play__seal { width: 22px; height: 15px; }
+.pscan__status .play__seal::before, .pscan__status .play__seal::after { width: 15px; height: 15px; }
+.pscan__status .play__seal::after { left: 7px; }
+.pscan__status.play__status--candidate .play__seal::before { width: 13px; height: 13px; left: 3px; border-width: 1.5px; }
+.pscan__more {
+  flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--ink); color: #fff; cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, transform 0.15s;
+}
+.explore button.pscan__more:not(.node):not(.label) { font: 600 13px/1 var(--sans); letter-spacing: -0.01em; }
+.pscan__more:hover { background: #000; }
+.pscan__more:active { transform: scale(0.98); }
+.pscan__x { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer; }
+.explore button.pscan__x:not(.node):not(.label) { font: 400 20px/1 var(--sans); }
+.pscan__x:hover { background: rgba(17, 17, 20, 0.05); color: var(--ink); }
 
 /* Shared with #/root: the printed pair and the two-role mark. */
 .play__big { margin: 0; display: flex; align-items: center; gap: 0.06em; font-weight: 700; font-size: clamp(56px, 6vw, 92px); line-height: 0.9; letter-spacing: -0.06em; }
@@ -305,13 +398,36 @@ body.is-playing:has(.play) .language-toggle {
   .pdetail__hero .play__big { font-size: 58px; }
   @keyframes sheet-in { from { transform: translateY(40px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 }
+@media (max-width: 720px) {
+  .pscan { gap: 10px; padding-left: 12px; }
+  .pscan__pair { font-size: 21px; }
+  .pscan__title { display: none; }
+  .pscan__status { display: none; }
+  .pscan__more { min-height: 34px; padding: 0 12px; }
+  .explore button.pscan__more:not(.node):not(.label) { font-size: 12px; }
+}
 @media (max-height: 620px) {
   .play { padding-bottom: 10px; }
   .play__top { padding-top: 14px; }
   .play__intro { padding-top: 10px; padding-bottom: 2px; gap: 8px; }
   .play__hero { font-size: clamp(22px, 2.8vw, 34px); }
   .play__scale { font-size: 10px; }
-  .play__stage { min-height: 0; }
+  .play__stage { min-height: 0; padding-bottom: 60px; }
+  .play__svg { height: 100%; }
+  .play__cover { padding-bottom: 60px; gap: 12px; }
+  .play__start { width: 76px; }
+  .explore button.play__start:not(.node):not(.label) { font-size: 15px; }
+  .play__hint { font-size: 11.5px; max-width: 30em; }
+  .play__dock { bottom: 4px; }
+  .pscan { min-height: 42px; padding: 5px 8px 5px 12px; gap: 10px; border-radius: 11px; }
+  .pscan__pair { font-size: 19px; }
+  .pscan__line { font-size: 12.5px; }
+  .pscan__title, .pscan__status { display: none; }
+  .pscan__more { min-height: 32px; padding: 0 12px; }
+  .explore button.pscan__more:not(.node):not(.label) { font-size: 12px; }
+  .pscan__x { width: 28px; height: 28px; }
+  .play__dockhint { font-size: 11.5px; }
+  .play__tip { display: none; }
   .play__foot { padding-top: 4px; }
   .pdetail__panel { padding-top: 14px; }
   .pdetail__hero { min-height: 96px; margin-top: 8px; }
@@ -335,5 +451,7 @@ body.is-playing:has(.play) .language-toggle {
   animation: none !important; transition: none !important;
 }
 :root[data-motion="reduce"] .play .pdetail * { animation: none !important; }
-:root[data-motion="reduce"] .play__line.is-hover { stroke-dashoffset: 0; stroke-dasharray: none; }
+:root[data-motion="reduce"] .play__line.is-hover, :root[data-motion="reduce"] .play__line.is-now { stroke-dashoffset: 0; stroke-dasharray: none; }
 :root[data-motion="reduce"] .play__stage::before, :root[data-motion="reduce"] .play__beckon { display: none; }
+:root[data-motion="reduce"] .play__beam, :root[data-motion="reduce"] .play__ring, :root[data-motion="reduce"] .play__start::before { display: none; }
+:root[data-motion="reduce"] .pscan__reading::after { animation: none; opacity: 0.6; }

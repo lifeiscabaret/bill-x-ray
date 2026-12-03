@@ -1,11 +1,13 @@
-// The instrument (#/play), 2026-12-03 fourth pass. The board is the front door: the 41 articles of
-// the original bill as peaks under the 44 articles of the final law, both drawn at once and both
-// pressable. There is no demo to sit through: point at a peak and its thread comes alive, press it
-// and the article opens on a specimen card where the rubber stamp, the verdict, the word-by-word
-// edits and the official text belong to that article alone. What the reader has opened stays for
-// the session (sessionStorage), so a trip to the Lab and back returns to the same board, not to a
-// fresh cover. Counts only, never a score (D-012); Confirmed only where two roles checked (D-027).
-// On the English screen the official Korean sits under a KOR switch.
+// The instrument (#/play), 2026-12-04 fifth pass. The front door is the question, a Start button in
+// the middle, and the gene board alive underneath: every article of the bill and of the final law
+// drifts a little, takes a poke or a drag as a push, passes the ripple to its neighbours and springs
+// back where it belongs, until Start opens the board itself for the session (sessionStorage), so a
+// trip to the Lab returns to the board, not to the cover. Pressing an article no longer throws a card
+// over the board: an X-ray beam sweeps the row the answer must be in, the article it finds raises its
+// ring, the thread draws, the two numbers settle in a compact bar under the board with the verdict,
+// and only that bar's "Open the card" opens the stamped specimen card. Counts only, never a score
+// (D-012); Confirmed only where two roles checked (D-027). On the English screen the official Korean
+// sits under a KOR switch.
 import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
@@ -33,9 +35,19 @@ interface Board {
 const BOARD: Board = { H: 500, LAW: [76, 118], BASE: 446, MIN: 30, MAX: 270 };
 const SHORT_BOARD: Board = { H: 300, LAW: [38, 70], BASE: 268, MIN: 18, MAX: 148 };
 
+/** How the board answers a press: the article lifts, the beam sweeps its row, the answer lands. */
+const RISE_MS = 180;
+const LAND_MS = 420;
+const SCAN_MS = { from: 620, to: 440 } as const;
+
 const numOf = (anchor: string) => anchor.replace(/^제/, "").replace(/조$/, "");
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+const motionFull = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
 
 export type Pick = { side: "from" | "to"; anchor: string };
+
+type Phase = "rise" | "scan" | "land" | "done";
+type Scan = Pick & { phase: Phase };
 
 /** Peaks grow with the square root of the article's length, so the longest (1,438 characters)
  *  does not flatten the shortest, and never fall below a pressable height. */
@@ -69,6 +81,33 @@ function recordOf(model: ScanModel | null, ref: Genome["from"], anchor: string):
   const starts = (a: string) => a === anchor || (a.startsWith(anchor) && !/^[0-9의]/.test(a.slice(anchor.length)));
   const row = rows.find((e) => starts(e.anchor));
   return { excerpt: row?.excerpt ?? "", url: sourceUrlOf(model, ref) };
+}
+
+/** Everything one pressed article says, shared by the bar under the board and the card it opens. */
+function readPick(g: Genome, pick: Pick) {
+  const fromBand = pick.side === "from" ? g.fromBands.find((x) => x.anchor === pick.anchor) : undefined;
+  const toBand = pick.side === "to" ? g.toBands.find((x) => x.anchor === pick.anchor) : undefined;
+  const band = fromBand ?? toBand;
+  if (!band) return null;
+  const source = toBand?.fate === "linked" ? g.fromBands.find((x) => x.to === toBand.anchor) : undefined;
+  const pair = fromBand ?? source;
+  const checked = !!pair?.checked;
+  const to = fromBand?.to ? g.toBands.find((x) => x.anchor === fromBand.to) : undefined;
+  const title = to?.title ?? (toBand?.title || fromBand?.title || "");
+  const line = pair
+    ? pair.fate === "none"
+      ? t("explore.play.none", { anchor: artName(pair.anchor) })
+      : pair.fate === "kept"
+        ? t("explore.play.kept", { anchor: artName(pair.anchor) })
+        : t("explore.play.moved", { from: artName(pair.anchor), to: artName(pair.to) })
+    : t("explore.play.only", { anchor: artName(pick.anchor) });
+  const word = !pair ? t("explore.play.stampNew") : pair.fate === "none" ? t("explore.play.stampNone") : pair.fate === "kept" ? t("explore.play.stampSame") : t("explore.play.stampMoved");
+  const top = pair
+    ? pair.fate === "none"
+      ? t("explore.play.stampBill", { from: artName(pair.anchor) })
+      : `${t("explore.play.stampBill", { from: artName(pair.anchor) })} → ${t("explore.play.stampLaw", { to: artName(pair.to) })}`
+    : t("explore.play.stampLaw", { to: artName(toBand!.anchor) });
+  return { fromBand, toBand, band, pair, checked, title, line, word, top, trace: pair ? traceFor(g.caseId, pair.anchor) : null, ref: pick.side === "from" ? g.from : g.to };
 }
 
 /**
@@ -201,6 +240,7 @@ const STORE_KEY = "billxray.play.v2";
 interface Saved {
   read: string[];
   last: Pick | null;
+  entered: boolean;
 }
 
 function loadSaved(): Saved {
@@ -210,9 +250,9 @@ function loadSaved(): Saved {
     const read = Array.isArray(saved?.read) ? saved.read.filter((s): s is string => typeof s === "string") : [];
     const p = saved?.last;
     const last = p && (p.side === "from" || p.side === "to") && typeof p.anchor === "string" ? p : null;
-    return { read, last };
+    return { read, last, entered: !!saved?.entered };
   } catch {
-    return { read: [], last: null };
+    return { read: [], last: null, entered: false };
   }
 }
 
@@ -228,6 +268,301 @@ function useShortBoard(): boolean {
     return () => mq.removeEventListener("change", onChange);
   }, []);
   return short;
+}
+
+/** Where each article sits on the board, for the field that moves it. */
+interface FieldPos {
+  x: number;
+  y: number;
+  i: number;
+}
+interface FieldNode extends FieldPos {
+  el: SVGGElement;
+  px: number;
+  py: number;
+  vx: number;
+  vy: number;
+  ax: number;
+  ay: number;
+  seed: number;
+}
+
+/**
+ * The board is a strand, not a poster. Before Start it is alive: every box and peak drifts on its
+ * own, a poke pushes the articles around the pointer, a drag carries one, the push runs along the
+ * row as a ripple, and a spring pulls each one back to where it belongs. Positions are written
+ * straight to the nodes, never through React, and nothing moves under reduced motion.
+ */
+function useGeneField(svgRef: React.RefObject<SVGSVGElement | null>, home: Map<string, FieldPos>, live: boolean) {
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || home.size === 0) return;
+    const nodes: FieldNode[] = [];
+    for (const el of svg.querySelectorAll<SVGGElement>("[data-field]")) {
+      const at = el.dataset.key ? home.get(el.dataset.key) : undefined;
+      if (at) nodes.push({ el, ...at, px: 0, py: 0, vx: 0, vy: 0, ax: 0, ay: 0, seed: (at.i * 0.7 + el.dataset.key!.length * 0.31) % 6.283 });
+    }
+    if (nodes.length === 0) return;
+
+    // Start was pressed, or motion is off: every article glides home once, then is left alone.
+    if (!live || !motionFull()) {
+      for (const n of nodes) {
+        n.el.style.transition = live ? "transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1)" : "";
+        n.el.style.transform = "translate(0px, 0px)";
+      }
+      const id = window.setTimeout(() => {
+        for (const n of nodes) {
+          n.el.style.transition = "";
+          n.el.style.transform = "";
+        }
+      }, 640);
+      return () => window.clearTimeout(id);
+    }
+
+    const lawRow = nodes.filter((n) => n.el.closest(".play__final"));
+    const billRow = nodes.filter((n) => n.el.closest(".play__peaks"));
+    const R = 130;
+    let pointer: { x: number; y: number } | null = null;
+    // The push belongs to a moving hand: it fades a fifth of a second after the pointer stops, and
+    // the strand springs back. A resting cursor leaves the articles where they belong.
+    let power = 0;
+    let grabbed: FieldNode | null = null;
+    let origin = { x: 0, y: 0 };
+    let held = { x: 0, y: 0 };
+    let raf = 0;
+    let last = performance.now();
+
+    const toView = (e: PointerEvent) => {
+      const r = svg.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const box = svg.viewBox?.baseVal;
+      const w = box && box.width ? box.width : X0 + W;
+      const h = box && box.height ? box.height : BOARD.H;
+      return { x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * h };
+    };
+
+    const push = (p: { x: number; y: number }, power: number) => {
+      for (const n of nodes) {
+        const dx = n.x + n.px - p.x;
+        const dy = n.y + n.py - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d > R) continue;
+        const f = (1 - d / R) ** 2 * power;
+        n.vx += (dx / d) * f;
+        n.vy += (dy / d) * f;
+      }
+    };
+
+    const down = (e: PointerEvent) => {
+      const p = toView(e);
+      if (!p) return;
+      pointer = p;
+      let near: FieldNode | null = null;
+      let best = 74;
+      for (const n of nodes) {
+        const d = Math.hypot(n.x + n.px - p.x, n.y + n.py - p.y);
+        if (d < best) {
+          best = d;
+          near = n;
+        }
+      }
+      if (near) {
+        grabbed = near;
+        origin = p;
+        held = { x: near.px, y: near.py };
+        near.vx = 0;
+        near.vy = 0;
+        try {
+          svg.setPointerCapture(e.pointerId);
+        } catch {
+          // Not every browser grants capture; the drag still works while the pointer stays on the board.
+        }
+      } else {
+        push(p, 4.6);
+      }
+    };
+
+    const move = (e: PointerEvent) => {
+      const p = toView(e);
+      if (!p) return;
+      pointer = p;
+      power = Math.min(power + 0.55, 2.4);
+      if (!grabbed) return;
+      const nx = clamp(held.x + p.x - origin.x, -70, 70);
+      const ny = clamp(held.y + p.y - origin.y, -70, 70);
+      grabbed.vx = (nx - grabbed.px) * 0.5;
+      grabbed.vy = (ny - grabbed.py) * 0.5;
+      grabbed.px = nx;
+      grabbed.py = ny;
+    };
+
+    const up = (e: PointerEvent) => {
+      grabbed = null;
+      if (e.pointerType !== "mouse") pointer = null;
+    };
+
+    const leave = () => {
+      if (!grabbed) pointer = null;
+    };
+
+    const frame = (now: number) => {
+      const dt = Math.min((now - last) / 16.667, 2.4);
+      last = now;
+      for (const n of nodes) {
+        n.ax = 0;
+        n.ay = 0;
+      }
+      // A push travels along a row: neighbours pull each other back into line, one step behind.
+      for (const row of [lawRow, billRow]) {
+        for (let i = 1; i < row.length; i++) {
+          const a = row[i - 1]!;
+          const b = row[i]!;
+          const dx = b.px - a.px;
+          const dy = b.py - a.py;
+          a.ax += dx * 0.014;
+          a.ay += dy * 0.014;
+          b.ax -= dx * 0.014;
+          b.ay -= dy * 0.014;
+        }
+      }
+      if (pointer && power > 0.02) {
+        for (const n of nodes) {
+          if (n === grabbed) continue;
+          const dx = n.x + n.px - pointer.x;
+          const dy = n.y + n.py - pointer.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d >= R) continue;
+          const f = (1 - d / R) ** 2 * power;
+          n.ax += (dx / d) * f;
+          n.ay += (dy / d) * f;
+        }
+        power *= 0.9;
+      }
+      const k = 0.05;
+      const c = 0.1;
+      for (const n of nodes) {
+        if (n === grabbed) {
+          n.vx = 0;
+          n.vy = 0;
+        } else {
+          const tx = Math.sin(now * 0.00042 + n.seed) * 2.6;
+          const ty = Math.cos(now * 0.0003 + n.seed * 1.7) * 2.1;
+          n.vx += (-k * (n.px - tx) - c * n.vx + n.ax) * dt;
+          n.vy += (-k * (n.py - ty) - c * n.vy + n.ay) * dt;
+          n.px = clamp(n.px + n.vx * dt, -70, 70);
+          n.py = clamp(n.py + n.vy * dt, -70, 70);
+        }
+        n.el.style.transform = `translate(${n.px.toFixed(2)}px, ${n.py.toFixed(2)}px)`;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    svg.addEventListener("pointerdown", down);
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerup", up);
+    svg.addEventListener("pointercancel", up);
+    svg.addEventListener("pointerleave", leave);
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      svg.removeEventListener("pointerdown", down);
+      svg.removeEventListener("pointermove", move);
+      svg.removeEventListener("pointerup", up);
+      svg.removeEventListener("pointercancel", up);
+      svg.removeEventListener("pointerleave", leave);
+    };
+  }, [svgRef, home, live]);
+}
+
+/** The pair in the summary bar: the bill's number, the law's number, and the mark between them.
+ *  Until the beam lands, the number it is still looking for counts through the articles. */
+function PairChip({ g, scan, spin }: { g: Genome; scan: Scan; spin: string }) {
+  const landed = scan.phase === "land" || scan.phase === "done";
+  if (scan.side === "to") {
+    const source = g.fromBands.find((f) => f.to === scan.anchor);
+    if (!source) {
+      return (
+        <span className="pscan__pair" aria-hidden="true">
+          <span className="pscan__op pscan__op--new">+</span>
+          <b className={`pscan__num pscan__num--law${landed ? " is-landed" : ""}`}>{landed ? numOf(scan.anchor) : spin}</b>
+        </span>
+      );
+    }
+    return (
+      <span className="pscan__pair" aria-hidden="true">
+        {landed ? <b className="pscan__num">{numOf(source.anchor)}</b> : <b className="pscan__num pscan__num--wait">{spin}</b>}
+        <span className={`pscan__op pscan__op--${source.fate}`}>{source.fate === "kept" ? "=" : "→"}</span>
+        <b className="pscan__num pscan__num--law">{numOf(scan.anchor)}</b>
+      </span>
+    );
+  }
+  const b = g.fromBands.find((x) => x.anchor === scan.anchor);
+  if (!b) return null;
+  return (
+    <span className="pscan__pair" aria-hidden="true">
+      <b className="pscan__num">{numOf(b.anchor)}</b>
+      {b.fate === "none" ? (
+        <span className="pscan__op pscan__op--none" />
+      ) : (
+        <>
+          <span className={`pscan__op pscan__op--${b.fate}`}>{b.fate === "kept" ? "=" : "→"}</span>
+          <b className={`pscan__num pscan__num--law${landed ? " is-landed" : " pscan__num--wait"}`}>{landed ? numOf(b.to ?? b.anchor) : spin}</b>
+        </>
+      )}
+    </span>
+  );
+}
+
+/**
+ * The bar under the board, where the X-ray lands: the two numbers, the verdict in one line, who
+ * checked it, and the single door to the stamped card. It never covers the board it just read.
+ */
+function ScanBar({
+  g,
+  scan,
+  spin,
+  moreRef,
+  onMore,
+  onClose,
+}: {
+  g: Genome;
+  scan: Scan;
+  spin: string;
+  moreRef: React.RefObject<HTMLButtonElement | null>;
+  onMore: () => void;
+  onClose: () => void;
+}) {
+  const read = readPick(g, scan);
+  const landed = scan.phase === "land" || scan.phase === "done";
+  return (
+    <div className={`pscan pscan--${scan.side}${landed ? " is-landed" : ""}`} role="status">
+      <PairChip g={g} scan={scan} spin={spin} />
+      <div className="pscan__say">
+        {read && landed ? (
+          <>
+            <strong className="pscan__line">{read.line}</strong>
+            {read.title ? <span className="pscan__title">{nameOf(read.title)}</span> : null}
+          </>
+        ) : (
+          <span className="pscan__reading">{t("explore.play.reading")}</span>
+        )}
+      </div>
+      {read && landed ? (
+        <span className={`play__status play__status--${read.checked ? "checked" : "candidate"} pscan__status`}>
+          <span className="play__seal" aria-hidden="true" />
+          {t(read.checked ? "explore.status.checked" : "explore.status.candidate")}
+        </span>
+      ) : null}
+      {landed ? (
+        <button type="button" className="pscan__more" ref={moreRef} onClick={onMore}>
+          {t("explore.play.more")}
+        </button>
+      ) : null}
+      <button type="button" className="pscan__x" onClick={onClose} aria-label={t("explore.play.close")}>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  );
 }
 
 /** The specimen card: one article, its stamp, its words, and where to look closer. */
@@ -246,33 +581,11 @@ function Detail({
   onStep: (by: -1 | 1) => void;
   closeRef: React.RefObject<HTMLButtonElement | null>;
 }) {
-  const fromBand = pick.side === "from" ? g.fromBands.find((x) => x.anchor === pick.anchor) : undefined;
-  const toBand = pick.side === "to" ? g.toBands.find((x) => x.anchor === pick.anchor) : undefined;
-  const band = fromBand ?? toBand;
-  if (!band) return null;
-  const ref = pick.side === "from" ? g.from : g.to;
-  const source = toBand?.fate === "linked" ? g.fromBands.find((x) => x.to === toBand.anchor) : undefined;
-  const pair = fromBand ?? source;
-  const checked = !!pair?.checked;
-  const status = t(checked ? "explore.status.checked" : "explore.status.candidate");
-  const to = fromBand?.to ? g.toBands.find((x) => x.anchor === fromBand.to) : undefined;
-  const title = to?.title ?? (toBand?.title || fromBand?.title || "");
+  const read = readPick(g, pick);
+  if (!read) return null;
+  const { pair, checked, title, line, word, top, trace, band, ref } = read;
   const mutations = pair ? mutationsOf(g.caseId, pair.anchor) : [];
   const { excerpt, url } = recordOf(model, ref, band.anchor);
-  const trace = pair ? traceFor(g.caseId, pair.anchor) : null;
-  const line = pair
-    ? pair.fate === "none"
-      ? t("explore.play.none", { anchor: artName(pair.anchor) })
-      : pair.fate === "kept"
-        ? t("explore.play.kept", { anchor: artName(pair.anchor) })
-        : t("explore.play.moved", { from: artName(pair.anchor), to: artName(pair.to) })
-    : t("explore.play.only", { anchor: artName(pick.anchor) });
-  const word = !pair ? t("explore.play.stampNew") : pair.fate === "none" ? t("explore.play.stampNone") : pair.fate === "kept" ? t("explore.play.stampSame") : t("explore.play.stampMoved");
-  const top = pair
-    ? pair.fate === "none"
-      ? t("explore.play.stampBill", { from: artName(pair.anchor) })
-      : `${t("explore.play.stampBill", { from: artName(pair.anchor) })} → ${t("explore.play.stampLaw", { to: artName(pair.to) })}`
-    : t("explore.play.stampLaw", { to: artName(toBand!.anchor) });
   return (
     <div className="pdetail" role="dialog" aria-modal="true" aria-labelledby="pdetail-title" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <aside className="pdetail__panel">
@@ -286,7 +599,7 @@ function Detail({
         <div className="pdetail__hero">
           <BigPair g={g} pick={pick} />
           <div className="pdetail__stamp">
-            <Stamp top={top} status={status} word={word} checked={checked} />
+            <Stamp top={top} status={t(checked ? "explore.status.checked" : "explore.status.candidate")} word={word} checked={checked} />
           </div>
         </div>
 
@@ -297,7 +610,7 @@ function Detail({
 
         <p className={`play__status play__status--${checked ? "checked" : "candidate"} pdetail__status`}>
           <span className="play__seal" aria-hidden="true" />
-          {status}
+          {t(checked ? "explore.status.checked" : "explore.status.candidate")}
         </p>
         <p className="pdetail__note">{t(checked ? "explore.play.checkedNote" : "explore.play.candidateNote")}</p>
 
@@ -365,58 +678,153 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const short = useShortBoard();
   const board = short ? SHORT_BOARD : BOARD;
   const peaks = useMemo(() => (g ? peakLayout(g.fromBands, board) : []), [g, board]);
+  const cell = W / Math.max(g?.toBands.length ?? 1, 1);
   const [saved] = useState(loadSaved);
+  const [entered, setEntered] = useState(saved.entered);
   const [read, setRead] = useState<Set<string>>(() => new Set(saved.read));
   const [last, setLast] = useState<Pick | null>(saved.last);
-  const [open, setOpen] = useState<Pick | null>(null);
+  const [scan, setScan] = useState<Scan | null>(null);
+  const [spin, setSpin] = useState(1);
+  const landed = scan?.phase === "land" || scan?.phase === "done";
+  const [detail, setDetail] = useState(false);
   const [hover, setHover] = useState<Pick | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const glow = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const timers = useRef<number[]>([]);
+  // A reading started from the keyboard hands the keyboard on to the card's one button.
+  const wantMore = useRef(false);
   const model = g ? modelOf(g.caseId) : null;
+  const home = useMemo(() => {
+    const m = new Map<string, FieldPos>();
+    if (!g) return m;
+    peaks.forEach((k, i) => m.set(`from:${k.anchor}`, { x: X0 + k.x, y: board.BASE - k.h * 0.55, i }));
+    g.toBands.forEach((b, i) => m.set(`to:${b.anchor}`, { x: X0 + (i + 0.5) * cell, y: (board.LAW[0] + board.LAW[1]) / 2, i }));
+    return m;
+  }, [g, peaks, board, cell]);
+  useGeneField(svgRef, home, !entered);
 
   useEffect(() => {
     document.body.classList.add("is-playing");
     return () => document.body.classList.remove("is-playing");
   }, []);
 
-  // What was opened stays for the session (a trip to the Lab and back).
+  // What was opened, and that Start was pressed, stay for the session (a trip to the Lab and back).
   useEffect(() => {
     try {
-      window.sessionStorage.setItem(STORE_KEY, JSON.stringify({ read: [...read], last }));
+      window.sessionStorage.setItem(STORE_KEY, JSON.stringify({ read: [...read], last, entered }));
     } catch {
       // A browser that refuses storage still gets the whole board; it just starts fresh.
     }
-  }, [read, last]);
+  }, [read, last, entered]);
+
+  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
+
+  // Escape lets go of the reading, unless the card is open and takes the key for itself.
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape" && scan && !detail) setScan(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [scan, detail]);
+
+  // While the beam runs, the number it is looking for counts through the articles, then locks.
+  useEffect(() => {
+    if (!scan || scan.phase !== "scan" || !g) return;
+    const total = Math.max(g.toBands.length, 1);
+    const id = window.setInterval(() => setSpin((n) => (n % total) + 1), 55);
+    return () => window.clearInterval(id);
+  }, [scan, g]);
+
+  const keyOf = (p: Pick) => `${p.side}:${p.anchor}`;
+  const setPhase = (p: Pick, phase: Phase) =>
+    setScan((s) => (s && s.side === p.side && s.anchor === p.anchor ? { ...s, phase } : s));
+
+  const runScan = (side: Pick["side"], anchor: string, fromKeyboard = false) => {
+    const p: Pick = { side, anchor };
+    wantMore.current = fromKeyboard;
+    for (const id of timers.current) window.clearTimeout(id);
+    timers.current = [];
+    setDetail(false);
+    setLast(p);
+    setRead((r) => new Set(r).add(keyOf(p)));
+    if (!motionFull()) {
+      setScan({ ...p, phase: "done" });
+      return;
+    }
+    setSpin(1);
+    setScan({ ...p, phase: "rise" });
+    const scanMs = SCAN_MS[side];
+    timers.current.push(window.setTimeout(() => setPhase(p, "scan"), RISE_MS));
+    timers.current.push(window.setTimeout(() => setPhase(p, "land"), RISE_MS + scanMs));
+    timers.current.push(window.setTimeout(() => setPhase(p, "done"), RISE_MS + scanMs + LAND_MS));
+  };
+
+  const clearScan = () => setScan(null);
+
+  const closeDetail = () => {
+    setDetail(false);
+    requestAnimationFrame(() => moreRef.current?.focus());
+  };
+
+  const step = (by: -1 | 1) => {
+    if (!scan || !g) return;
+    const list = scan.side === "to" ? g.toBands : g.fromBands;
+    const i = list.findIndex((b) => b.anchor === scan.anchor);
+    const next = list[(i + by + list.length) % list.length]!;
+    const p: Pick = { side: scan.side, anchor: next.anchor };
+    setScan({ ...p, phase: "done" });
+    setRead((r) => new Set(r).add(keyOf(p)));
+    setLast(p);
+  };
+
+  // The card takes the keyboard while it is open: Escape hands the board back, the arrows walk it.
+  useEffect(() => {
+    if (!detail) return;
+    document.body.classList.add("has-sheet");
+    return () => document.body.classList.remove("has-sheet");
+  }, [detail]);
 
   useEffect(() => {
-    if (!open) return;
-    closeRef.current?.focus();
+    if (!detail) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") closeDetail();
       if (e.key === "ArrowLeft") step(-1);
       if (e.key === "ArrowRight") step(1);
     };
     document.addEventListener("keydown", onKey);
-    document.body.classList.add("has-sheet");
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.classList.remove("has-sheet");
-    };
-    // `open` and the board it reads are the inputs.
+    return () => document.removeEventListener("keydown", onKey);
+    // `detail` and the reading it walks are the inputs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [detail, scan]);
+
+  useEffect(() => {
+    if (detail) closeRef.current?.focus();
+  }, [detail]);
+
+  useEffect(() => {
+    if (detail || !landed || !wantMore.current) return;
+    wantMore.current = false;
+    moreRef.current?.focus();
+  }, [detail, landed]);
 
   if (!g) return <p className="page">{t("explore.missing")}</p>;
   const peakOf = new Map(peaks.map((k) => [k.anchor, k]));
   const fromOf = new Map(g.fromBands.map((b) => [b.anchor, b]));
   const lawIndex = new Map(g.toBands.map((b, i) => [b.anchor, i]));
-  const cell = W / Math.max(g.toBands.length, 1);
   const lawX = (anchor: string) => X0 + (lawIndex.get(anchor)! + 0.5) * cell;
   const fromRead = [...read].filter((r) => r.startsWith("from:")).length;
-  const ordered = open?.side === "to" ? g.toBands : g.fromBands;
   const tallest = peaks.reduce((m, p, i) => (p.h > peaks[m]!.h ? i : m), 0);
+  const active = scan ?? (entered ? hover : null);
 
-  const keyOf = (p: Pick) => `${p.side}:${p.anchor}`;
+  const enter = () => {
+    setEntered(true);
+    requestAnimationFrame(() => mainRef.current?.focus());
+  };
+
   const line = (b: FromBand) => {
     const p = peakOf.get(b.anchor)!;
     const top = board.BASE - p.h;
@@ -427,33 +835,24 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   };
   const lineClass = (b: FromBand) => `play__line play__line--${b.fate}${b.checked ? " is-checked" : " is-candidate"}`;
 
-  const pickArticle = (side: Pick["side"], anchor: string) => {
-    const p = { side, anchor };
-    setOpen(p);
-    setLast(p);
-    setRead((r) => new Set(r).add(keyOf(p)));
-  };
-  const close = () => {
-    const was = open;
-    setOpen(null);
-    if (was) requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-key="${keyOf(was)}"]`)?.focus());
-  };
-  const step = (by: -1 | 1) => {
-    if (!open) return;
-    const i = ordered.findIndex((b) => b.anchor === open.anchor);
-    const next = ordered[(i + by + ordered.length) % ordered.length]!;
-    setOpen({ side: open.side, anchor: next.anchor });
-    setRead((r) => new Set(r).add(keyOf({ side: open.side, anchor: next.anchor })));
-    setLast({ side: open.side, anchor: next.anchor });
-  };
-  const onKey = (side: Pick["side"], anchor: string) => (e: KeyboardEvent) => {
+  const onKeyPress = (side: Pick["side"], anchor: string) => (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      pickArticle(side, anchor);
+      runScan(side, anchor, true);
     }
   };
 
-  const tip = hover;
+  // What the current reading found, drawn only where it landed.
+  const scannedFrom = scan?.side === "from" ? fromOf.get(scan.anchor) : undefined;
+  const scannedSources = scan ? (scan.side === "from" ? (scannedFrom ? [scannedFrom] : []) : g.fromBands.filter((b) => b.to === scan.anchor)) : [];
+  const scansBill = scan?.side === "to";
+  const scanMs = scan ? SCAN_MS[scan.side] : 0;
+  const sweepY = scansBill ? board.BASE - board.MAX - 16 : board.LAW[0] - 6;
+  const sweepH = scansBill ? board.MAX + 52 : board.LAW[1] - board.LAW[0] + 12;
+  const foundAnchor = !scan ? null : scan.side === "from" ? (scannedFrom?.to ?? null) : scan.anchor;
+  const foundIndex = foundAnchor ? lawIndex.get(foundAnchor) : undefined;
+
+  const tip = entered && !scan ? hover : null;
   const tipBand = tip ? (tip.side === "from" ? fromOf.get(tip.anchor) : g.toBands.find((b) => b.anchor === tip.anchor)) : null;
   const tipPos = (() => {
     if (!tip) return null;
@@ -468,7 +867,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const tipTitle = tipBand ? nameOf(tipBand.title) : "";
 
   return (
-    <div className={`play${open ? " is-detail" : ""}`}>
+    <div className={`play${entered ? " is-entered" : " is-cover"}${scan ? ` is-${scan.phase}` : ""}${detail ? " is-detail" : ""}`}>
       <header className="play__top">
         <a className="play__brand" href={hrefOf({ page: "play" })}>
           <Logo sub={t("explore.play.by")} />
@@ -478,7 +877,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         </a>
       </header>
 
-      <main className="play__main">
+      <main className="play__main" ref={mainRef} tabIndex={-1}>
         <div className="play__intro">
           <h1 className="play__hero">
             <span>{t("explore.play.heroA")} </span>
@@ -502,6 +901,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
           <div className="play__glow" ref={glow} aria-hidden="true" />
           <svg
             className="play__svg"
+            ref={svgRef}
             viewBox={`0 0 ${X0 + W} ${board.H}`}
             role="group"
             aria-label={t("explore.play.stageLabel", { from: g.counts.total, to: g.counts.toTotal })}
@@ -511,6 +911,24 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
                 <stop offset="0" stopColor="#10b981" />
                 <stop offset="1" stopColor="#047857" />
               </linearGradient>
+              <linearGradient id="bx-beam" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#10b981" stopOpacity="0" />
+                <stop offset="0.72" stopColor="#34d399" stopOpacity="0.06" />
+                <stop offset="0.94" stopColor="#10b981" stopOpacity="0.22" />
+                <stop offset="1" stopColor="#047857" stopOpacity="0.5" />
+              </linearGradient>
+              <filter id="bx-beam-soft" x="-4%" y="-30%" width="108%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" />
+              </filter>
+              <linearGradient id="bx-beam-fade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0.16" stopColor="#fff" stopOpacity="1" />
+                <stop offset="0.84" stopColor="#fff" stopOpacity="1" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+              <mask id="bx-beam-mask" maskUnits="userSpaceOnUse" x={X0} y={sweepY} width={W} height={sweepH}>
+                <rect x={X0} y={sweepY} width={W} height={sweepH} fill="url(#bx-beam-fade)" />
+              </mask>
             </defs>
 
             <g className="play__axis" aria-hidden="true">
@@ -524,26 +942,29 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
 
             <g className="play__final">
               {g.toBands.map((b, i) => {
-                const lit = hover?.side === "to" && hover.anchor === b.anchor;
-                const linked = hover?.side === "from" && fromOf.get(hover.anchor)?.to === b.anchor;
+                const lit = active?.side === "to" && active.anchor === b.anchor;
+                const linked = active?.side === "from" && fromOf.get(active.anchor)?.to === b.anchor;
+                const found = landed && foundAnchor === b.anchor;
+                const probing = !scansBill && scan?.phase === "scan";
                 return (
                   <g
                     key={b.anchor}
                     data-key={`to:${b.anchor}`}
-                    className={`play__box play__box--${b.fate}${lit ? " is-hover" : ""}${linked ? " is-linked" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={t(b.fate === "new" ? "explore.gene.aria.toNew" : "explore.gene.aria.toLinked", {
+                    data-field=""
+                    className={`play__box play__box--${b.fate}${lit ? " is-hover" : ""}${linked ? " is-linked" : ""}${found ? " is-found" : ""}${probing ? " is-probed" : ""}`}
+                    role={entered ? "button" : undefined}
+                    tabIndex={entered ? 0 : undefined}
+                    aria-label={entered ? t(b.fate === "new" ? "explore.gene.aria.toNew" : "explore.gene.aria.toLinked", {
                       anchor: artName(b.anchor),
                       title: nameOf(b.title),
                       from: b.from.map(artName).join(", "),
-                    })}
-                    style={{ "--i": i } as CSSProperties}
-                    onPointerEnter={() => setHover({ side: "to", anchor: b.anchor })}
-                    onFocus={() => setHover({ side: "to", anchor: b.anchor })}
-                    onBlur={() => setHover(null)}
-                    onClick={() => pickArticle("to", b.anchor)}
-                    onKeyDown={onKey("to", b.anchor)}
+                    }) : undefined}
+                    style={{ "--i": i, "--delay": `${(i * scanMs) / Math.max(g.toBands.length, 1)}ms` } as CSSProperties}
+                    onPointerEnter={entered ? () => setHover({ side: "to", anchor: b.anchor }) : undefined}
+                    onFocus={entered ? () => setHover({ side: "to", anchor: b.anchor }) : undefined}
+                    onBlur={entered ? () => setHover(null) : undefined}
+                    onClick={entered ? () => runScan("to", b.anchor) : undefined}
+                    onKeyDown={entered ? onKeyPress("to", b.anchor) : undefined}
                   >
                     <rect x={X0 + i * cell + 1.5} y={board.LAW[0]} width={cell - 3} height={board.LAW[1] - board.LAW[0]} />
                     <text x={X0 + (i + 0.5) * cell} y={(board.LAW[0] + board.LAW[1]) / 2 + 3.5} textAnchor="middle" aria-hidden="true">
@@ -559,17 +980,30 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
               })}
             </g>
 
-            {/* Threads: the ones already opened stay, the one under the pointer draws itself. */}
+            {/* The X-ray: a soft beam running along the row the answer must be in, held under reduced motion. */}
+            {scan?.phase === "scan" && motionFull() ? (
+              <g className={`play__beam play__beam--${scan.side}`} aria-hidden="true" mask="url(#bx-beam-mask)" style={{ "--dur": `${scanMs}ms` } as CSSProperties}>
+                <rect className="play__beam-fill" x={X0} y={sweepY} width={W} height={sweepH} filter="url(#bx-beam-soft)" />
+                <line className="play__beam-edge" x1={X0 + W} x2={X0 + W} y1={sweepY} y2={sweepY + sweepH} />
+              </g>
+            ) : null}
+
+            {/* Threads: the ones already opened stay, the reading's own draws itself. */}
             <g className="play__lines" aria-hidden="true">
               {g.fromBands
-                .filter((b) => b.to && read.has(`from:${b.anchor}`) && !(hover?.side === "from" && hover.anchor === b.anchor))
+                .filter((b) => b.to && read.has(`from:${b.anchor}`) && !(scannedSources.length > 0 && scannedSources[0]!.anchor === b.anchor))
                 .map((b) => (
                   <path key={b.anchor} className={`${lineClass(b)} is-past`} d={line(b)} />
                 ))}
-              {hover?.side === "from" && fromOf.get(hover.anchor)?.to ? (
-                <path className={`${lineClass(fromOf.get(hover.anchor)!)} is-hover`} d={line(fromOf.get(hover.anchor)!)} pathLength={1} />
+              {active?.side === "from" && fromOf.get(active.anchor)?.to && !(scan && landed) ? (
+                <path className={`${lineClass(fromOf.get(active.anchor)!)} is-hover`} d={line(fromOf.get(active.anchor)!)} pathLength={1} />
               ) : null}
-              {last && last.side === "from" && fromOf.get(last.anchor)?.to && !open ? (
+              {scan && landed
+                ? scannedSources.map((b) =>
+                    b.to ? <path key={`scan-${b.anchor}`} className={`${lineClass(b)} is-now`} d={line(b)} pathLength={1} /> : null,
+                  )
+                : null}
+              {last && last.side === "from" && fromOf.get(last.anchor)?.to && !scan ? (
                 <path className={`${lineClass(fromOf.get(last.anchor)!)} is-last`} d={line(fromOf.get(last.anchor)!)} />
               ) : null}
             </g>
@@ -577,35 +1011,49 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
             <g className="play__peaks">
               {peaks.map((k, i) => {
                 const b = fromOf.get(k.anchor)!;
-                const on = hover?.side === "from" && hover.anchor === k.anchor;
+                const on = active?.side === "from" && active.anchor === k.anchor;
                 const done = read.has(`from:${k.anchor}`);
+                const found = landed && !scansBill && scannedSources[0]?.anchor === k.anchor;
+                const probing = scan?.phase === "scan" && scansBill;
                 return (
                   <g
                     key={k.anchor}
                     data-key={`from:${k.anchor}`}
-                    className={`play__peak play__peak--${b.fate}${on ? " is-hover" : ""}${done ? " is-read" : ""}${last?.side === "from" && last.anchor === k.anchor ? " is-last" : ""}${b.checked ? " is-checked" : " is-candidate"}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={t("explore.play.keyLabel", { anchor: artName(b.anchor), title: nameOf(b.title) })}
-                    style={{ "--i": i } as CSSProperties}
-                    onPointerEnter={() => setHover({ side: "from", anchor: k.anchor })}
-                    onFocus={() => setHover({ side: "from", anchor: k.anchor })}
-                    onBlur={() => setHover(null)}
-                    onClick={() => pickArticle("from", k.anchor)}
-                    onKeyDown={onKey("from", k.anchor)}
+                    data-field=""
+                    className={`play__peak play__peak--${b.fate}${on ? " is-hover" : ""}${done ? " is-read" : ""}${found ? " is-found" : ""}${last?.side === "from" && last.anchor === k.anchor ? " is-last" : ""}${b.checked ? " is-checked" : " is-candidate"}${probing ? " is-probed" : ""}`}
+                    role={entered ? "button" : undefined}
+                    tabIndex={entered ? 0 : undefined}
+                    aria-label={entered ? t("explore.play.keyLabel", { anchor: artName(b.anchor), title: nameOf(b.title) }) : undefined}
+                    style={{ "--i": i, "--delay": `${(i * scanMs) / Math.max(peaks.length, 1)}ms` } as CSSProperties}
+                    onPointerEnter={entered ? () => setHover({ side: "from", anchor: k.anchor }) : undefined}
+                    onFocus={entered ? () => setHover({ side: "from", anchor: k.anchor }) : undefined}
+                    onBlur={entered ? () => setHover(null) : undefined}
+                    onClick={entered ? () => runScan("from", k.anchor) : undefined}
+                    onKeyDown={entered ? onKeyPress("from", k.anchor) : undefined}
                   >
                     <rect className="play__hit" x={X0 + k.x - k.w / 2} y={board.BASE - board.MAX - 14} width={k.w} height={board.MAX + 44} />
                     <path d={peakPath(X0 + k.x, k.h, k.w, board.BASE)} />
                     <text x={X0 + k.x} y={board.BASE + 22} textAnchor="middle" aria-hidden="true">
                       {numOf(k.anchor)}
                     </text>
-                    {read.size === 0 && !open && i === tallest ? (
-                      <circle className="play__beckon" cx={X0 + k.x} cy={board.BASE - k.h + 8} r="5" />
-                    ) : null}
+                    {entered && read.size === 0 && !scan && i === tallest ? <circle className="play__beckon" cx={X0 + k.x} cy={board.BASE - k.h + 8} r="5" /> : null}
                   </g>
                 );
               })}
             </g>
+
+            {/* What the beam found, ringed where it sits. */}
+            {landed && foundIndex !== undefined ? (
+              <rect
+                className="play__ring"
+                x={X0 + foundIndex * cell - 1}
+                y={board.LAW[0] - 3.5}
+                width={cell + 2}
+                height={board.LAW[1] - board.LAW[0] + 7}
+                rx={6}
+                aria-hidden="true"
+              />
+            ) : null}
 
             <line className="play__baseline" x1={X0} x2={X0 + W} y1={board.BASE} y2={board.BASE} />
           </svg>
@@ -617,6 +1065,20 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
               <span className="play__tip-fate">{tipFate}</span>
             </div>
           ) : null}
+
+          {!entered ? (
+            <div className="play__cover">
+              <button type="button" className="play__start" onClick={enter}>
+                <span className="play__startlabel">{t("explore.play.start")}</span>
+              </button>
+              <p className="play__hint">{t("explore.play.hint")}</p>
+            </div>
+          ) : null}
+
+          <div className="play__dock">
+            {scan ? <ScanBar g={g} scan={scan} spin={String(spin).padStart(2, "0")} moreRef={moreRef} onMore={() => setDetail(true)} onClose={clearScan} /> : null}
+            {entered && !scan && read.size === 0 ? <p className="play__dockhint">{t("explore.play.next")}</p> : null}
+          </div>
         </div>
 
         <footer className="play__foot">
@@ -630,16 +1092,8 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         </footer>
       </main>
 
-      {open ? (
-        <Detail
-          key={keyOf(open)}
-          g={g}
-          pick={open}
-          model={model}
-          onClose={close}
-          onStep={step}
-          closeRef={closeRef}
-        />
+      {detail && scan ? (
+        <Detail key={keyOf(scan)} g={g} pick={scan} model={model} onClose={closeDetail} onStep={step} closeRef={closeRef} />
       ) : null}
       <p className="play__rotate">{t("explore.play.rotate")}</p>
       <a className="play__rotate-lab" href={hrefOf({ page: "home" })}>
