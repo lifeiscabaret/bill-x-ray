@@ -4,6 +4,12 @@
    a deep fill; Confirmed is a solid mark with two overlapping discs, Engine candidate a pale tint,
    a dashed line and a dotted ring; none of it rests on colour alone. Effects use opacity and
    transform only. Text colours keep at least 4.5:1 on their ground (ink-3 is #6b6f7d). */
+.explore {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.6;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
 .lab {
   --paper: #fcfcfe;
   --ink: #111114;
@@ -118,6 +124,9 @@ body:has(.lab) .language-toggle {
 .home .hero__title { margin: 0 auto; max-width: 15em; text-wrap: balance; font-weight: 700; font-size: clamp(36px, 5.2vw, 72px); line-height: 1.12; letter-spacing: -0.05em; }
 .home .hero__lede { margin: 22px auto 0; max-width: 36em; color: var(--ink-2); font-size: clamp(16px, 1.3vw, 18.5px); line-height: 1.65; letter-spacing: -0.015em; }
 .home .hero__actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+/* The instrument's first screen shipped (D-040) with the dashboard's old .hero padding on top of its own
+   rules. It is kept exactly as it was, so signing off the Lab does not move the instrument. */
+.play .hero { padding: 56px 0 18px; }
 
 .kpis { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: clamp(32px, 6vh, 56px) 0 18px; padding: 22px 26px 18px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
 .kpis__case { order: 1; flex: 1 1 auto; display: flex; align-items: center; gap: 9px; margin: 0; font-weight: 600; font-size: 15px; }
@@ -479,7 +488,8 @@ g.gene__rib.is-checked path, g.gene__rib.is-checked circle { stroke: var(--ink);
   .how { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (max-width: 719px) {
-  .hero { padding-top: 24px; }
+  .home .hero { padding-top: 24px; }
+  .play .hero { padding-top: 28px; }
   .doors { grid-template-columns: 1fr; }
   .door { min-height: 0; }
   .kpis { padding: 18px 16px 14px; border-radius: 16px; }
