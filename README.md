@@ -131,7 +131,7 @@ Two planning notes (a handover note and a mockup work order) were written on 202
 2026-11-20 and are kept outside this repository; the steering files summarize them. The
 first eight .kiro files were prepared outside Kiro on 2026-11-22 and committed as received,
 apart from one title; later changes to them were made in Kiro. How Kiro was used is
-described in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (draft).
+described in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md).
 
 ## Sources and materials used
 
@@ -170,7 +170,7 @@ The rights wording for the texts and news excerpts above is under "License".
 
 ## How Kiro was used
 
-See [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md) (draft).
+See [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md).
 
 ## Team and roles
 

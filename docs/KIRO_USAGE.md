@@ -1,7 +1,7 @@
-# How Kiro was used (draft)
+# How Kiro was used
 
-*Draft, updated 2026-12-01. It describes the repository at the commit that adds this
-revision. It rests on the files and history in this repository and, for the Kiro Crew
+*Updated 2026-12-04, before the submission (the first revision is of 2026-12-01). It
+describes the repository at the commit that adds this revision. It rests on the files and history in this repository and, for the Kiro Crew
 section, on the Kiro Crew work ledger, chat history and task reports kept outside it. Every
 claim below names a path or a commit hash that can be checked with `git log -- <path>` or
 `git show <hash>`.*
@@ -15,13 +15,18 @@ that was not used says "not used". Nothing here is claimed for something that wa
 - The application exists. It is a static Vite + React + TypeScript app: `src/contract/`
   (data contract), `src/compare/` (text comparison), `src/ui/` (screens) and `src/i18n/`
   (interface strings), with `scripts/` for the command-line checks and `tests/`. Since
-  2026-12-01 `src/compare/align.ts` holds the clause alignment engine (D-027). The first
-  build is online at https://bx.sedaily.ai (D-026).
-- Tests: 1,154 tests in 47 test files, run with `npm test` on 2026-12-01. Checks:
+  2026-12-01 `src/compare/align.ts` holds the clause alignment engine (D-027). The app is
+  online at https://bx.sedaily.ai (D-026). Its eleventh upload (D-042, pull request #30)
+  went online on 2026-12-04 at 00:19 KST (the time of the CloudFront cache clearing, read
+  from AWS and kept outside the repository).
+- Tests: 1,267 tests in 53 test files, run with `npm test` on 2026-12-04 at `a83a0ff` (the
+  first revision of this file counted 1,154 tests in 47 files on 2026-12-01). Checks:
   `npm run validate:data`, `check:copy`, `check:repo`, `check:dist`, `build` and
   `align:demo` (4 of 4).
 - Two demo cases are loaded: `data/cases/` and `data/verification/` hold the U.S. and
-  Korean cases with their two-role recheck records (roles A and B, 2026-11-30 and 12-01).
+  Korean cases with their two-role recheck records (roles A and B, 2026-11-30 and 12-01, and
+  again on 2026-12-02 for articles 19, 27 and 11 of the Korean case, pull request #21). The
+  screens show 5 of the 41 articles as checked.
 - Application code was written by Kiro Crew worker chats. Each top-level task of the two
   task lists went to a worker chat, and a few chats also took a follow-up fix or the next
   task (the scan-screen 5 chat also did scan-screen 6, for example). The task lists are
@@ -39,7 +44,8 @@ that was not used says "not used". Nothing here is claimed for something that wa
 | Kiro IDE | Used on 2026-11-30 and 2026-12-01 by a team member (kyk02405): all five hooks started, the MCP server connected, and the `source-verifier` agent called two of its tools | Records and screenshots kept outside the repository; see "Agent hooks" and "MCP in Kiro IDE" |
 | Kiro CLI directly, Kiro Web | No separate record | None |
 | Custom agents | One read-only agent defined on 2026-11-27 (D-025): `source-verifier`. Run in Kiro IDE on 2026-12-01 (two MCP tool calls, each approved in Kiro's permission window, answers read back against the repository's source files). The Kiro Crew chats ran on agents that come with Kiro Crew (its conductor and worker agents) | `.kiro/agents/source-verifier.md`; see "Branch feat/ai-mcp-kiro" |
-| Agent hooks | Five hooks, all command actions. The first four started in Kiro IDE on an agent edit and were logged as completed on 2026-11-30 (command results not recorded). The fifth, `alignment-check`, started on an agent edit and was logged as completed on 2026-12-01. `tests/kiro/config.test.ts` checks that every hook command is an npm script | `.kiro/hooks/*.json`; see "Agent hooks" |
+| Agent hooks | Five hooks, all command actions. The first four started in Kiro IDE on an agent edit and were logged as completed on 2026-11-30 (command results not recorded). The fifth, `alignment-check`, started on an agent edit and was logged as completed on 2026-12-01. Rerun by hand on 2026-12-04 at `a83a0ff`, all five
+commands exit 0 (a rerun, not a record of Kiro IDE's run). `tests/kiro/config.test.ts` checks that every hook command is an npm script | `.kiro/hooks/*.json`; see "Agent hooks" |
 | Spec-driven development | Used. Four specs: all have requirements, three have a design and a task list. The `sequence-alignment` spec was committed before any of its code | `.kiro/specs/`; see "Spec-driven development" and "Branch feat/sequence-alignment" |
 | Steering docs | Used. Eight steering files; `alignment.md` (2026-12-01) is included only for the alignment files | `.kiro/steering/`; see "Steering docs" |
 | MCP | One development server defined on 2026-11-27 (D-025): `bill-xray-official-records`. Started by Kiro IDE on 2026-11-30 (connected, tools listed); first tool calls from Kiro IDE on 2026-12-01 through `source-verifier` (`law_text`, `govinfo_document`). Called live through an MCP client on 2026-11-30 and 2026-12-01: `assembly_bill` was fixed to find committee alternatives, and `bigkinds_search` found the Seoul Economic Daily articles of the news trace | `.kiro/settings/mcp.json`, `scripts/mcp/official-records.ts`; see "MCP in Kiro IDE" and the two branch sections |
@@ -58,6 +64,17 @@ that was not used says "not used". Nothing here is claimed for something that wa
 
 Files: [data-contract](../.kiro/specs/data-contract/), [scan-screen](../.kiro/specs/scan-screen/),
 [research-ingest](../.kiro/specs/research-ingest/).
+
+**Open boxes, 2026-12-04.** `data-contract` has 64 boxes ticked and 16 open, `scan-screen` 49
+ticked and 18 open, `sequence-alignment` 17 ticked and none open. Of the open boxes of
+`data-contract`, 8 are marked as work for a person (rechecks of the two cases) and 3 for an
+agent, and 3 are optional; of `scan-screen`, 7 are marked for a person (a keyboard check at
+360 px, the third-case trial, the rehearsal), 1 for an agent and 1 is optional. The marks
+overlap. The two records that tasks 13.4 and 14.5 would write exist in `data/verification/`
+(`us-116-hr748.json` and `kr-semiconductor-special-act.json`) and their boxes are not ticked:
+the two lists were last edited on 2026-11-24 (`1f9af56`), before the alignment work of
+2026-12-01 (D-027) and the explorer. The `sequence-alignment` list was ticked as the work
+went (last edit 2026-12-02, `a4f8145`).
 
 How they are structured:
 
@@ -194,6 +211,12 @@ Running the same command by hand on the same files gave 34 tests passed and exit
 is a rerun, not the hook's record. A first attempt at 21:04, where the agent changed the file
 through the terminal instead of its file-edit tool, started no hook: `PostFileSave` did not
 fire for a change made by a shell command.
+
+**Rerun of all five, 2026-12-04.** On `main` at `a83a0ff`, each hook's command was run by
+hand in a shell: `test:align` exit 0 in 1.3 s, `test:gate` exit 0 in 6.2 s, `check:repo`
+exit 0 in 0.8 s, `validate:data` exit 0 in 0.9 s and `check:copy` exit 0 in 1.5 s; the
+working tree was unchanged afterwards. It is a rerun, not the record of a hook started by
+Kiro IDE, which still keeps no exit code.
 
 ## MCP in Kiro IDE
 
@@ -357,6 +380,9 @@ by unit:
   `npm run align:fetch`. Author of pull request #4 (D-026, the deployment at
   https://bx.sedaily.ai, signed off by role A), merged by this account. Role A of the
   two-role recheck of both demo cases.
+- From 2026-12-01, read from GitHub: author of pull requests #10, #16 (D-035), #27 (open),
+  #29, #31, #32 and #33. Pull requests #29, #32 and #33 were merged by this account; #31 was
+  merged by lifeiscabaret. Role A of the two-role recheck of 2026-12-02 (D-037).
 - Nothing else is claimed for this account.
 
 ## Branch feat/ai-mcp-kiro (2026-11-27, D-025)
@@ -481,6 +507,51 @@ lookup switched off, 12 of the 22 new tests failed. A headless Edge run of the b
 1440 and 360 pixels found no unmarked Korean and no sideways overflow, so the 360-pixel
 overflow of a news chip found in the D-033 live check is gone.
 
+## The redesign and the sign-off lines (2026-12-02 evening to 2026-12-04)
+
+The explorer was rebuilt twice in this stretch: the instrument at `#/play` (first a Start
+button and a fixed first reading, then a board of all 41 articles with one card per article)
+and the Lab (one top bar, one Root finder, the instrument's paper and greens). The sign-off
+lines of the stretch in `docs/DECISIONS.md` are D-036, D-037, D-038, D-040, D-041 and D-042.
+D-039 has no line: its sign-off pull request (#26) was closed, and the chips it named went
+online with D-040. Each line follows `docs/DEPLOY.md`: the commit, the `index.html` hash and
+the role that ran the checks; a person uploads and another person checks the live page.
+
+| Pull request | Merge commit on `main` | Title | Sign-off line |
+|---|---|---|---|
+| #17 | `c74a499` | Instrument prototype at #/play (Start button, bill as keys) | |
+| #18 | `8a2bd43` | D-036 sign-off: upload D-034, D-035 and the #/play instrument | D-036 |
+| #19 | `7dc999e` | Instrument: English under each mutation chip (D-035) | |
+| #21 | `ee57f00` | Two-role recheck: Art. 19→11, 27→31, 11→35 confirmed | |
+| #22 | `2cef3d8` | D-037 sign-off: two-role recheck (#21) and chip English (#19) | D-037 |
+| #23 | `b20708d` | #/play review fixes: front door, See full trace, edit count | |
+| #24 | `7e56002` | D-038 sign-off: #/play as the front door (#23) | D-038 |
+| #25 | `4debb0b` | Instrument chips: English first in emphasis, Korean kept as the record | |
+| #28 | `e85e6a1` | Play redesign + D-040 sign-off (ninth upload) | D-040, in the pull request |
+| #29 | `452d89f` | Lab redesign: one top bar, the instrument's paper and greens on every Lab screen, one Root finder | D-041, in the pull request (`0a077e7`) |
+| #30 | `acd27a1` | Play: the board is the front door, and one article opens on its own stamped card | |
+| #32 | `4db4ada` | D-042: sign-off for the eleventh upload (Play board and article card, #30) | D-042 |
+| #31 | `23707ca` | Gene map: a checked article with no trace page no longer reads as an engine candidate | |
+| #33 | `a83a0ff` | Play: a phone held upright gets a way into the Lab next to the turn-your-phone line | |
+
+The merge commits are those of `git log --first-parent`. The pull requests #23, #25, #28 and
+#30 are role B's; their own texts name the checks they ran, and this file does not say which
+tool wrote them (the line D-040 says its step 1 checks ran through a Kiro Crew chat on role
+B's computer). This stretch records no Kiro IDE session.
+
+Work of Kiro Crew chats with role A (pull requests #29, #31, #32 and #33), recorded in the
+chat history and a dev log kept outside the repository. The screen captures and the check
+logs are kept there too.
+
+| Commits | What they hold | What was run |
+|---|---|---|
+| `06532af`, `c74aa5e`, `14d6c98`, `bee2f0c`, `c64650f` (#29) | The Lab redesign: one top bar (`LabBar`), one Root finder, the instrument's paper, type and greens on every Lab screen, the short labels "Bill" and "Law", targets of at least 24 px outside the map | 1,254 tests (main had 1,240); headless Edge at 1440×900, 1024×768, 844×390 and 390×844 in English and Korean (no sideways overflow, no console error); the instrument compared with `main` element by element (130 elements, three sizes): the first version had moved its type and its first-screen padding, and `bee2f0c` put both back |
+| `acaa198`, `e50c8bc` (#29) | Labels with a middle dot ("Bill · 2205453", "Law · Act No. 21337"); the string the instrument's legend also shows ("Moved · translocation") restored | The visible text and the screen-reader names of the instrument, English and Korean, compared word for word between `main` and the branch: the legend line was the one visible difference, and `e50c8bc` restored it; the Korean was identical; the seven "only in the final law" boxes now read "Law Art. N" to a screen reader instead of "Final Art. N", which matches their visible label |
+| `0a077e7`, `69586ba` (#29) | The D-041 sign-off line, and in its last sentence what happened at the merge | `deploy-bx-aws.ps1` run read-only before and after the merge; after the upload the live `index.html` hash equaled the signed one, and 32 scenes at four window sizes showed no console error and no request to another host |
+| `2154232` (#31) | The readout of the gene map no longer says "An engine candidate" under a "Confirmed" chip for the three checked articles without a trace page (11, 19 and 27) | The cards of all 41 articles opened with real mouse clicks on the built site (5 Confirmed, 36 Engine candidate); the test for article 27 was written first and failed before the change |
+| `86633f8`, `13a63d1` (#32) | The D-042 sign-off line; the second commit answers a finding of the pull request's automated review by saying what the build changes for the two checks that need the private files: no data file, the data chunk byte for byte the one live under D-041, fifteen interface strings per language, no name | 1,263 tests at `acd27a1`, the same tree as the head of #30 that its own checks ran on; after the upload (2026-12-04 at 00:19 KST) the live hash equaled the signed one, the ten asset files were byte for byte the saved copy, and 39 scenes at four window sizes showed no console error and no request to another host |
+| `6853379` (#33) | A phone held upright, where the instrument showed only "Turn your phone sideways.", gets a link "Open the Lab →" | Measured first on the live site at 360 and 390 px (the line and the language switch, nothing else); two tests that failed before the change; in a real browser the link shows at 360, 390 and 430 px held upright, is hidden at 844×390, 768×1024 and 1440×900, and a real click lands on `#/lab` |
+
 ## Not used
 
 - **Custom agents beyond one:** only `source-verifier` is defined (run once, above). The Kiro
@@ -490,7 +561,8 @@ overflow of a news chip found in the D-033 live check is gone.
 
 ## To update
 
-- Whether each hook command passes when Kiro IDE starts it (the exit code was not recorded).
+- Whether each hook command passes when Kiro IDE starts it: Kiro does not record the exit
+  code. The five commands exit 0 when run by hand at `a83a0ff` (see "Agent hooks").
 - The first offline model run of `scripts/ai/extract.ts` (the promise extractor; the news
   trace of D-028 is a separate script and has run), and a measured comparison with the
   rule-based extractor on sentences a person labelled.
