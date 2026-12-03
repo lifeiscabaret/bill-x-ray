@@ -6,7 +6,7 @@ import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { AlignTrack } from "./AlignTrack";
 import {
-  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, languageOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES,
+  type AlignClause, absenceOf, absencePathFor, type Check, checkOf, endDateOf, endVersionOf, languageOf, passesOf, sourceRow, sourceUrlOf, stageOf, TRACES, traceRoute,
   tracePathsOf, type TraceSpec, verdictOf,
 } from "./data";
 import { artName, docName, longDate, versionName } from "./names";
@@ -255,7 +255,7 @@ export function TracePage({ modelOf, id }: { modelOf: (caseId: string) => ScanMo
 
       <nav className="picker" aria-label={t("explore.questionsLabel")}>
         {TRACES.map((x) => (
-          <a key={x.id} className="picker__card" href={hrefOf({ page: "trace", id: x.id })} aria-current={x.id === q.id ? "page" : undefined}>
+          <a key={x.id} className="picker__card" href={hrefOf(traceRoute(x.id))} aria-current={x.id === q.id ? "page" : undefined}>
             <span className="picker__tag">{t(`explore.q.${x.id}Tag`)}</span>
             <span className="picker__text">{t(`explore.q.${x.id}`)}</span>
           </a>

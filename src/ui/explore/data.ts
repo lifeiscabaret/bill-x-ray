@@ -6,6 +6,7 @@ import krAlign from "../../../data/alignment/kr-semiconductor-special-act.json";
 import usAlign from "../../../data/alignment/us-116-hr748.json";
 import krNews from "../../../data/news/kr-semiconductor-special-act.json";
 import type { Sample } from "../samples";
+import type { Route } from "./router";
 
 export type Segment = ["same", string] | ["changed", string, string] | ["space", string, string];
 
@@ -260,6 +261,15 @@ export function stageOf(model: ScanModel | null | undefined, ref: DocRef): strin
   if (versions.length < 2) return null;
   return versions.find((d) => d.versionId === ref.versionId)?.localEventLabel ?? null;
 }
+
+/**
+ * The traces the root page draws: one clause of the bill on one screen. The U.S. trace keeps the
+ * long page, because it has two paths to tell apart.
+ */
+export const ROOT_IDS = ["kr15", "kr34"];
+
+/** Where a trace opens from any link on any screen: the root page for a Korean clause, else the long page. */
+export const traceRoute = (id: string): Route => (ROOT_IDS.includes(id) ? { page: "root", id } : { page: "trace", id });
 
 export const passesOf = (q: TraceSpec): AlignClause[] =>
   ALIGNMENTS.find((a) => a.caseId === q.caseId)?.clauses.filter((c) => c.from.anchor === q.anchor) ?? [];

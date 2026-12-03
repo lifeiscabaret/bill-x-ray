@@ -55,6 +55,42 @@ describe("routes", () => {
   });
 });
 
+describe("the Lab's top bar", () => {
+  it.each(["#/lab", "#/root/kr15", "#/root/kr34", "#/trace/us2", "#/news", "#/genome", "#/try", "#/cases"])("opens %s under the same seven tabs", (hash) => {
+    at(hash);
+    const nav = screen.getByRole("navigation", { name: t("explore.navLabel") });
+    expect(within(nav).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/play", "#/lab", "#/root/kr15", "#/news", "#/genome", "#/try", "#/cases"]);
+    expect(nav.closest(".topbar")).not.toBeNull();
+    expect(within(nav).getAllByRole("link").filter((a) => a.getAttribute("aria-current") === "page")).toHaveLength(1);
+  });
+
+  it("lights Root finder for both of its pages, and leads the wordmark back to the instrument", () => {
+    for (const hash of ["#/root/kr34", "#/trace/us2"]) {
+      at(hash);
+      const nav = screen.getByRole("navigation", { name: t("explore.navLabel") });
+      expect(within(nav).getByRole("link", { name: t("explore.nav.trace") }).getAttribute("aria-current")).toBe("page");
+      expect(document.querySelector(".topbar__brand")?.getAttribute("href")).toBe("#/play");
+      cleanup();
+    }
+  });
+
+  it("sends every link to a Korean clause's trace to the root page, and the U.S. one to the long page", () => {
+    at("#/lab");
+    expect(screen.getAllByRole("link", { name: /Trace a clause/ })[0]!.getAttribute("href")).toBe("#/root/kr15");
+    cleanup();
+    at("#/trace/us2");
+    const picker = screen.getByRole("navigation", { name: t("explore.questionsLabel") });
+    expect(within(picker).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/root/kr15", "#/root/kr34", "#/trace/us2"]);
+  });
+
+  it("keeps the case tabs of the root page in a row of their own, under the bar", () => {
+    at("#/root/kr15");
+    const tabs = screen.getByRole("navigation", { name: t("explore.questionsLabel") });
+    expect(tabs.closest(".topbar")).toBeNull();
+    expect(within(tabs).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/root/kr15", "#/root/kr34", "#/trace/us2"]);
+  });
+});
+
 describe("dashboard", () => {
   it("opens with the question, one link per feature, and counts from the bill-wide map", () => {
     at("#/lab");
@@ -158,7 +194,7 @@ describe("root finder", () => {
 
 describe("from the news", () => {
   it("opens on the checked sentence and draws a candidate path for an unchecked one", async () => {
-    at("#/news");
+    at("#/news/sedaily-20002418");
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
     expect(path.textContent).toContain(t("explore.news.relation.sameAbsence", { terms: "근로시간 (working hours)" }));
     expect(path.textContent).toContain(t("explore.check.wordsOnly"));
@@ -170,7 +206,7 @@ describe("from the news", () => {
   });
 
   it("reads Confirmed on the three claims whose paths two roles checked on 2026-12-02", async () => {
-    at("#/news");
+    at("#/news/sedaily-20002418");
     const path = screen.getByRole("complementary", { name: t("explore.news.pathLabel") });
     for (const [name, root] of [[/Designating semiconductor clusters/, "Art. 11"], [/Legal basis for tax support/, "Art. 31"], [/Special Account for Strengthening/, "Art. 35"]] as const) {
       const chip = screen.getByRole("button", { name });
@@ -182,7 +218,7 @@ describe("from the news", () => {
   });
 
   it("links the regulatory-improvement claim to final 제23조 directly, with its lineage Not verified (item 1-2)", async () => {
-    at("#/news");
+    at("#/news/sedaily-20002418");
     const chip = screen.getByRole("button", { name: /Allowing requests for related regulatory improvements/ });
     expect(chip.textContent).toContain("Final Art. 23");
     expect(chip.className).not.toContain("claimchip--checked");
@@ -209,6 +245,25 @@ describe("from the news", () => {
     at("#/news");
     const tabs = screen.getByRole("navigation", { name: t("explore.news.articlesLabel") });
     expect(within(tabs).getAllByRole("link")).toHaveLength(2);
+  });
+
+  it("opens on the edition in the reader's language: English on the English screen, Korean on the Korean one", () => {
+    const current = () => {
+      const tabs = screen.getByRole("navigation", { name: t("explore.news.articlesLabel") });
+      return within(tabs).getAllByRole("link").map((a) => a.getAttribute("aria-current"));
+    };
+    at("#/news");
+    expect(current()).toEqual([null, "page"]);
+    cleanup();
+    setLanguage("ko");
+    at("#/news");
+    expect(current()).toEqual(["page", null]);
+  });
+
+  it("does not print the name of the model that read the sentences", () => {
+    at("#/news");
+    expect(document.body.textContent).toContain("2026-12-01");
+    expect(document.body.textContent).not.toMatch(/anthropic|claude|sonnet|us\.[a-z]+\./i);
   });
 });
 

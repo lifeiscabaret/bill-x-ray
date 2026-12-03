@@ -349,7 +349,7 @@
       "news": "From the news",
       "genome": "Clause gene map",
       "try": "Try it",
-      "cases": "Cases · your bill"
+      "cases": "Cases"
     },
     "live": "Real data · 5 official texts",
     "note": "Engine and AI results are candidates. \"Confirmed\" appears only where two people each opened the official pages and checked exactly what is shown: the same words, or words that are not there. No scores are shown.",
@@ -607,7 +607,7 @@
       "openTrace": "Open in the root finder",
       "openMap": "Show on the map",
       "pathLabel": "From the report to the clause",
-      "run": "AI run: {model}, {date}. The screen shows this recorded run."
+      "run": "The AI's reading was recorded on {date}. This screen replays that recording."
     },
     "play": {
       "by": "Seoul Economic Daily",
