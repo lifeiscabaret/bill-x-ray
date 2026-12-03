@@ -27,6 +27,26 @@ const keys = () => screen.getAllByRole("button", { name: /^Art\. \d+ / });
 const keyOf = (n: number) => screen.getAllByRole("button", { name: new RegExp(`^Art\\. ${n} `) })[0]!;
 const card = () => screen.getByRole("dialog");
 
+describe("a phone held upright", () => {
+  it("keeps a way into the Lab next to the turn-your-phone line, the board being hidden there", () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at();
+    const line = container.querySelector(".play__rotate");
+    const link = screen.getByRole("link", { name: t("explore.play.rotateLab") });
+    expect(line?.textContent).toBe(t("explore.play.rotate"));
+    expect(link.getAttribute("href")).toBe("#/lab");
+    expect(link.classList.contains("play__rotate-lab")).toBe(true);
+    expect(line?.nextElementSibling).toBe(link);
+  });
+
+  it("says the same in Korean", () => {
+    setLanguage("ko");
+    document.documentElement.dataset.motion = "reduce";
+    at();
+    expect(screen.getByRole("link", { name: t("explore.play.rotateLab") }).textContent).toBe("Lab 열어 보기 →");
+  });
+});
+
 describe("the board is the front door", () => {
   it("shows every article of the bill and of the final law on the first screen, with nothing to start", () => {
     document.documentElement.dataset.motion = "reduce";

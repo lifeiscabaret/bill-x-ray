@@ -646,6 +646,7 @@
       "mutationsLabel": "Words that changed",
       "mutationsSum": "Wording edits in the official Korean text: {n}",
       "rotate": "Turn your phone sideways.",
+      "rotateLab": "Open the Lab →",
       "kicker": "Clause tracing, borrowed from the gene lab",
       "lede": "Numbers change. Bill X-Ray follows the words, the way a gene lab follows a gene.",
       "noMatch": "No match in {n} articles",

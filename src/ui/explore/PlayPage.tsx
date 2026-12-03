@@ -642,6 +642,9 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         />
       ) : null}
       <p className="play__rotate">{t("explore.play.rotate")}</p>
+      <a className="play__rotate-lab" href={hrefOf({ page: "home" })}>
+        {t("explore.play.rotateLab")}
+      </a>
     </div>
   );
 }
