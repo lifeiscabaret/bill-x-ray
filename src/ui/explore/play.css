@@ -89,6 +89,13 @@ body.is-playing:has(.play) .language-toggle {
    frame scrolls sideways, so the X-ray, the threads and the ring keep sitting on their articles. */
 .play__frame { position: relative; width: 100%; min-width: 0; }
 .play__board { position: relative; width: 100%; }
+/* A desk screen gets the whole instrument in one frame: the board is as wide as the height left
+   over allows, never wider than its column, so the reading in the dock under it is on screen with
+   it. The board keeps the aspect of its own coordinates (1062 x 500), so nothing is letterboxed
+   and the tips keep sitting on their articles. */
+@media (min-width: 701px) and (min-height: 621px) {
+  .play__board { width: min(100%, max(420px, calc((100dvh - 400px) * 2.124))); margin-inline: auto; }
+}
 /* A soft lamp that follows the pointer and wakes the paper under it. */
 .play__glow {
   --x: 50%; --y: 50%;
@@ -269,11 +276,11 @@ body.is-playing:has(.play) .language-toggle {
 .play__line.is-now.is-candidate { stroke-dasharray: 6 5; stroke-dashoffset: 0; animation: line-fade 0.6s ease-out both; }
 .play.is-cover .play__tip { display: none; }
 
-/* The bar under the board, where the reading lands. It never covers the board. */
-.play__dock { position: absolute; z-index: 5; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; padding: 0 2px; }
+/* The dock under the board, where the reading lands. It never covers the board. */
+.play__dock { position: absolute; z-index: 5; left: 0; right: 0; bottom: 6px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0 2px; }
 .play__dockhint { margin: 0; align-self: center; color: var(--ink-3); font-size: 12.5px; letter-spacing: -0.01em; animation: rise 0.5s ease-out both; }
 .pscan {
-  display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: 100%; min-height: 54px; padding: 8px 10px 8px 16px;
+  display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: 100%; min-height: 58px; padding: 9px 10px 9px 16px;
   border: 1px solid rgba(17, 17, 20, 0.09); border-radius: 14px; background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 14px 38px rgba(17, 17, 20, 0.09), 0 2px 8px rgba(17, 17, 20, 0.05);
   animation: bar-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -289,9 +296,22 @@ body.is-playing:has(.play) .language-toggle {
 .pscan__op { font-weight: 400; font-size: 0.62em; padding: 0 0.12em; color: var(--ink-4); }
 .pscan__op--new { color: var(--green); }
 .pscan__op--none { flex: none; align-self: center; width: 0.42em; height: 0.42em; padding: 0; margin-left: 0.14em; border: 0.07em solid var(--coral); border-radius: 50%; }
-.pscan__say { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 1px 0; }
+.pscan__say { flex: 1; min-width: 0; display: grid; gap: 3px; padding: 1px 0; }
 .pscan__line { font-weight: 600; font-size: 14px; line-height: 1.35; letter-spacing: -0.02em; }
-.pscan__title { color: var(--ink-3); font-size: 12px; line-height: 1.5; letter-spacing: -0.005em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pscan__meta { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 9px; min-width: 0; font-size: 12px; line-height: 1.45; letter-spacing: -0.005em; color: var(--ink-3); }
+.pscan__title { min-width: 2.5em; flex: 1 1 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* The wording the law changed, read as a proof: the bill's words struck, the law's come in. The
+   change keeps its room; the article's title gives way to it. */
+.pscan__words { min-width: 0; flex: 0 1 auto; display: inline-flex; align-items: baseline; gap: 4px; overflow: hidden; white-space: nowrap; }
+.pscan__words del { flex: none; max-width: 55%; color: var(--ink-4); text-decoration-thickness: 1px; overflow: hidden; text-overflow: ellipsis; }
+.pscan__words ins { min-width: 0; color: var(--blue-ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+.pscan__arrow { color: var(--ink-4); font-size: 0.9em; }
+.pscan__out { margin-left: 4px; font-size: 0.9em; }
+.pscan__edits { flex: none; color: var(--ink-3); white-space: nowrap; }
+.pscan__edits::after { content: "·"; margin-left: 9px; color: var(--ink-4); }
+/* The law's own page, one press away, quieter than the card's door. */
+.pscan__text { flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border-radius: 999px; color: var(--ink-2) !important; font-weight: 500; font-size: 12.5px; letter-spacing: -0.01em; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.14); }
+.pscan__text:hover { background: rgba(17, 17, 20, 0.04); }
 .pscan__reading { color: var(--ink-2); font-weight: 500; font-size: 13.5px; letter-spacing: -0.015em; }
 .pscan__reading::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; background: var(--green); vertical-align: 0.05em; animation: reading-pulse 0.9s ease-in-out infinite alternate; }
 @keyframes reading-pulse { from { opacity: 0.2; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
@@ -450,6 +470,9 @@ body.is-playing:has(.play) .language-toggle {
   .pscan__status { display: none; }
   .pscan__more { min-height: 34px; padding: 0 12px; }
   .explore button.pscan__more:not(.node):not(.label) { font-size: 12px; }
+  .pscan__text { min-height: 32px; padding: 0 9px; font-size: 12px; }
+  /* Without its title the wording has the whole line, but it may still give way to the buttons. */
+  .pscan__words { flex: 0 1 auto; }
 }
 @media (max-height: 620px) {
   .play { padding-bottom: 10px; }
@@ -465,7 +488,7 @@ body.is-playing:has(.play) .language-toggle {
   .explore button.play__start:not(.node):not(.label) { font-size: 15px; }
   .play__hint { font-size: 11.5px; max-width: 30em; }
   .play__dock { bottom: 4px; }
-  .pscan { min-height: 42px; padding: 5px 8px 5px 12px; gap: 10px; border-radius: 11px; }
+  .pscan { min-height: 48px; padding: 5px 8px 5px 12px; gap: 10px; border-radius: 11px; }
   .pscan__pair { font-size: 19px; }
   .pscan__line { font-size: 12.5px; }
   .pscan__title, .pscan__status { display: none; }
@@ -511,27 +534,12 @@ body.is-playing:has(.play) .language-toggle {
   .play__start { width: 96px; }
   .explore button.play__start:not(.node):not(.label) { font-size: 16px; }
   .play__hint { padding: 8px 14px; font-size: 12px; line-height: 1.45; }
-  .play__dock { position: relative; left: auto; right: auto; bottom: auto; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; min-height: 52px; padding: 0; }
+  .play__dock { position: relative; left: auto; right: auto; bottom: auto; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; min-height: 0; padding: 0; }
   .play__dockhint { font-size: 12px; text-align: center; }
   .play__swipe { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
   .play__foot { padding-top: 8px; gap: 6px 16px; }
   .play__legend { gap: 4px 12px; font-size: 11px; }
   .play__count { font-size: 11px; }
-}
-
-/* The answer, small, above the law's row and centred: the two numbers and the card's button. The
-   verdict and the status stay in the chip for screen readers; the card says them in full. */
-.play__float { position: absolute; z-index: 6; left: 50%; top: var(--law-top, 0px); transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; }
-.play__float .pscan { width: auto; min-height: 46px; gap: 12px; padding: 5px 6px 5px 16px; border-radius: 999px; pointer-events: auto; }
-.play__float .pscan__pair { font-size: 24px; }
-.play__float .pscan__say:has(.pscan__line), .play__float .pscan__status {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-.play__float .pscan__say:has(.pscan__reading) { flex: none; }
-.play__float .pscan__x { width: 30px; height: 30px; }
-@media (orientation: portrait) and (max-width: 700px) {
-  .play__float { position: relative; left: auto; top: auto; transform: none; display: flex; justify-content: center; min-height: 0; }
-  .play__float:empty { display: none; }
 }
 
 /* "Compare your own bill": the way from this one law to any two texts. */
@@ -553,12 +561,17 @@ body.is-playing:has(.play) .language-toggle {
 .pdetail__try { font-weight: 600; font-size: 13px; color: var(--blue-ink) !important; padding: 8px 2px; }
 .pass__cite { margin-top: 14px; }
 
-/* A reading bar on a phone: the numbers and the one button on the first line, the verdict under them. */
+/* A reading bar on a phone: the numbers, the official text, the card's button and the one way to
+   let the reading go on the first line; the verdict and the wording under them. */
 @media (max-width: 470px) {
-  .pscan { flex-wrap: wrap; row-gap: 3px; min-width: 0; }
+  .pscan { flex-wrap: wrap; gap: 6px; row-gap: 5px; min-width: 0; padding: 8px 8px 8px 12px; }
+  .pscan__pair { font-size: 19px; }
   .pscan__say { order: 4; flex: 1 0 100%; }
-  .pscan__more { order: 2; margin-left: auto; }
-  .pscan__x { order: 3; }
+  .pscan__line { font-size: 13px; }
+  .pscan__text { order: 1; margin-left: auto; padding: 0 7px; font-size: 11.5px; }
+  .pscan__more { order: 2; padding: 0 9px; }
+  .explore button.pscan__more:not(.node):not(.label) { font-size: 11.5px; }
+  .pscan__x { order: 3; width: 26px; height: 26px; }
 }
 
 :root[data-motion="reduce"] .play *, :root[data-motion="reduce"] .play *::before, :root[data-motion="reduce"] .play *::after {

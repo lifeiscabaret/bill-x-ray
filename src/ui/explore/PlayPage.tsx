@@ -2,10 +2,13 @@
 // the middle, and the gene board alive underneath: every article of the bill and of the final law
 // drifts a little, takes a poke or a drag as a push, passes the ripple to its neighbours and springs
 // back where it belongs, until Start opens the board itself for the session (sessionStorage), so a
-// trip to the Lab returns to the board, not to the cover. Pressing an article no longer throws a card
-// over the board: an X-ray beam sweeps the row the answer must be in, the article it finds raises its
-// ring, the thread draws, the two numbers settle in a compact bar under the board with the verdict,
-// and only that bar's "Open the card" opens the stamped specimen card. Counts only, never a score
+// trip to the Lab returns to the board, not to the cover. Start does not open on an empty board: the
+// session's first reading is Art. 15, already landed, so the pair, the wording the law changed, the
+// official text and the card are there the moment the cover leaves. Pressing an article no longer
+// throws a card over the board: an X-ray beam sweeps the row the answer must be in, the article it
+// finds raises its ring, the thread draws, and the reading settles in the dock under the board with
+// the verdict, the wording, the official text, and only that bar's "Open the card" opens the stamped
+// specimen card. Counts only, never a score
 // (D-012); Confirmed only where two roles checked (D-027). On the English screen the official Korean
 // sits under a KOR switch. A phone held upright gets the same board, not a request to turn it: the
 // board keeps its one coordinates and scrolls sideways inside its own frame, and the reading lands
@@ -265,6 +268,18 @@ function Stamp({ top, status, word, checked }: { top: string; status: string; wo
       </svg>
     </div>
   );
+}
+
+/** The article the board opens on: the one the demo is about, whose words went to Art. 18. */
+const FIRST_FROM = "제15조";
+
+/** Art. 15 of the bill, or the first article whose words moved if the case has no Art. 15. */
+function firstPickOf(g: Genome | null): Pick | null {
+  if (!g) return null;
+  const named = g.fromBands.find((b) => b.anchor === FIRST_FROM);
+  if (named) return { side: "from", anchor: named.anchor };
+  const moved = g.fromBands.find((b) => b.fate === "moved" && b.checked) ?? g.fromBands.find((b) => b.fate === "moved") ?? g.fromBands[0];
+  return moved ? { side: "from", anchor: moved.anchor } : null;
 }
 
 const STORE_KEY = "billxray.play.v2";
@@ -559,13 +574,46 @@ function PairChip({ g, scan, spin }: { g: Genome; scan: Scan; spin: string }) {
 }
 
 /**
- * The bar under the board, where the X-ray lands: the two numbers, the verdict in one line, who
- * checked it, and the single door to the stamped card. It never covers the board it just read.
+ * The wording change the bar names: how many the record holds, and the shortest of them that is
+ * more than a particle, so the line shows a change a reader can see rather than "관해 → 관하여".
+ */
+function wordingOf(g: Genome, pair: NonNullable<ReturnType<typeof readPick>>["pair"]) {
+  if (!pair) return null;
+  const edits = mutationsOf(g.caseId, pair.anchor);
+  if (edits.length === 0) return null;
+  const shown = (edits.filter((e) => e.to.length >= 6).length > 0 ? edits.filter((e) => e.to.length >= 6) : edits).reduce(
+    (a, b) => (b.to.length < a.to.length ? b : a),
+  );
+  return { n: edits.length, from: shown.from, to: shown.to };
+}
+
+/** One changed stretch as a proof reads: the bill's words struck, the law's come in. */
+function Words({ from, to }: { from: string; to: string }) {
+  const nothing = t("explore.ladder.nothing");
+  const enFrom = translationOf(from);
+  const enTo = translationOf(to);
+  const shown = showsTranslations() && enFrom && enTo;
+  return (
+    <span className="pscan__words" lang={shown ? undefined : "ko"}>
+      <del>{shown ? enFrom : from || nothing}</del>
+      <span className="pscan__arrow" aria-hidden="true">
+        →
+      </span>
+      <ins>{shown ? enTo : to || nothing}</ins>
+    </span>
+  );
+}
+
+/**
+ * The bar under the board, where the X-ray lands: the two numbers, the verdict in one line, the
+ * wording the law changed, who checked it, the official text and the single door to the stamped
+ * card. It sits in the dock under the board and never covers it.
  */
 function ScanBar({
   g,
   scan,
   spin,
+  model,
   moreRef,
   onMore,
   onClose,
@@ -573,12 +621,17 @@ function ScanBar({
   g: Genome;
   scan: Scan;
   spin: string;
+  model: ScanModel | null;
   moreRef: React.RefObject<HTMLButtonElement | null>;
   onMore: () => void;
   onClose: () => void;
 }) {
   const read = readPick(g, scan);
   const landed = scan.phase === "land" || scan.phase === "done";
+  const words = read ? wordingOf(g, read.pair) : null;
+  // The official page behind the reading: the final law once the words landed in it, the bill's own
+  // page when they did not (there is no law article to open).
+  const official = read ? sourceUrlOf(model, read.pair?.to ? g.to : read.ref) : null;
   return (
     <div className={`pscan pscan--${scan.side}${landed ? " is-landed" : ""}`} role="status">
       <PairChip g={g} scan={scan} spin={spin} />
@@ -586,7 +639,15 @@ function ScanBar({
         {read && landed ? (
           <>
             <strong className="pscan__line">{read.line}</strong>
-            {read.title ? <span className="pscan__title">{nameOf(read.title)}</span> : null}
+            <span className="pscan__meta">
+              {read.title ? <span className="pscan__title">{nameOf(read.title)}</span> : null}
+              {words ? (
+                <>
+                  <span className="pscan__edits">{t("explore.play.wordEdits", { n: words.n })}</span>
+                  <Words from={words.from} to={words.to} />
+                </>
+              ) : null}
+            </span>
           </>
         ) : (
           <span className="pscan__reading">{t("explore.play.reading")}</span>
@@ -597,6 +658,14 @@ function ScanBar({
           <span className="play__seal" aria-hidden="true" />
           {t(read.checked ? "explore.status.checked" : "explore.status.candidate")}
         </span>
+      ) : null}
+      {landed && official ? (
+        <a className="pscan__text" href={official} target="_blank" rel="noreferrer">
+          {t("explore.play.source")}
+          <span className="pscan__out" aria-hidden="true">
+            ↗
+          </span>
+        </a>
       ) : null}
       {landed ? (
         <button type="button" className="pscan__more" ref={moreRef} onClick={onMore}>
@@ -728,6 +797,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const board = short ? SHORT_BOARD : BOARD;
   const peaks = useMemo(() => (g ? peakLayout(g.fromBands, board) : []), [g, board]);
   const cell = W / Math.max(g?.toBands.length ?? 1, 1);
+  const first = useMemo(() => firstPickOf(g), [g]);
   const [saved] = useState(loadSaved);
   const [entered, setEntered] = useState(saved.entered);
   // The first visit opens on the helix before the board (GeneIntro); later visits go straight in.
@@ -767,27 +837,6 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
     return m;
   }, [g, peaks, board, cell]);
   useGeneField(svgRef, home, !entered);
-
-  // Where the law's row starts, measured on the drawn board, so the answer chip can sit on it.
-  useEffect(() => {
-    const stage = stageRef.current;
-    const svg = svgRef.current;
-    if (!stage || !svg) return;
-    const place = () => {
-      const s = stage.getBoundingClientRect();
-      const v = svg.getBoundingClientRect();
-      if (!v.height) return;
-      stage.style.setProperty("--law-top", `${(v.top - s.top + (board.LAW[0] / board.H) * v.height).toFixed(1)}px`);
-    };
-    place();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
-    ro?.observe(stage);
-    window.addEventListener("resize", place);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener("resize", place);
-    };
-  }, [board]);
 
   useEffect(() => {
     document.body.classList.add("is-playing");
@@ -925,11 +974,22 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const lawX = (anchor: string) => X0 + (lawIndex.get(anchor)! + 0.5) * cell;
   const fromRead = [...read].filter((r) => r.startsWith("from:")).length;
   const tallest = peaks.reduce((m, p, i) => (p.h > peaks[m]!.h ? i : m), 0);
-  const active = scan ?? (entered ? hover : null);
+  // A pointer on the board is a preview wherever it rests, including over a reading already landed.
+  const active = entered ? (hover ?? scan) : null;
 
+  // Start opens the board on Art. 15 already read: no empty "Press any peak" front, and no beam to
+  // wait for, so the pair, the wording and both doors are on screen the moment the cover leaves.
   const enter = () => {
     setEntered(true);
-    requestAnimationFrame(() => mainRef.current?.focus());
+    if (first && read.size === 0 && !last) {
+      const p: Pick = first;
+      wantMore.current = false;
+      setLast(p);
+      setRead((r) => new Set(r).add(keyOf(p)));
+      setScan({ ...p, phase: "done" });
+    }
+    // The keyboard goes to the board without moving the page: the cover it replaces sat still.
+    requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
   };
 
   const line = (b: FromBand) => {
@@ -959,7 +1019,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const foundAnchor = !scan ? null : scan.side === "from" ? (scannedFrom?.to ?? null) : scan.anchor;
   const foundIndex = foundAnchor ? lawIndex.get(foundAnchor) : undefined;
 
-  const tip = entered && !scan ? hover : null;
+  const tip = entered ? hover : null;
   const tipBand = tip ? (tip.side === "from" ? fromOf.get(tip.anchor) : g.toBands.find((b) => b.anchor === tip.anchor)) : null;
   const tipPos = (() => {
     if (!tip) return null;
@@ -1015,10 +1075,6 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
           onPointerLeave={() => setHover(null)}
         >
           <div className="play__glow" ref={glow} aria-hidden="true" />
-          {/* The answer sits just above the law's row, centred: the two numbers, and the card a press away. */}
-          <div className="play__float">
-            {scan ? <ScanBar g={g} scan={scan} spin={String(spin).padStart(2, "0")} moreRef={moreRef} onMore={() => setDetail(true)} onClose={clearScan} /> : null}
-          </div>
           <div
             className="play__frame"
             ref={frameRef}
@@ -1123,8 +1179,8 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
                 .map((b) => (
                   <path key={b.anchor} className={`${lineClass(b)} is-past`} d={line(b)} />
                 ))}
-              {active?.side === "from" && fromOf.get(active.anchor)?.to && !(scan && landed) ? (
-                <path className={`${lineClass(fromOf.get(active.anchor)!)} is-hover`} d={line(fromOf.get(active.anchor)!)} pathLength={1} />
+              {tip && tip.side === "from" && fromOf.get(tip.anchor)?.to ? (
+                <path className={`${lineClass(fromOf.get(tip.anchor)!)} is-hover`} d={line(fromOf.get(tip.anchor)!)} pathLength={1} />
               ) : null}
               {scan && landed
                 ? scannedSources.map((b) =>
@@ -1205,12 +1261,22 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
             </div>
           ) : null}
 
+          {/* The dock under the board: the reading lands here, never over the board it just read. */}
           <div className="play__dock">
-            {!scan ? (
-              <p className={`play__swipe${nudged ? " is-gone" : ""}`}>
-                <span aria-hidden="true">↔</span> {t("explore.play.swipe", { n: g.counts.total })}
-              </p>
+            {scan ? (
+              <ScanBar
+                g={g}
+                scan={scan}
+                spin={String(spin).padStart(2, "0")}
+                model={model}
+                moreRef={moreRef}
+                onMore={() => setDetail(true)}
+                onClose={clearScan}
+              />
             ) : null}
+            <p className={`play__swipe${nudged ? " is-gone" : ""}`}>
+              <span aria-hidden="true">↔</span> {t("explore.play.swipe", { n: g.counts.total })}
+            </p>
             {entered && !scan && read.size === 0 ? <p className="play__dockhint">{t("explore.play.next")}</p> : null}
           </div>
         </div>
