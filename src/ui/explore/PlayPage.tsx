@@ -10,10 +10,11 @@
 // sits under a KOR switch. A phone held upright gets the same board, not a request to turn it: the
 // board keeps its one coordinates and scrolls sideways inside its own frame, and the reading lands
 // under it, so the X-ray and the threads stay on the articles they belong to.
-import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { ALIGNMENTS, type FromBand, type Genome, mainGenome, mutationOf, sourceUrlOf, traceFor } from "./data";
+import { GeneIntro, wantsIntro } from "./GeneIntro";
 import { Kor } from "./Kor";
 import { Logo } from "./Logo";
 import { artName } from "./names";
@@ -280,6 +281,8 @@ interface FieldPos {
 }
 interface FieldNode extends FieldPos {
   el: SVGGElement;
+  /** Magnification under the lens, eased toward its target each frame. */
+  s: number;
   px: number;
   py: number;
   vx: number;
@@ -302,7 +305,7 @@ function useGeneField(svgRef: React.RefObject<SVGSVGElement | null>, home: Map<s
     const nodes: FieldNode[] = [];
     for (const el of svg.querySelectorAll<SVGGElement>("[data-field]")) {
       const at = el.dataset.key ? home.get(el.dataset.key) : undefined;
-      if (at) nodes.push({ el, ...at, px: 0, py: 0, vx: 0, vy: 0, ax: 0, ay: 0, seed: (at.i * 0.7 + el.dataset.key!.length * 0.31) % 6.283 });
+      if (at) nodes.push({ el, ...at, s: 1, px: 0, py: 0, vx: 0, vy: 0, ax: 0, ay: 0, seed: (at.i * 0.7 + el.dataset.key!.length * 0.31) % 6.283 });
     }
     if (nodes.length === 0) return;
 
@@ -442,6 +445,17 @@ function useGeneField(svgRef: React.RefObject<SVGSVGElement | null>, home: Map<s
       }
       const k = 0.05;
       const c = 0.1;
+      // The lens: under a resting or moving pointer the articles nearest it grow, as under a
+      // microscope's eyepiece, and shrink back when it leaves.
+      const LENS = 150;
+      for (const n of nodes) {
+        let target = 1;
+        if (pointer) {
+          const d = Math.hypot(n.x + n.px - pointer.x, n.y + n.py - pointer.y);
+          if (d < LENS) target = 1 + 0.32 * (1 - d / LENS) ** 2;
+        }
+        n.s += (target - n.s) * Math.min(0.18 * dt, 1);
+      }
       for (const n of nodes) {
         if (n === grabbed) {
           n.vx = 0;
@@ -454,7 +468,7 @@ function useGeneField(svgRef: React.RefObject<SVGSVGElement | null>, home: Map<s
           n.px = clamp(n.px + n.vx * dt, -70, 70);
           n.py = clamp(n.py + n.vy * dt, -70, 70);
         }
-        n.el.style.transform = `translate(${n.px.toFixed(2)}px, ${n.py.toFixed(2)}px)`;
+        n.el.style.transform = `translate(${n.px.toFixed(2)}px, ${n.py.toFixed(2)}px) scale(${n.s.toFixed(3)})`;
       }
       raf = requestAnimationFrame(frame);
     };
@@ -683,6 +697,14 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const cell = W / Math.max(g?.toBands.length ?? 1, 1);
   const [saved] = useState(loadSaved);
   const [entered, setEntered] = useState(saved.entered);
+  // The first visit opens on the helix before the board (GeneIntro); later visits go straight in.
+  const [intro, setIntro] = useState(wantsIntro);
+  const endIntro = useCallback(() => setIntro(false), []);
+  const helix = useMemo(() => {
+    const clause = ALIGNMENTS.flatMap((f) => f.clauses).find((c) => c.from.anchor === "제15조" && c.result === "root_found");
+    const same = clause?.segments.find((s) => s[0] === "same");
+    return same ? [...same[1].replace(/[^가-힣]/g, "")].slice(0, 22) : [];
+  }, []);
   const [read, setRead] = useState<Set<string>>(() => new Set(saved.read));
   const [last, setLast] = useState<Pick | null>(saved.last);
   const [scan, setScan] = useState<Scan | null>(null);
@@ -909,6 +931,10 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
 
       <main className="play__main" ref={mainRef} tabIndex={-1}>
         <div className="play__intro">
+          <p className="play__kicker">
+            <span className="play__kicker-mark" aria-hidden="true" />
+            {t("explore.play.kicker")}
+          </p>
           <h1 className="play__hero">
             <span>{t("explore.play.heroA")} </span>
             <span className="play__hero-word">{t("explore.play.heroWord")}</span>
@@ -1141,6 +1167,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
       {detail && scan ? (
         <Detail key={keyOf(scan)} g={g} pick={scan} model={model} onClose={closeDetail} onStep={step} closeRef={closeRef} />
       ) : null}
+      {intro && !entered ? <GeneIntro syllables={helix} onDone={endIntro} /> : null}
     </div>
   );
 }

@@ -16,6 +16,7 @@ afterEach(() => {
   cleanup();
   setLanguage("en");
   window.sessionStorage.clear();
+  window.localStorage.clear();
   delete document.documentElement.dataset.motion;
   window.history.replaceState(null, "", "/");
 });
@@ -59,12 +60,35 @@ describe("the front door", () => {
     const subtitle = container.querySelector(".play__subtitle")!;
     expect(subtitle.textContent).toBe(t("explore.play.subtitle"));
     expect(subtitle.getAttribute("aria-hidden")).toBeNull();
-    // The question, the line that answers it, then the scale: in that order and on every width.
+    // The identity line, the question, the line that answers it, then the scale: in that order and
+    // on every width.
     expect([...container.querySelector(".play__intro")!.children].map((el) => el.className)).toEqual([
+      "play__kicker",
       "play__hero",
       "play__subtitle",
       "play__scale",
     ]);
+  });
+
+  it("opens the first visit on the gene helix, skips it on a click, and never shows it again", async () => {
+    window.localStorage.clear();
+    document.documentElement.dataset.motion = "full";
+    const { container, unmount } = at();
+    const intro = container.querySelector(".gintro");
+    expect(intro).not.toBeNull();
+    expect(intro!.textContent).toContain(t("explore.play.introTitle"));
+    // The board is already there under it, with Start, so nothing jumps when it fades.
+    expect(startButton()).toBeTruthy();
+    fireEvent.pointerDown(intro!);
+    await waitFor(() => expect(container.querySelector(".gintro")).toBeNull(), { timeout: 1500 });
+    unmount();
+    expect(at().container.querySelector(".gintro")).toBeNull();
+  });
+
+  it("never plays the helix with reduced motion", () => {
+    window.localStorage.clear();
+    document.documentElement.dataset.motion = "reduce";
+    expect(at().container.querySelector(".gintro")).toBeNull();
   });
 
   it("opens the board on Start, and the board stays opened for the session", () => {
