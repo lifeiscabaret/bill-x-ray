@@ -27,10 +27,10 @@ Submitted by Seoul Economic Daily (Organization)
 
 | Criterion | What to look at | How to check it yourself |
 |---|---|---|
-| Potential impact | The two cases and the question they answer | `data/cases/`, `data/verification/` (two-role recheck records); live site https://bx.sedaily.ai |
+| Potential impact | Two real cases (one U.S., one Korean), any two texts of your own, and a citation a reporter can paste | Live site https://bx.sedaily.ai: press an article, open its card, press **Copy citation** (law name, the result with Confirmed or Engine candidate, the official URLs). **Compare your own bill →** opens Try your own text, which aligns any clause against any later document in the browser. Records: `data/cases/`, `data/verification/` |
 | Technological implementation (Kiro) | Specs written before code, steering, five hooks, an MCP server, a custom agent, property-based tests | `.kiro/`, [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md); `npx vitest run tests/kiro` checks that every hook command and reference exists |
 | Innovation | Sequence alignment on law, and news claims traced to official clauses | `npm run align:demo` reproduces the four claims below offline, with no keys; spec in `.kiro/specs/sequence-alignment/` |
-| Design | Five screens, one per feature: dashboard, root finder, from the news, clause gene map, try your own text | https://bx.sedaily.ai, or `npm run dev` |
+| Design | The front door is the gene board itself: a first-visit helix that turns into the clause and unwinds into the board, one Start, then every article a key. The Lab holds the root finder, the news trace, the gene map and Try your own text | https://bx.sedaily.ai (add `?intro` to replay the first visit), or `npm run dev` |
 | Honesty of results | Where a simple baseline does as well, and what the model gets wrong | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Experiments" |
 
 `npm run align:demo` checks, against official texts pinned by SHA-256 in `data/sources/`:
@@ -60,16 +60,18 @@ one law:
 
 ## Status
 
-State of 2026-12-02.
+State of 2026-12-04.
 
 - The engine, the data and the checks are done: clause alignment, the news-claim trace,
-  two rechecked cases, `align:demo` (4 of 4), and 1,208 tests.
-- The screen has five routes, one per feature (dashboard, root finder, from the news, clause
-  gene map, try your own text), plus the earlier scan screen and the form under Cases. It
-  opens in English with Korean on the toggle.
-- https://bx.sedaily.ai serves the build of `main` at `755d03f` (fifth upload, D-033). Each
-  upload is signed off in [docs/DECISIONS.md](docs/DECISIONS.md) and done through
-  [docs/DEPLOY.md](docs/DEPLOY.md).
+  two rechecked cases (5 of the 41 Korean articles read as Confirmed), `align:demo` (4 of 4),
+  and 1,286 tests.
+- The bare address opens the instrument (`#/play`): the gene board of the Korean case, with a
+  first-visit helix, one Start, a reading per article and a specimen card with Copy citation.
+  The Lab (`#/lab`) holds the dashboard, the root finder, the news trace, the clause gene map
+  and Try your own text. The screen opens in English with Korean on the toggle.
+- https://bx.sedaily.ai serves the fourteenth upload (D-045, `index.html` sha256
+  `edaa9cb5…`). Each upload is signed off in [docs/DECISIONS.md](docs/DECISIONS.md) and done
+  through [docs/DEPLOY.md](docs/DEPLOY.md).
 
 What is finished, what is left and what waits on a decision is in
 [docs/HANDOFF.md](docs/HANDOFF.md). The specs are in `.kiro/specs/`, and the steering files
