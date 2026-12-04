@@ -23,11 +23,31 @@ Built at Seoul Economic Daily, founded in 1960.
 
 Submitted by Seoul Economic Daily (Organization)
 
+## Why a newsroom needs it
+
+> "A bill almost never passes as it was first introduced — clauses are rewritten, watered
+> down, or quietly added along the way. In the Seoul Economic Daily newsroom, comparing
+> initial drafts against amendments and the final enacted law used to consume hours on
+> deadline. We built Bill X-Ray so reporters — and the citizens and businesses affected — can
+> see through those changes in seconds, backed by exact sources."
+>
+> — Managing Deputy Editor, Seoul Economic Daily, who commissioned Bill X-Ray and is on the team
+
+### Newsroom use cases
+
+Two workflows the commissioning editor described for the newsroom. They are use cases, not
+measured trials: the times are the newsroom's own estimate of the work done by hand today.
+
+| Use case | By hand today | With Bill X-Ray |
+|---|---|---|
+| **Reporting an amendment.** A committee rewrites a bill; the reporter has to say which clauses survived, which changed and how | Reading the original bill and the amended text side by side in PDF, about 30 to 40 minutes | Paste the original clause and the amended text into **Try your own text**: the alignment shows where the clause went and the exact words that changed; **Copy citation** gives the official sources to quote |
+| **Fact-checking a clause.** A report or a press release says a provision was included, dropped or changed | Searching the final law for the provision, 20 minutes or more | **From the news** shows the workflow on two recorded Seoul Economic Daily reports: each claim sentence is traced to the article of the bill and to its root in the final law, and reads Confirmed only where two people checked the official pages. For a new claim, paste the provision and the final law into **Try your own text** |
+
 ## For judges: where to check each criterion
 
 | Criterion | What to look at | How to check it yourself |
 |---|---|---|
-| Potential impact | Two real cases (one U.S., one Korean), any two texts of your own, and a citation a reporter can paste | Live site https://bx.sedaily.ai: press an article, open its card, press **Copy citation** (law name, the result with Confirmed or Engine candidate, the official URLs). **Compare your own bill →** opens Try your own text, which aligns any clause against any later document in the browser. Records: `data/cases/`, `data/verification/` |
+| Potential impact | The newsroom need and two newsroom use cases ("Why a newsroom needs it" above), two real cases (one U.S., one Korean), any two texts of your own, and a citation a reporter can paste | Live site https://bx.sedaily.ai: press an article, open its card, press **Copy citation** (law name, the result with Confirmed or Engine candidate, the official URLs). **Compare your own bill →** opens Try your own text, which aligns any clause against any later document in the browser. Records: `data/cases/`, `data/verification/` |
 | Technological implementation (Kiro) | Specs written before code, steering, five hooks, an MCP server, a custom agent, property-based tests | `.kiro/`, [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md); `npx vitest run tests/kiro` checks that every hook command and reference exists |
 | Innovation | Sequence alignment on law, and news claims traced to official clauses | `npm run align:demo` reproduces the four claims below offline, with no keys; spec in `.kiro/specs/sequence-alignment/` |
 | Design | The front door is the gene board itself: a first-visit helix that turns into the clause and unwinds into the board, one Start, then every article a key. The Lab holds the root finder, the news trace, the gene map and Try your own text | https://bx.sedaily.ai (add `?intro` to replay the first visit), or `npm run dev` |
