@@ -1,4 +1,4 @@
-// The instrument (#/play), 2026-12-04 fifth pass. The front door is the question, a Start button in
+// The instrument (#/play), 2026-12-04 sixth pass. The front door is the question, a Start button in
 // the middle, and the gene board alive underneath: every article of the bill and of the final law
 // drifts a little, takes a poke or a drag as a push, passes the ripple to its neighbours and springs
 // back where it belongs, until Start opens the board itself for the session (sessionStorage), so a
@@ -7,7 +7,9 @@
 // ring, the thread draws, the two numbers settle in a compact bar under the board with the verdict,
 // and only that bar's "Open the card" opens the stamped specimen card. Counts only, never a score
 // (D-012); Confirmed only where two roles checked (D-027). On the English screen the official Korean
-// sits under a KOR switch.
+// sits under a KOR switch. A phone held upright gets the same board, not a request to turn it: the
+// board keeps its one coordinates and scrolls sideways inside its own frame, and the reading lands
+// under it, so the X-ray and the threads stay on the articles they belong to.
 import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
@@ -688,7 +690,11 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const landed = scan?.phase === "land" || scan?.phase === "done";
   const [detail, setDetail] = useState(false);
   const [hover, setHover] = useState<Pick | null>(null);
+  // The sideways hint stays mounted so the board does not jump when it fades, and goes quiet for
+  // good once the board has been moved by hand.
+  const [nudged, setNudged] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const glow = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -811,6 +817,30 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
     moreRef.current?.focus();
   }, [detail, landed]);
 
+  // A board wider than its frame (a phone held upright) follows the answer: the article the reading
+  // landed on is brought to the middle of the frame. A screen that shows the whole board does not
+  // scroll, and nothing moves.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || !g || !landed || !scan) return;
+    const overflow = frame.scrollWidth - frame.clientWidth;
+    if (overflow <= 1) return;
+    const toIndex = new Map(g.toBands.map((b, i) => [b.anchor, i]));
+    const peakX = new Map(peaks.map((k) => [k.anchor, k.x]));
+    let x: number | undefined;
+    if (scan.side === "from") {
+      const to = g.fromBands.find((b) => b.anchor === scan.anchor)?.to;
+      x = to && toIndex.has(to) ? X0 + (toIndex.get(to)! + 0.5) * cell : peakX.has(scan.anchor) ? X0 + peakX.get(scan.anchor)! : undefined;
+    } else {
+      const source = g.fromBands.find((b) => b.to === scan.anchor);
+      x = source && peakX.has(source.anchor) ? X0 + peakX.get(source.anchor)! : X0 + (toIndex.get(scan.anchor)! + 0.5) * cell;
+    }
+    if (x === undefined) return;
+    const scale = frame.scrollWidth / (X0 + W);
+    const left = clamp(x * scale - frame.clientWidth / 2, 0, overflow);
+    frame.scrollTo({ left, behavior: motionFull() ? "smooth" : "auto" });
+  }, [landed, scan, g, peaks, cell]);
+
   if (!g) return <p className="page">{t("explore.missing")}</p>;
   const peakOf = new Map(peaks.map((k) => [k.anchor, k]));
   const fromOf = new Map(g.fromBands.map((b) => [b.anchor, b]));
@@ -900,7 +930,15 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
           onPointerLeave={() => setHover(null)}
         >
           <div className="play__glow" ref={glow} aria-hidden="true" />
-          <svg
+          <div
+            className="play__frame"
+            ref={frameRef}
+            onScroll={(e) => {
+              if (!nudged && e.currentTarget.scrollLeft > 8) setNudged(true);
+            }}
+          >
+            <div className="play__board">
+              <svg
             className="play__svg"
             ref={svgRef}
             viewBox={`0 0 ${X0 + W} ${board.H}`}
@@ -1066,6 +1104,8 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
               <span className="play__tip-fate">{tipFate}</span>
             </div>
           ) : null}
+            </div>
+          </div>
 
           {!entered ? (
             <div className="play__cover">
@@ -1078,6 +1118,11 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
 
           <div className="play__dock">
             {scan ? <ScanBar g={g} scan={scan} spin={String(spin).padStart(2, "0")} moreRef={moreRef} onMore={() => setDetail(true)} onClose={clearScan} /> : null}
+            {!scan ? (
+              <p className={`play__swipe${nudged ? " is-gone" : ""}`}>
+                <span aria-hidden="true">↔</span> {t("explore.play.swipe", { n: g.counts.total })}
+              </p>
+            ) : null}
             {entered && !scan && read.size === 0 ? <p className="play__dockhint">{t("explore.play.next")}</p> : null}
           </div>
         </div>
@@ -1096,10 +1141,6 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
       {detail && scan ? (
         <Detail key={keyOf(scan)} g={g} pick={scan} model={model} onClose={closeDetail} onStep={step} closeRef={closeRef} />
       ) : null}
-      <p className="play__rotate">{t("explore.play.rotate")}</p>
-      <a className="play__rotate-lab" href={hrefOf({ page: "home" })}>
-        {t("explore.play.rotateLab")}
-      </a>
     </div>
   );
 }
