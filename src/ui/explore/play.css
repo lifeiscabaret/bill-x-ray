@@ -55,10 +55,8 @@ body.is-playing:has(.play) .language-toggle {
 /* Top bar */
 .play__top { display: flex; align-items: baseline; gap: 16px; padding: 22px 110px 0 0; }
 .play__brand { display: inline-flex; align-items: center; font-family: var(--sans); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: -0.03em; }
-.logo { display: inline-flex; align-items: center; }
-.logo__x { width: 0.62em; height: 0.75em; margin-top: -0.02em; margin-right: -0.01em; margin-bottom: 0; margin-left: 0.13em; overflow: visible; translate: 0 0.01em; }
-.logo__strand { fill: none; stroke-width: 4.4; stroke-linecap: round; }
-.logo__rungs { fill: none; stroke: #a7abb9; stroke-width: 2.4; stroke-linecap: round; }
+.logo { display: inline-flex; align-items: center; gap: 0.34em; }
+.logo__mark { flex: none; width: 1.25em; height: 1.25em; background: url("./logo-mark.png") center / contain no-repeat; }
 .logo__sub { margin-left: 10px; font-weight: 400; font-size: 13px; letter-spacing: -0.01em; color: var(--ink-3); }
 .play__lab { margin-left: auto; font-weight: 500; font-size: 14px; color: var(--ink-2) !important; }
 
@@ -112,7 +110,7 @@ body.is-playing:has(.play) .language-toggle {
 
 /* The identity line above the question. */
 .play__kicker { grid-column: 1 / -1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--blue-ink); font-weight: 600; font-size: 13px; letter-spacing: -0.005em; }
-.play__kicker-mark { width: 14px; height: 14px; flex: none; background: url("./favicon.svg") center / contain no-repeat; }
+.play__kicker-mark { width: 14px; height: 14px; flex: none; background: url("./logo-mark.png") center / contain no-repeat; }
 
 /* The first visit: a DNA helix over the blurred page, its base pairs turning into the syllables of
    제15조, then unwinding into the two strands of the board. GeneIntro.tsx. */
