@@ -103,15 +103,15 @@ describe("dashboard", () => {
     expect(within(nav).getByRole("link", { name: t("explore.nav.home") }).getAttribute("aria-current")).toBe("page");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     const value = (k: string) => within(kpis).getByText(t(`explore.kpi.${k}`)).nextElementSibling?.textContent;
-    expect([value("total"), value("found"), value("moved"), value("none"), value("added"), value("checked")]).toEqual(["41", "37", "32", "4", "7", "5 of 41"]);
+    expect([value("total"), value("found"), value("moved"), value("none"), value("added"), value("checked")]).toEqual(["41", "37", "32", "4", "7", "18 of 41"]);
     expect(document.body.textContent).not.toMatch(/%|similar|score\b/i);
   });
 
-  it("keeps the engine's counts apart from the five the people checked (review of 2026-12-01, item 4)", () => {
+  it("keeps the engine's counts apart from the eighteen the people checked (review of 2026-12-01, item 4)", () => {
     at("#/lab");
     const kpis = screen.getByRole("region", { name: t("explore.home.kpiLabel") });
     expect(kpis.textContent).toContain(t("explore.kpi.engine"));
-    expect(kpis.textContent).toContain("Human-confirmed: 5 of 41 — the other 36 are engine candidates awaiting a person's check.");
+    expect(kpis.textContent).toContain("Human-confirmed: 18 of 41 — the other 23 are engine candidates awaiting a person's check.");
     expect(kpis.textContent).not.toContain("Checked by two");
   });
 
@@ -270,11 +270,11 @@ describe("from the news", () => {
 });
 
 describe("gene map", () => {
-  it("lists all 41 original articles, five of them checked", () => {
+  it("lists all 41 original articles, eighteen of them checked", () => {
     at("#/genome");
     const rows = screen.getAllByRole("row").slice(1);
     expect(rows).toHaveLength(41);
-    expect(rows.filter((r) => r.textContent?.includes(t("explore.status.checked")))).toHaveLength(5);
+    expect(rows.filter((r) => r.textContent?.includes(t("explore.status.checked")))).toHaveLength(18);
   });
 
   it("opens the article in the address, and a click on the map picks another", async () => {
@@ -296,7 +296,7 @@ describe("gene map", () => {
   });
 
   it("keeps the candidate sentence for an article no person has checked", () => {
-    at(`#/genome/${encodeURIComponent("제5조")}`);
+    at(`#/genome/${encodeURIComponent("제6조")}`);
     const side = screen.getByRole("complementary", { name: t("explore.genome.sideLabel") });
     expect(side.textContent).toContain(t("explore.status.candidate"));
     expect(side.textContent).toContain(t("explore.gene.candidateHint"));
@@ -462,8 +462,8 @@ describe("instrument (#/play)", () => {
       expect(card.querySelector(".play__status")?.textContent).toBe(t("explore.status.checked"));
       await userEvent.click(within(card).getByRole("button", { name: t("explore.play.close") }));
     }
-    await userEvent.click(keys()[34]!);
-    expect(within(screen.getByRole("status")).getByText(t("explore.play.moved", { from: "Art. 35", to: "Art. 20" }))).toBeTruthy();
+    await userEvent.click(keys()[5]!);
+    expect(within(screen.getByRole("status")).getByText(t("explore.play.moved", { from: "Art. 6", to: "Art. 5" }))).toBeTruthy();
     await more();
     expect(screen.getByRole("dialog").querySelector(".play__status")?.textContent).not.toBe(t("explore.status.checked"));
   });

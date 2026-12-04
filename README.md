@@ -149,7 +149,7 @@ State of 2026-12-04.
 - Submitted to Kiroween 2026 on 2026-12-04 (KST): the entry is public at
   https://devpost.com/software/bill-x-ray-49o1s6.
 - The engine, the data and the checks are done: clause alignment, the news-claim trace,
-  two rechecked cases (5 of the 41 Korean articles read as Confirmed; the other 36 are engine
+  two rechecked cases (18 of the 41 Korean articles read as Confirmed; the other 23 are engine
   candidates awaiting a person's check), `align:demo` (4 of 4), and 1,288 tests.
 - The bare address opens the instrument (`#/play`): the gene board of the Korean case, with a
   first-visit helix, one Start that lands Art. 15 → Art. 18 with the verdict, the wording, the
