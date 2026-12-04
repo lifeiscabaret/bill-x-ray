@@ -69,12 +69,12 @@ body.is-playing:has(.play) .language-toggle {
   padding: clamp(28px, 6vh, 66px) 0 clamp(10px, 2.4vh, 26px);
 }
 .play__hero {
-  grid-column: 1; grid-row: 1;
+  grid-column: 1; grid-row: 2;
   margin: 0; max-width: 22em; font-weight: 600; font-size: clamp(30px, 3.5vw, 56px); line-height: 1.07; letter-spacing: -0.05em;
 }
 /* The one line that says what the board is for, directly under the question. */
 .play__subtitle {
-  grid-column: 1 / -1; grid-row: 2;
+  grid-column: 1 / -1; grid-row: 3;
   margin: 0; max-width: 52em; color: var(--ink-2); font-weight: 400; font-size: clamp(12.5px, 1.05vw, 15px);
   line-height: 1.45; letter-spacing: -0.01em;
 }
@@ -83,7 +83,7 @@ body.is-playing:has(.play) .language-toggle {
   background-image: var(--grad-law); -webkit-background-clip: text; background-clip: text; color: transparent;
   padding-right: 0.02em;
 }
-.play__scale { grid-column: 2; grid-row: 1; margin: 0 0 0.5em; white-space: nowrap; font: 500 11px/1 "BX Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink-3); }
+.play__scale { grid-column: 2; grid-row: 2; margin: 0 0 0.5em; white-space: nowrap; font: 500 11px/1 "BX Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; color: var(--ink-3); }
 .play__scale span { padding: 0 0.45em; color: var(--ink-4); }
 
 .play__stage { position: relative; flex: 1; min-height: 260px; display: flex; align-items: center; overflow: visible; isolation: isolate; padding-bottom: 84px; }
@@ -99,6 +99,38 @@ body.is-playing:has(.play) .language-toggle {
   opacity: 0; transition: opacity 0.35s ease;
 }
 .play__stage:hover .play__glow { opacity: 1; }
+/* Before Start the lamp is a microscope's eyepiece: a thin ring round the pointer, and the
+   articles inside it grow (useGeneField). */
+.play.is-cover .play__glow {
+  background:
+    radial-gradient(150px circle at var(--x) var(--y), transparent 95%, rgba(5, 150, 105, 0.32) 96.5%, transparent 99%),
+    radial-gradient(150px circle at var(--x) var(--y), rgba(16, 185, 129, 0.08), transparent 100%);
+}
+.play__svg [data-field] { transform-box: fill-box; }
+.play__final [data-field] { transform-origin: center; }
+.play__peaks [data-field] { transform-origin: 50% 100%; }
+
+/* The identity line above the question. */
+.play__kicker { grid-column: 1 / -1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--blue-ink); font-weight: 600; font-size: 13px; letter-spacing: -0.005em; }
+.play__kicker-mark { width: 14px; height: 14px; flex: none; background: url("./favicon.svg") center / contain no-repeat; }
+
+/* The first visit: a DNA helix over the blurred page, its base pairs turning into the syllables of
+   제15조, then unwinding into the two strands of the board. GeneIntro.tsx. */
+.gintro {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; cursor: pointer;
+  background: rgba(252, 252, 254, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: opacity 0.42s ease, backdrop-filter 0.42s ease, -webkit-backdrop-filter 0.42s ease;
+  animation: gintro-in 0.25s ease-out both;
+}
+.gintro.is-out { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); pointer-events: none; }
+@keyframes gintro-in { from { opacity: 0; } to { opacity: 1; } }
+.gintro__helix { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gintro__words { position: absolute; left: 0; right: 0; top: 62%; display: grid; justify-items: center; gap: 8px; padding: 0 24px; text-align: center; }
+.gintro__title { margin: 0; color: var(--ink); font-weight: 700; font-size: clamp(24px, 3vw, 40px); letter-spacing: -0.04em; animation: gintro-rise 0.5s ease-out 0.35s both; }
+.gintro__sub { margin: 0; max-width: 34em; color: var(--ink-2); font-size: clamp(14px, 1.2vw, 17px); line-height: 1.55; letter-spacing: -0.015em; animation: gintro-rise 0.5s ease-out 0.6s both; }
+.gintro__skip { position: absolute; bottom: 28px; left: 0; right: 0; margin: 0; text-align: center; color: var(--ink-3); font-size: 12px; animation: gintro-rise 0.5s ease-out 1s both; }
+@keyframes gintro-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+:root[data-motion="reduce"] .gintro { display: none; }
 /* A slow band of light crossing the board, as a sequencer's playhead. */
 .play__stage::before {
   content: ""; position: absolute; z-index: 0; top: 4%; bottom: 4%; left: 0; width: 34%; pointer-events: none;
@@ -402,7 +434,7 @@ body.is-playing:has(.play) .language-toggle {
 /* Narrow and short screens: the card rises from the bottom, the board keeps its air. */
 @media (max-width: 980px) {
   .play__intro { grid-template-columns: minmax(0, 1fr); }
-  .play__hero, .play__subtitle, .play__scale { grid-column: 1; grid-row: auto; }
+  .play__kicker, .play__hero, .play__subtitle, .play__scale { grid-column: 1; grid-row: auto; }
   .play__scale { margin: 0; }
   .pdetail { align-items: flex-end; }
   .pdetail__panel {
