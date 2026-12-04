@@ -249,12 +249,13 @@ Route 53. A person deploys after the internal sign-off; agents never sign up, lo
   service, without a date (D-021). The public launch date of that service is not confirmed.
   When it is, it decides whether a date claim can return to the README and the Devpost field,
   under a new D-number.
-- The README rights wording for legal texts and news excerpts is still a draft.
+- The entry was submitted to Kiroween 2026 on 2026-12-04 (Devpost
+  https://devpost.com/software/bill-x-ray-49o1s6, D-048), so the README's draft rights wording
+  and the act of submitting are no longer open. The rights wording stands as D-016 left it.
 - The data license.
 - Rights to the newsroom legislative tracking project: brand, data/API and full-article
   redistribution. Short excerpts of Seoul Economic Daily articles are allowed (D-016); nothing
   else from that project is cleared.
-- The act of submitting.
 - research-ingest is decided again after the app runs (D-020). Its requirements exist; it has
   no design and no tasks, and `src/ingest/` does not exist.
 - Known issues in the screens and tooling, from the task reports:
