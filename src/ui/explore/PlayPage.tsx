@@ -810,7 +810,9 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   }, []);
   const [read, setRead] = useState<Set<string>>(() => new Set(saved.read));
   const [last, setLast] = useState<Pick | null>(saved.last);
-  const [scan, setScan] = useState<Scan | null>(null);
+  // A board that was left with a reading comes back with it: the same pair, the same bar, the card
+  // one press away again. A session that never made one has nothing to bring back.
+  const [scan, setScan] = useState<Scan | null>(() => (saved.entered && saved.last ? { ...saved.last, phase: "done" } : null));
   const [spin, setSpin] = useState(1);
   const landed = scan?.phase === "land" || scan?.phase === "done";
   const [detail, setDetail] = useState(false);
