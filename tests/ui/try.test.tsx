@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handle } from "../../src/compare/align.worker";
@@ -38,6 +38,27 @@ describe("Try your own text", () => {
     expect(result.textContent).toContain(t("explore.try.found", { anchor: "Art. 3", title: "지원" }));
     expect(result.textContent).toContain(t("explore.status.candidate"));
     expect(result.textContent).not.toContain(t("explore.status.checked"));
+  });
+
+  it("copies the result as an engine candidate on pasted texts, never as a confirmed record", async () => {
+    open();
+    const [clause, doc] = screen.getAllByRole("textbox");
+    await userEvent.type(clause!, "제9조(기반) 정부는 전력망과 용수망의 설치에 필요한 사항을 계획에 반영하여야 한다.");
+    await userEvent.click(doc!);
+    await userEvent.paste(LAW);
+    await userEvent.click(screen.getByRole("button", { name: t("explore.try.run") }));
+    await screen.findByRole("region", { name: t("explore.try.stamp.found") });
+    // userEvent installs its own clipboard; this one is put in after it.
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    fireEvent.click(screen.getByRole("button", { name: t("explore.cite.copy") }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = writeText.mock.calls[0]![0] as string;
+    expect(text).toContain(t("explore.try.found", { anchor: "Art. 3", title: "지원" }));
+    expect(text).toContain(t("explore.status.candidate"));
+    expect(text).toContain(t("explore.cite.pasted"));
+    expect(text).not.toContain(t("explore.status.checked"));
+    await waitFor(() => expect(screen.getByRole("button", { name: t("explore.cite.copied") })).toBeTruthy());
   });
 
   it("says not found when nothing continues, and keeps the run button off until both boxes hold text", async () => {
