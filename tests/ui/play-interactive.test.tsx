@@ -253,7 +253,7 @@ describe("the portrait rules, read from play.css", () => {
 });
 
 describe("an article pressed", () => {
-  it("lands the reading in a bar under the board instead of throwing the card over it", () => {
+  it("lands the reading in a small chip above the law's row instead of throwing the card over it", () => {
     document.documentElement.dataset.motion = "reduce";
     const { container } = board();
     fireEvent.click(keyOf(15));
@@ -265,7 +265,53 @@ describe("an article pressed", () => {
     // The board is still the board: the reading is ringed where it landed, in the board's own layer.
     expect(container.querySelector(".play__ring")).not.toBeNull();
     expect(container.querySelector(".pdetail")).toBeNull();
-    expect(container.querySelector(".play__stage .play__dock .pscan")).toBe(b);
+    // The chip sits above the board, not in the dock under it.
+    expect(container.querySelector(".play__stage .play__float .pscan")).toBe(b);
+    expect(container.querySelector(".play__dock .pscan")).toBeNull();
+  });
+
+  it("copies a citation from the card: the law, the result with its status, and the official pages", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    board();
+    fireEvent.click(keyOf(15));
+    fireEvent.click(more());
+    const button = within(card()).getByRole("button", { name: t("explore.cite.copy") });
+    fireEvent.click(button);
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = writeText.mock.calls[0]![0] as string;
+    expect(text).toContain(t("explore.name.act", { n: "21337" }));
+    expect(text).toContain(`${t("explore.play.stampBill", { from: "Art. 15" })} → ${t("explore.play.stampLaw", { to: "Art. 18" })}: ${t("explore.play.stampMoved")}.`);
+    expect(text).toContain(t("explore.status.checked"));
+    expect(text).toContain("https://www.law.go.kr/lsInfoP.do?lsiSeq=283309");
+    expect(text).toContain("https://likms.assembly.go.kr/");
+    expect(text).not.toMatch(/%|score\b/i);
+    await waitFor(() => expect(within(card()).getByRole("button", { name: t("explore.cite.copied") })).toBeTruthy());
+  });
+
+  it("says Engine candidate, never Confirmed, in the citation of an article no one checked", async () => {
+    document.documentElement.dataset.motion = "reduce";
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    board();
+    fireEvent.click(keyOf(35));
+    fireEvent.click(more());
+    fireEvent.click(within(card()).getByRole("button", { name: t("explore.cite.copy") }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const text = writeText.mock.calls[0]![0] as string;
+    expect(text).toContain(t("explore.status.candidate"));
+    expect(text).not.toContain(t("explore.status.checked"));
+  });
+
+  it("links from the board and from the card to Try your own text", () => {
+    document.documentElement.dataset.motion = "reduce";
+    board();
+    const links = screen.getAllByRole("link", { name: t("explore.play.tryOwn") });
+    expect(links[0]!.getAttribute("href")).toBe("#/try");
+    fireEvent.click(keyOf(15));
+    fireEvent.click(more());
+    expect(within(card()).getByRole("link", { name: t("explore.play.tryOwn") }).getAttribute("href")).toBe("#/try");
   });
 
   it("opens the card only when the bar's button is pressed", async () => {

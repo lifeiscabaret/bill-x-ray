@@ -330,6 +330,18 @@
   },
   "explore": {
     "brand": "BILL X-RAY",
+    "cite": {
+      "copy": "Copy citation",
+      "copied": "Copied",
+      "failed": "Could not copy. Select the text by hand.",
+      "law": "{name}, {doc}",
+      "result": "{pair}: {word}. {status}: {note}",
+      "article": "{anchor}: {title}",
+      "billUrl": "Original bill, {name}: {url}",
+      "lawUrl": "Final law, official text: {url}",
+      "via": "Traced with Bill X-Ray: {url}",
+      "pasted": "Texts: pasted by the reader, not checked against an official source."
+    },
     "logo": { "name": "Bill X-Ray", "before": "Bill", "after": "-Ray" },
     "name": {
       "art": "Art. {n}",
@@ -651,6 +663,7 @@
       "introTitle": "Gene alignment, applied to law.",
       "introSub": "Biologists find a gene after it moves and mutates. Bill X-Ray finds where a clause went the same way, by its letters.",
       "introSkip": "Press anywhere to skip",
+      "tryOwn": "Compare your own bill →",
       "lede": "Numbers change. Bill X-Ray follows the words, the way a gene lab follows a gene.",
       "noMatch": "No match in {n} articles",
       "checkedNote": "Two people each opened the official texts and found the same result.",

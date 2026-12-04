@@ -11,6 +11,7 @@ import { clauseBody, pastedUnits, type SourceUnit } from "../../compare/units";
 import { t } from "../../i18n/t";
 import { loadExample, TRY_EXAMPLES, type TryExample } from "../../tryExamples";
 import { AlignTrack } from "./AlignTrack";
+import { CopyCitation, siteAddress } from "./Cite";
 import { sourceRow } from "./data";
 import { artName, docName } from "./names";
 import { ScanBar } from "./TracePage";
@@ -73,6 +74,16 @@ function Result({ r, run }: { r: Extract<Run, { kind: "done" }>; run: number }) 
       <div className="checkcard checkcard--none">
         <span className="chip chip--candidate">{t("explore.status.candidate")}</span>
         <p>{t("explore.try.candidate")}</p>
+      </div>
+      <div className="pass__cite">
+        <CopyCitation
+          text={[
+            found && unit ? t("explore.try.found", { n: r.n, anchor: artName(unit.anchor), title: nameOf(unit.title) }) : t("explore.try.none", { n: r.n }),
+            `${t("explore.status.candidate")}: ${t("explore.try.candidate")}`,
+            t("explore.cite.pasted"),
+            t("explore.cite.via", { url: siteAddress("#/try") }),
+          ].join("\n")}
+        />
       </div>
     </section>
   );

@@ -14,10 +14,11 @@ import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useMemo
 import type { ScanModel } from "../../contract";
 import { t } from "../../i18n/t";
 import { ALIGNMENTS, type FromBand, type Genome, mainGenome, mutationOf, sourceUrlOf, traceFor } from "./data";
+import { CopyCitation, siteAddress } from "./Cite";
 import { GeneIntro, wantsIntro } from "./GeneIntro";
 import { Kor } from "./Kor";
 import { Logo } from "./Logo";
-import { artName } from "./names";
+import { artName, docName } from "./names";
 import { ROOT_IDS } from "./RootPage";
 import { hrefOf } from "./router";
 import { nameOf, showsTranslations, translationOf } from "./translations";
@@ -111,6 +112,34 @@ function readPick(g: Genome, pick: Pick) {
       : `${t("explore.play.stampBill", { from: artName(pair.anchor) })} → ${t("explore.play.stampLaw", { to: artName(pair.to) })}`
     : t("explore.play.stampLaw", { to: artName(toBand!.anchor) });
   return { fromBand, toBand, band, pair, checked, title, line, word, top, trace: pair ? traceFor(g.caseId, pair.anchor) : null, ref: pick.side === "from" ? g.from : g.to };
+}
+
+/**
+ * The citation a reporter pastes: the official law's name, what this article did and how sure the
+ * record is, the article's title, and the official pages of the bill and of the law.
+ */
+function citationOf(g: Genome, pick: Pick, model: ScanModel | null, read: NonNullable<ReturnType<typeof readPick>>): string {
+  const docOf = (ref: Genome["from"]) => model?.case.documents.find((d) => d.documentId === ref.documentId && d.versionId === ref.versionId);
+  const law = docOf(g.to);
+  const bill = docOf(g.from);
+  const official = (title: string | undefined) => (!title ? "" : showsTranslations() && nameOf(title) !== title ? `${nameOf(title)} (${title})` : title);
+  const status = read.checked ? "checked" : "candidate";
+  const onLaw = pick.side === "to" || !!read.pair?.to;
+  const titleAnchor = pick.side === "to" ? pick.anchor : (read.pair?.to ?? pick.anchor);
+  const lines = [
+    t("explore.cite.law", { name: official(law?.title), doc: docName(g.to.documentId) }),
+    t("explore.cite.result", { pair: read.top, word: read.word, status: t(`explore.status.${status}`), note: t(read.checked ? "explore.play.checkedNote" : "explore.play.candidateNote") }),
+  ];
+  if (read.title) {
+    const where = onLaw ? t("explore.play.stampLaw", { to: artName(titleAnchor) }) : t("explore.play.stampBill", { from: artName(titleAnchor) });
+    lines.push(t("explore.cite.article", { anchor: where, title: nameOf(read.title) }));
+  }
+  const billUrl = sourceUrlOf(model, g.from);
+  const lawUrl = sourceUrlOf(model, g.to);
+  if (billUrl) lines.push(t("explore.cite.billUrl", { name: official(bill?.title), url: billUrl }));
+  if (lawUrl) lines.push(t("explore.cite.lawUrl", { url: lawUrl }));
+  lines.push(t("explore.cite.via", { url: siteAddress("#/play") }));
+  return lines.join("\n");
 }
 
 /**
@@ -665,6 +694,7 @@ function Detail({
         ) : null}
 
         <div className="pdetail__links">
+          <CopyCitation text={citationOf(g, pick, model, read)} className="pdetail__cite" />
           {trace ? (
             <a className="pdetail__open" href={ROOT_IDS.includes(trace.id) ? hrefOf({ page: "root", id: trace.id }) : hrefOf({ page: "trace", id: trace.id })}>
               {t("explore.play.open")}
@@ -674,6 +704,9 @@ function Detail({
               {t("explore.play.openMap")}
             </a>
           )}
+          <a className="pdetail__try" href={hrefOf({ page: "try" })}>
+            {t("explore.play.tryOwn")}
+          </a>
         </div>
 
         <nav className="pdetail__walk" aria-label={t("explore.play.walk")}>
@@ -719,6 +752,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
   const frameRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const glow = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
@@ -733,6 +767,27 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
     return m;
   }, [g, peaks, board, cell]);
   useGeneField(svgRef, home, !entered);
+
+  // Where the law's row starts, measured on the drawn board, so the answer chip can sit on it.
+  useEffect(() => {
+    const stage = stageRef.current;
+    const svg = svgRef.current;
+    if (!stage || !svg) return;
+    const place = () => {
+      const s = stage.getBoundingClientRect();
+      const v = svg.getBoundingClientRect();
+      if (!v.height) return;
+      stage.style.setProperty("--law-top", `${(v.top - s.top + (board.LAW[0] / board.H) * v.height).toFixed(1)}px`);
+    };
+    place();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    ro?.observe(stage);
+    window.addEventListener("resize", place);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [board]);
 
   useEffect(() => {
     document.body.classList.add("is-playing");
@@ -924,6 +979,9 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
         <a className="play__brand" href={hrefOf({ page: "play" })}>
           <Logo sub={t("explore.play.by")} />
         </a>
+        <a className="play__try" href={hrefOf({ page: "try" })}>
+          {t("explore.play.tryOwn")}
+        </a>
         <a className="play__lab" href={hrefOf({ page: "home" })}>
           {t("explore.play.lab")}
         </a>
@@ -948,6 +1006,7 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
 
         <div
           className="play__stage"
+          ref={stageRef}
           onPointerMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             glow.current?.style.setProperty("--x", `${e.clientX - r.left}px`);
@@ -956,6 +1015,10 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
           onPointerLeave={() => setHover(null)}
         >
           <div className="play__glow" ref={glow} aria-hidden="true" />
+          {/* The answer sits just above the law's row, centred: the two numbers, and the card a press away. */}
+          <div className="play__float">
+            {scan ? <ScanBar g={g} scan={scan} spin={String(spin).padStart(2, "0")} moreRef={moreRef} onMore={() => setDetail(true)} onClose={clearScan} /> : null}
+          </div>
           <div
             className="play__frame"
             ref={frameRef}
@@ -1143,7 +1206,6 @@ export function PlayPage({ modelOf }: { modelOf: (caseId: string) => ScanModel |
           ) : null}
 
           <div className="play__dock">
-            {scan ? <ScanBar g={g} scan={scan} spin={String(spin).padStart(2, "0")} moreRef={moreRef} onMore={() => setDetail(true)} onClose={clearScan} /> : null}
             {!scan ? (
               <p className={`play__swipe${nudged ? " is-gone" : ""}`}>
                 <span aria-hidden="true">↔</span> {t("explore.play.swipe", { n: g.counts.total })}
