@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { setLanguage, t } from "../../src/i18n/t";
 import { Explorer } from "../../src/ui/explore/Explorer";
 import { nameOf } from "../../src/ui/explore/translations";
@@ -93,10 +95,136 @@ describe("the front door", () => {
   it("says the same in Korean", () => {
     setLanguage("ko");
     document.documentElement.dataset.motion = "reduce";
-    at();
+    const { container } = at();
     expect(startButton().textContent).toBe("시작");
     expect(screen.getByText(t("explore.play.hint"))).toBeTruthy();
     expect(screen.getByText(t("explore.play.subtitle"))).toBeTruthy();
+    expect(container.textContent).toContain(t("explore.play.swipe", { n: 41 }));
+  });
+});
+
+// A phone held upright (2026-12-04): the board is the front door there too. Its one coordinate space
+// sits in a frame that scrolls sideways, so the X-ray, the threads and the ring stay on the articles
+// they belong to; the reading lands under the board, and one quiet line says the board can be moved.
+// jsdom reports no layout and applies no stylesheet, so the widths are given by hand here and the
+// portrait rules are read from play.css, as tests/ui/first-scene.test.ts does.
+const frame = () => document.querySelector<HTMLElement>(".play__frame")!;
+const swipe = () => document.querySelector<HTMLElement>(".play__swipe");
+const noLayout = () => {
+  Object.defineProperty(frame(), "scrollWidth", { configurable: true, value: 0 });
+  Object.defineProperty(frame(), "clientWidth", { configurable: true, value: 0 });
+};
+const phoneFrame = () => {
+  Object.defineProperty(frame(), "scrollWidth", { configurable: true, value: 960 });
+  Object.defineProperty(frame(), "clientWidth", { configurable: true, value: 390 });
+};
+const spyScroll = () => {
+  const to = vi.fn();
+  frame().scrollTo = to as unknown as HTMLElement["scrollTo"];
+  return to;
+};
+
+describe("a phone held upright", () => {
+  it("shows the question, the board and Start, and never asks for the phone to be turned", () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = at();
+    // The same board, in the same one coordinate space, with the question above it.
+    expect(frame().querySelector(".play__board .play__svg")).toBe(container.querySelector(".play__svg"));
+    expect(frame().querySelectorAll("[data-field]")).toHaveLength(85);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(t("explore.play.heroWord"));
+    expect(startButton().closest(".play__cover")).not.toBeNull();
+    expect(container.textContent).not.toContain("Turn your phone");
+    expect(container.textContent).not.toContain("휴대폰을 가로로");
+    expect(container.querySelector(".play__rotate, .play__rotate-lab")).toBeNull();
+  });
+
+  it("says under the board that it can be moved, counts what is on it, and stops saying so once it is moved", () => {
+    document.documentElement.dataset.motion = "reduce";
+    at();
+    noLayout();
+    expect(swipe()!.textContent).toContain(t("explore.play.swipe", { n: 41 }));
+    expect(swipe()!.closest(".play__dock")).not.toBeNull();
+    // A board already dragged by hand does not need telling twice.
+    frame().scrollLeft = 40;
+    fireEvent.scroll(frame());
+    expect(swipe()!.classList.contains("is-gone")).toBe(true);
+  });
+
+  it("gives the line to the reading once an article is opened", () => {
+    document.documentElement.dataset.motion = "reduce";
+    board();
+    noLayout();
+    expect(swipe()).not.toBeNull();
+    fireEvent.click(keyOf(15));
+    expect(swipe()).toBeNull();
+    expect(bar()).toBeTruthy();
+  });
+
+  it("brings the article the reading landed on into the middle of a board wider than its frame", () => {
+    document.documentElement.dataset.motion = "reduce";
+    board();
+    phoneFrame();
+    const to = spyScroll();
+    fireEvent.click(keyOf(15));
+    const arg = to.mock.lastCall![0] as ScrollToOptions;
+    // Art. 18 of 44 sits before the middle of the board and never past either end of it.
+    expect(arg.left).toBeGreaterThan(0);
+    expect(arg.left).toBeLessThanOrEqual(960 - 390);
+    expect(arg.behavior).toBe("auto");
+  });
+
+  it("leaves a screen that shows the whole board alone", () => {
+    document.documentElement.dataset.motion = "reduce";
+    board();
+    Object.defineProperty(frame(), "scrollWidth", { configurable: true, value: 1200 });
+    Object.defineProperty(frame(), "clientWidth", { configurable: true, value: 1200 });
+    const to = spyScroll();
+    fireEvent.click(keyOf(15));
+    expect(to).not.toHaveBeenCalled();
+  });
+});
+
+describe("the portrait rules, read from play.css", () => {
+  const css = readFileSync(join(import.meta.dirname, "../../src/ui/explore/play.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  /** The inside of the block a header opens, by matching braces. */
+  function inner(header: string): string {
+    const at = css.indexOf(header);
+    expect(at, header).toBeGreaterThanOrEqual(0);
+    const open = css.indexOf("{", at);
+    let depth = 0;
+    for (let i = open; i < css.length; i++) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}") {
+        depth--;
+        if (depth === 0) return css.slice(open + 1, i);
+      }
+    }
+    throw new Error(`unclosed ${header}`);
+  }
+  /** The declarations of one selector, the first rule that names it. */
+  function decl(text: string, selector: string): string {
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (m[1]!.split(",").map((s) => s.trim()).includes(selector)) return m[2]!;
+    }
+    return "";
+  }
+  const portrait = inner("@media (orientation: portrait) and (max-width: 700px)");
+
+  it("keeps the board and scrolls it inside its frame, instead of hiding everything for a request to turn", () => {
+    expect(css).not.toContain(".play__rotate");
+    expect(portrait).not.toMatch(/\.play\s*>\s*:not\(/);
+    expect(decl(portrait, ".play__frame")).toMatch(/overflow-x:\s*auto/);
+    expect(decl(portrait, ".play__board")).toMatch(/min-width:\s*960px/);
+  });
+
+  it("puts the reading under the board, in the flow", () => {
+    expect(decl(portrait, ".play__stage")).toMatch(/flex-direction:\s*column/);
+    expect(decl(portrait, ".play__dock")).toMatch(/position:\s*relative/);
+  });
+
+  it("shows the one sideways line only on a phone held upright", () => {
+    expect(decl(css, ".play__swipe")).toMatch(/display:\s*none/);
+    expect(decl(portrait, ".play__swipe")).toMatch(/display:\s*flex/);
   });
 });
 
