@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://bx.sedaily.ai/"><b>Live site</b></a> ·
   <a href="https://youtu.be/J407UgUa_7U"><b>Demo video</b></a> ·
+  <a href="https://devpost.com/software/bill-x-ray-49o1s6"><b>Devpost entry</b></a> ·
   <a href="https://bx.sedaily.ai/?intro">Replay the intro</a> ·
   <a href="https://bx.sedaily.ai/#/lab">The Lab</a> ·
   <a href="https://bx.sedaily.ai/#/try">Try your own text</a> ·
@@ -145,6 +146,8 @@ one law:
 
 State of 2026-12-04.
 
+- Submitted to Kiroween 2026 on 2026-12-04 (KST): the entry is public at
+  https://devpost.com/software/bill-x-ray-49o1s6.
 - The engine, the data and the checks are done: clause alignment, the news-claim trace,
   two rechecked cases (5 of the 41 Korean articles read as Confirmed; the other 36 are engine
   candidates awaiting a person's check), `align:demo` (4 of 4), and 1,288 tests.
@@ -257,7 +260,6 @@ The rights wording for the texts and news excerpts above is under "License".
   articles may appear in this repository. Other news appears only as outlet, date, title,
   link and our own sentence. These texts are not covered by the MIT License. Any rights in
   them remain with their original authors and publishers, under each source's own terms.
-  *Draft wording, to be confirmed before submission.*
 
 `/.kiro` (specs, steering and hooks) is part of the project and must stay committed.
 
