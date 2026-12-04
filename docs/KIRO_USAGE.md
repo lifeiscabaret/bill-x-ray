@@ -29,7 +29,7 @@ that was not used says "not used". Nothing here is claimed for something that wa
 - Two demo cases are loaded: `data/cases/` and `data/verification/` hold the U.S. and
   Korean cases with their two-role recheck records (roles A and B, 2026-11-30 and 12-01, and
   again on 2026-12-02 for articles 19, 27 and 11 of the Korean case, pull request #21). The
-  screens show 5 of the 41 articles as checked.
+  screens show 18 of the 41 articles as checked.
 - Application code was written by Kiro Crew worker chats. Each top-level task of the two
   task lists went to a worker chat, and a few chats also took a follow-up fix or the next
   task (the scan-screen 5 chat also did scan-screen 6, for example). The task lists are

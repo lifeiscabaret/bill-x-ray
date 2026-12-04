@@ -163,7 +163,7 @@
      "result": "root_found",
      "to": "제4조",
      "toTitle": "다른 법률과의 관계",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-4-to-4"
     },
     {
      "anchor": "제5조",
@@ -171,7 +171,7 @@
      "result": "root_found",
      "to": "제9조",
      "toTitle": "반도체산업경쟁력강화특별위원회",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-5-to-9"
     },
     {
      "anchor": "제6조",
@@ -187,7 +187,7 @@
      "result": "root_found",
      "to": "제6조",
      "toTitle": "반도체산업 경쟁력 강화 실행계획의 수립",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-7-to-6"
     },
     {
      "anchor": "제8조",
@@ -203,7 +203,7 @@
      "result": "root_found",
      "to": "제7조",
      "toTitle": "반도체산업의 현황조사 및 발전 전망 예측",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-9-to-7"
     },
     {
      "anchor": "제10조",
@@ -211,7 +211,7 @@
      "result": "root_found",
      "to": "제16조",
      "toTitle": "반도체산업 기술개발사업 등의 추진",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-10-to-16"
     },
     {
      "anchor": "제11조",
@@ -235,7 +235,7 @@
      "result": "root_found",
      "to": "제38조",
      "toTitle": "예산의 이월 등",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-13-to-38"
     },
     {
      "anchor": "제14조",
@@ -267,7 +267,7 @@
      "result": "root_found",
      "to": "제17조",
      "toTitle": "중소기업 등의 혁신발전 지원",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-17-to-17"
     },
     {
      "anchor": "제18조",
@@ -331,7 +331,7 @@
      "result": "root_found",
      "to": "제33조",
      "toTitle": "반도체산업 전문인력 양성기관의 지정",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-25-to-33"
     },
     {
      "anchor": "제26조",
@@ -395,7 +395,7 @@
      "result": "root_found",
      "to": "제22조",
      "toTitle": "반도체산업 기술 수출 승인 및 신고 등의 지원",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-33-to-22"
     },
     {
      "anchor": "제34조",
@@ -411,7 +411,7 @@
      "result": "root_found",
      "to": "제20조",
      "toTitle": "고용에 대한 재정지원 등",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-35-to-20"
     },
     {
      "anchor": "제36조",
@@ -435,7 +435,7 @@
      "result": "root_found",
      "to": "제41조",
      "toTitle": "자료 제출 및 검사 등",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-38-to-41"
     },
     {
      "anchor": "제39조",
@@ -443,7 +443,7 @@
      "result": "root_found",
      "to": "제42조",
      "toTitle": "권한 등의 위임 및 위탁",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-39-to-42"
     },
     {
      "anchor": "제40조",
@@ -459,7 +459,7 @@
      "result": "root_found",
      "to": "제44조",
      "toTitle": "과태료",
-     "verifiedPathId": null
+     "verifiedPathId": "kr-semi-41-to-44"
     }
    ],
    "units": {

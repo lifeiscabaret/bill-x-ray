@@ -196,6 +196,422 @@
         "confirmedAt": "2026-12-02",
         "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
       }
+    },
+    {
+      "evidenceId": "kr-semi-bill4",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제4조(다른 법률과의 관계)",
+      "excerpt": "이 법은 반도체산업의 경쟁력 강화, 지원, 규제 완화 등 일체의 사항에 관하여 다른 법률에 우선하여 적용한다. 다만, 다른 법률을 적용하는 것이 반도체산업을 영위하는 사업자와 반도체산업 발전에 유리한 경우에는 그 법률을 적용한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law4",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제4조(다른 법률과의 관계)",
+      "excerpt": "이 법은 반도체산업의 경쟁력 강화, 지원, 규제 완화 등에 관하여 다른 법률에 우선하여 적용한다. 다만, 다른 법률을 적용하는 것이 반도체산업을 영위하는 사업자와 반도체산업 발전에 유리한 경우에는 그 법률을 적용한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill5",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제5조(반도체산업경쟁력강화위원회)",
+      "excerpt": "② 위원회는 위원장 1명을 포함한 20명 이내의 위원으로 구성하되, 위원장은 대통령이 되며, 위원은 다음 각 호의 사람이 된다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law9",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제9조(반도체산업경쟁력강화특별위원회)",
+      "excerpt": "② 위원회는 위원장 1명을 포함한 20명 이내의 위원으로 구성하되, 위원장은 대통령이 되며, 위원은 다음 각 호의 사람이 된다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill7",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제7조(반도체산업 경쟁력 강화 실행계획의 수립)",
+      "excerpt": "② 관계 중앙행정기관의 장은 매년 위원회에 전년도의 실행계획 이행실적 및 다음 연도의 실행계획을 제출하여야 한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law6",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제6조(반도체산업 경쟁력 강화 실행계획의 수립)",
+      "excerpt": "② 관계 중앙행정기관의 장은 매년 제9조의 반도체산업경쟁력강화특별위원회에 전년도의 실행계획 이행실적 및 다음 연도의 실행계획을 제출하여야 한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill9",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제9조(반도체산업의 현황조사 및 발전전망 예측)",
+      "excerpt": "① 정부는 매년 반도체산업 등에 관한 경제적ㆍ산업적ㆍ국제적 현황을 조사하고 발전전망을 예측하여 그 결과를 기본계획 및 실행계획의 수립에 반영하여야 한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law7",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제7조(반도체산업의 현황조사 및 발전 전망 예측)",
+      "excerpt": "① 정부는 매년 반도체산업 등에 관한 경제적ㆍ산업적ㆍ국제적 현황을 조사하고 발전 전망을 예측하여 그 결과를 기본계획 및 실행계획의 수립에 반영하여야 한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill10",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제10조(반도체산업 기술개발사업 등의 추진)",
+      "excerpt": "정부는 반도체산업의 경쟁력 강화를 위해 다음 각 호의 기술개발을 위한 사업을 추진할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law16",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제16조(반도체산업 기술개발사업 등의 추진)",
+      "excerpt": "정부는 반도체산업의 경쟁력 강화를 위하여 다음 각 호의 기술개발을 위한 사업을 추진할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill13",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제13조(예산의 이월 등)",
+      "excerpt": "① 회계는 세출예산 중 부득이한 사유로 해당 회계연도 내에 지출하지 아니한 것은 「국가재정법」 제48조제1항에도 불구하고 대통령령으로 정하는 바에 따라 회계의 소관 부처별 세출예산의 총액 범위에서 다음 연도에 이월(移越)하여 사용할 수 있다. 다만, 그 회계연도부터 2회계연도를 초과하여 이월할 수 없다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law38",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제38조(예산의 이월 등)",
+      "excerpt": "① 특별회계는 세출예산 중 부득이한 사유로 해당 회계연도 내에 지출하지 아니한 것은 「국가재정법」 제48조제1항에도 불구하고 대통령령으로 정하는 바에 따라 특별회계의 소관 부처별 세출예산의 총액 범위에서 다음 연도에 이월하여 사용할 수 있다. 다만, 그 회계연도부터 2회계연도를 초과하여 이월할 수 없다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill17",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제17조(중소기업 등의 혁신발전 지원)",
+      "excerpt": "정부는 반도체산업을 영위하는 중소기업 또는 중견기업의 혁신발전을 위하여 다음 각 호의 사항을 지원할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law17",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제17조(중소기업 등의 혁신발전 지원)",
+      "excerpt": "정부는 반도체산업을 영위하는 중소기업 또는 중견기업의 혁신발전을 위하여 다음 각 호의 사항을 지원할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill25",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제25조(반도체산업 전문인력 양성기관의 지정)",
+      "excerpt": "① 산업통상자원부장관은 반도체산업의 발전에 필요한 인력을 양성하기 위하여 대통령령으로 정하는 기준에 따른 기관 및 단체 등을 반도체산업 전문인력 양성기관으로 지정할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law33",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제33조(반도체산업 전문인력 양성기관의 지정)",
+      "excerpt": "① 산업통상부장관은 반도체산업의 발전에 필요한 인력을 양성하기 위하여 대통령령으로 정하는 기준에 따른 기관 및 단체 등을 반도체산업 전문인력 양성기관으로 지정할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill33",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제33조(반도체산업 기술수출 승인 및 신고 등의 지원)",
+      "excerpt": "산업통상자원부장관은 「산업기술의 유출방지 및 보호에 관한 법률」 제11조에 따른 반도체산업 국가핵심기술 수출의 승인 또는 신고와 관련하여 필요한 경우 위원회의 심의ㆍ의결을 거쳐 해당 절차를 간소화 할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law22",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제22조(반도체산업 기술 수출 승인 및 신고 등의 지원)",
+      "excerpt": "산업통상부장관은 「산업기술의 유출방지 및 보호에 관한 법률」 제11조에 따른 반도체산업 국가핵심기술 수출의 승인 또는 신고와 관련하여 필요한 경우 위원회의 심의ㆍ의결을 거쳐 해당 절차를 간소화할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill35",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제35조(고용에 대한 지원)",
+      "excerpt": "국가 및 지방자치단체는 반도체산업의 원활한 인력확보를 위하여 고용에 필요한 행정적ㆍ재정적 지원을 할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law20",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제20조(고용에 대한 재정지원 등)",
+      "excerpt": "국가 및 지방자치단체는 반도체산업의 원활한 인력확보를 위하여 고용에 필요한 행정적ㆍ재정적 지원을 할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill38",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제38조(자료 제출 및 검사 등)",
+      "excerpt": "① 산업통상자원부장관 또는 관계 행정기관의 장은 감독을 위하여 필요한 경우에는 반도체클러스터 관리기관 및 반도체산업 관련 기관ㆍ법인ㆍ단체에 대하여 그 업무에 관한 보고 또는 자료의 제출을 명할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law41",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제41조(자료 제출 및 검사 등)",
+      "excerpt": "① 산업통상부장관 또는 관계 행정기관의 장은 감독을 위하여 필요한 경우에는 반도체클러스터 관리기관 및 반도체산업 관련 기관ㆍ법인ㆍ단체에 대하여 그 업무에 관한 보고 또는 자료의 제출을 명할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill39",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제39조(권한의 위임 및 위탁)",
+      "excerpt": "① 이 법에 따른 산업통상자원부장관의 권한은 그 일부를 대통령령으로 정하는 바에 따라 시ㆍ도지사 또는 시장ㆍ군수ㆍ구청장(자치구의 구청장을 말한다)에게 위임할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law42",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제42조(권한 등의 위임 및 위탁)",
+      "excerpt": "① 이 법에 따른 산업통상부장관의 권한은 그 일부를 대통령령으로 정하는 바에 따라 시ㆍ도지사 또는 시장ㆍ군수ㆍ구청장(자치구의 구청장을 말한다)에게 위임할 수 있다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-bill41",
+      "documentId": "2205453",
+      "versionId": "original",
+      "anchor": "제41조(과태료)",
+      "excerpt": "② 제1항에 따른 과태료는 대통령령으로 정하는 바에 따라 산업통상자원부장관이 부과ㆍ징수한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://likms.assembly.go.kr/bill/bi/common/preview/pdfPreview.do?bookId=06E31630-9160-7D56-B607-81FBD3C80EA2&section=bill&filetype=p"
+      }
+    },
+    {
+      "evidenceId": "kr-semi-law44",
+      "documentId": "법률 제21337호",
+      "versionId": "promulgated",
+      "anchor": "제44조(과태료)",
+      "excerpt": "② 제1항에 따른 과태료는 대통령령으로 정하는 바에 따라 산업통상부장관이 부과ㆍ징수한다.",
+      "check": {
+        "state": "matched_official",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309",
+        "checkedBy": "A",
+        "checkedAt": "2026-12-04",
+        "confirmedBy": "B",
+        "confirmedAt": "2026-12-04",
+        "confirmedUrl": "https://www.law.go.kr/lsInfoP.do?lsiSeq=283309"
+      }
     }
   ],
   "events": [
@@ -278,7 +694,124 @@
       "evidenceRefs": ["kr-semi-bill11", "kr-semi-law35"],
       "reviewState": "confirmed",
       "note": "Carried in modified form: 제11조 of the original bill is 제35조 of the Act, which sets up the special account under the name 반도체산업경쟁력강화특별회계."
+    },
+    {
+      "pathId": "kr-semi-4-to-4",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill4" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law4" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill4", "kr-semi-law4"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제4조 of the original bill is 제4조 of the Act, with \"등 일체의 사항에 관하여\" shortened to \"등에 관하여\"."
+    },
+    {
+      "pathId": "kr-semi-5-to-9",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill5" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law9" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill5", "kr-semi-law9"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제5조 of the original bill is 제9조 of the Act, and the committee is renamed 반도체산업경쟁력강화특별위원회. The quoted paragraph is the same in both texts."
+    },
+    {
+      "pathId": "kr-semi-7-to-6",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill7" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law6" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill7", "kr-semi-law6"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제7조 of the original bill is 제6조 of the Act, and the report goes to 제9조의 반도체산업경쟁력강화특별위원회 where the bill wrote 위원회."
+    },
+    {
+      "pathId": "kr-semi-9-to-7",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill9" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law7" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill9", "kr-semi-law7"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제9조 of the original bill is 제7조 of the Act, which writes 발전 전망 with a space where the bill wrote 발전전망, and ② drops \"관하여\"."
+    },
+    {
+      "pathId": "kr-semi-10-to-16",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill10" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law16" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill10", "kr-semi-law16"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제10조 of the original bill is 제16조 of the Act, with \"위해\" written \"위하여\"."
+    },
+    {
+      "pathId": "kr-semi-13-to-38",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill13" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law38" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill13", "kr-semi-law38"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제13조 of the original bill is 제38조 of the Act, where 회계 is written 특별회계 and the hanja (移越) is left out."
+    },
+    {
+      "pathId": "kr-semi-17-to-17",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill17" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law17" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill17", "kr-semi-law17"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제17조 of the original bill is 제17조 of the Act. The lead sentence is the same in both texts, and two items are reworded (제4호 and 제5호)."
+    },
+    {
+      "pathId": "kr-semi-25-to-33",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill25" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law33" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill25", "kr-semi-law33"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제25조 of the original bill is 제33조 of the Act, with 산업통상자원부장관 written 산업통상부장관."
+    },
+    {
+      "pathId": "kr-semi-33-to-22",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill33" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law22" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill33", "kr-semi-law22"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제33조 of the original bill is 제22조 of the Act, with 산업통상자원부장관 written 산업통상부장관 and 간소화 할 written 간소화할."
+    },
+    {
+      "pathId": "kr-semi-35-to-20",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill35" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law20" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill35", "kr-semi-law20"],
+      "reviewState": "confirmed",
+      "note": "Carried without a change of wording: 제35조 of the original bill is 제20조 of the Act, whose title reads 고용에 대한 재정지원 등."
+    },
+    {
+      "pathId": "kr-semi-38-to-41",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill38" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law41" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill38", "kr-semi-law41"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제38조 of the original bill is 제41조 of the Act, with 산업통상자원부장관 written 산업통상부장관."
+    },
+    {
+      "pathId": "kr-semi-39-to-42",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill39" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law42" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill39", "kr-semi-law42"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제39조 of the original bill is 제42조 of the Act, whose title reads 권한 등의 위임 및 위탁."
+    },
+    {
+      "pathId": "kr-semi-41-to-44",
+      "from": { "type": "clause", "evidenceId": "kr-semi-bill41" },
+      "to": { "type": "clause", "evidenceId": "kr-semi-law44" },
+      "kind": "carried",
+      "evidenceRefs": ["kr-semi-bill41", "kr-semi-law44"],
+      "reviewState": "confirmed",
+      "note": "Carried in modified form: 제41조 of the original bill is 제44조 of the Act, with 산업통상자원부장관 written 산업통상부장관. In ① the cross-reference to 제38조제1항 reads 제41조제1항 and \"자는\" reads \"자에게는\"."
     }
   ],
-  "provenance": ["Two-role recheck of 2026-11-30, 2026-12-01 and 2026-12-02, recorded in data/verification/kr-semiconductor-special-act.json"]
+  "provenance": ["Two-role recheck of 2026-11-30, 2026-12-01, 2026-12-02 and 2026-12-04, recorded in data/verification/kr-semiconductor-special-act.json"]
 }

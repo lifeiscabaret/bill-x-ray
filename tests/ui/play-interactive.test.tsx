@@ -320,7 +320,7 @@ describe("an article pressed", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     board();
-    fireEvent.click(keyOf(35));
+    fireEvent.click(keyOf(6));
     fireEvent.click(more());
     fireEvent.click(within(card()).getByRole("button", { name: t("explore.cite.copy") }));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
