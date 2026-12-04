@@ -97,13 +97,35 @@ describe("the front door", () => {
     start();
     expect(keys()).toHaveLength(41);
     expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
-    expect(screen.getByText(t("explore.play.count", { n: 0, total: 41 }))).toBeTruthy();
+    // The first reading is already made: Art. 15, read, counted.
+    expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
     first.unmount();
 
     // The Lab was visited; the reader comes back to the board, not to the cover.
     at();
     expect(screen.queryByRole("button", { name: t("explore.play.start") })).toBeNull();
     expect(keys()).toHaveLength(41);
+  });
+
+  it("opens on Art. 15 already read: the pair, the wording, the official text and the card, not an empty board", () => {
+    document.documentElement.dataset.motion = "reduce";
+    const { container } = board();
+    const b = bar();
+    // The board is there whole, with the thread from the bill's peak to the law's box.
+    expect(container.querySelectorAll(".play__peak")).toHaveLength(41);
+    expect(container.querySelectorAll(".play__box")).toHaveLength(44);
+    expect(container.querySelector(".play__line--moved.is-now")).not.toBeNull();
+    expect(container.querySelector("[data-key=\"from:제15조\"]")!.classList.contains("is-found")).toBe(true);
+    expect(container.querySelector("[data-key=\"to:제18조\"]")!.classList.contains("is-found")).toBe(true);
+    // The dock says the pair, the verdict and how many words the law changed.
+    expect(within(b).getByText(t("explore.play.moved", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
+    expect(within(b).getByText(t("explore.play.wordEdits", { n: 4 }))).toBeTruthy();
+    expect(b.querySelector(".pscan__words del")?.textContent).toBe("support for industrial infrastructure");
+    expect(b.querySelector(".pscan__words ins")?.textContent).toBe("the installation and expansion of industrial infrastructure");
+    // The official law, one press away, and the card behind its own button.
+    expect(within(b).getByRole("link", { name: new RegExp(t("explore.play.source")) }).getAttribute("href")).toBe("https://www.law.go.kr/lsInfoP.do?lsiSeq=283309");
+    expect(more()).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("draws the thread of the article under the pointer and lights the article it landed in", () => {
@@ -174,14 +196,17 @@ describe("a phone held upright", () => {
     expect(swipe()!.classList.contains("is-gone")).toBe(true);
   });
 
-  it("gives the line to the reading once an article is opened", () => {
+  it("keeps the one sideways line until the board is moved by hand, reading or not", () => {
     document.documentElement.dataset.motion = "reduce";
     board();
     noLayout();
     expect(swipe()).not.toBeNull();
-    fireEvent.click(keyOf(15));
-    expect(swipe()).toBeNull();
+    fireEvent.click(keyOf(34));
     expect(bar()).toBeTruthy();
+    expect(swipe()).not.toBeNull();
+    frame().scrollLeft = 40;
+    fireEvent.scroll(frame());
+    expect(swipe()!.classList.contains("is-gone")).toBe(true);
   });
 
   it("brings the article the reading landed on into the middle of a board wider than its frame", () => {
@@ -253,7 +278,7 @@ describe("the portrait rules, read from play.css", () => {
 });
 
 describe("an article pressed", () => {
-  it("lands the reading in a small chip above the law's row instead of throwing the card over it", () => {
+  it("lands the reading in the dock under the board instead of throwing the card over it", () => {
     document.documentElement.dataset.motion = "reduce";
     const { container } = board();
     fireEvent.click(keyOf(15));
@@ -265,9 +290,9 @@ describe("an article pressed", () => {
     // The board is still the board: the reading is ringed where it landed, in the board's own layer.
     expect(container.querySelector(".play__ring")).not.toBeNull();
     expect(container.querySelector(".pdetail")).toBeNull();
-    // The chip sits above the board, not in the dock under it.
-    expect(container.querySelector(".play__stage .play__float .pscan")).toBe(b);
-    expect(container.querySelector(".play__dock .pscan")).toBeNull();
+    // The reading sits in the dock under the board, never over it.
+    expect(container.querySelector(".play__dock .pscan")).toBe(b);
+    expect(container.querySelector(".play__float")).toBeNull();
   });
 
   it("copies a citation from the card: the law, the result with its status, and the official pages", async () => {
