@@ -1,7 +1,34 @@
-# Bill X-Ray
+<p align="center">
+  <img src="src/ui/explore/logo-mark.png" alt="Bill X-Ray mark: a DNA ladder folded into a block" width="96" height="96" />
+</p>
 
-**Same number. Different body.**
-**Follow the clause, not just the bill number.**
+<h1 align="center">Bill X-Ray</h1>
+
+<p align="center">
+  <b>Same number. Different body.</b><br />
+  <b>Follow the clause, not just the bill number.</b>
+</p>
+
+<p align="center">
+  <a href="https://bx.sedaily.ai/"><b>Live site</b></a> ·
+  <a href="https://bx.sedaily.ai/?intro">Replay the intro</a> ·
+  <a href="https://bx.sedaily.ai/#/lab">The Lab</a> ·
+  <a href="https://bx.sedaily.ai/#/try">Try your own text</a> ·
+  <a href="docs/KIRO_USAGE.md">How Kiro was used</a> ·
+  <a href="docs/DECISIONS.md">Decision log</a>
+</p>
+
+<p align="center">
+  <img alt="Kiro: specs, steering, hooks, MCP, Kiro Crew" src="https://img.shields.io/badge/Kiro-specs%20%C2%B7%20steering%20%C2%B7%20hooks%20%C2%B7%20MCP%20%C2%B7%20Crew-059669" />
+  <img alt="Smith-Waterman alignment" src="https://img.shields.io/badge/engine-Smith--Waterman%20alignment-10b981" />
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&amp;logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?logo=vite&amp;logoColor=white" />
+  <img alt="Vitest and fast-check" src="https://img.shields.io/badge/tests-Vitest%20%2B%20fast--check-6E9F18?logo=vitest&amp;logoColor=white" />
+  <img alt="Amazon Bedrock, offline scripts" src="https://img.shields.io/badge/Amazon%20Bedrock-offline%20scripts-232F3E" />
+  <img alt="Served from Amazon S3 and CloudFront" src="https://img.shields.io/badge/hosting-S3%20%2B%20CloudFront-232F3E" />
+  <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-lightgrey" />
+</p>
 
 Bill X-Ray is a tool for legislative reporters and data editors. When a law passes, a
 reporter asks one question: did the clause everyone argued about make it into the final
