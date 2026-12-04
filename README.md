@@ -99,10 +99,11 @@ article of the enacted law, 5 keep their number, and 4 have no root in the final
 (제34조 among them). A row is an engine candidate: it reads as checked only where
 `data/verification/` holds a two-role record for that path.
 
-**What two people have checked so far (a verification status over the same 41).** 5 articles
-read as Confirmed (제11조, 제15조, 제19조 and 제27조 by a root pair, 제34조 by a checked
-absence) and 36 are still Engine candidate. Confirmed means two people opened the official
-pages. It does not mean the other 36 are wrong, only that nobody has checked them yet.
+**What two people have checked so far (a verification status over the same 41).** 18 articles
+read as Confirmed (제4조, 제5조, 제7조, 제9조, 제10조, 제11조, 제13조, 제15조, 제17조, 제19조,
+제25조, 제27조, 제33조, 제35조, 제38조, 제39조 and 제41조 by a root pair, and 제34조 by a
+checked absence) and 23 are still Engine candidate. Confirmed means two people opened the
+official pages. It does not mean the other 23 are wrong, only that nobody has checked them yet.
 
 **38 of 41 is a baseline, not our result.** A plain word-overlap score picks the same article
 as the alignment for 38 of the 41, so the claim is not that only alignment finds these roots.
