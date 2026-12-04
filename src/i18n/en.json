@@ -342,7 +342,7 @@
       "via": "Traced with Bill X-Ray: {url}",
       "pasted": "Texts: pasted by the reader, not checked against an official source."
     },
-    "logo": { "name": "Bill X-Ray", "before": "Bill", "after": "-Ray" },
+    "logo": { "name": "Bill X-Ray" },
     "name": {
       "art": "Art. {n}",
       "artSub": "Art. {n}-{sub}",
