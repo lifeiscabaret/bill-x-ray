@@ -27,10 +27,34 @@ export function LabBar({ page }: { page: Page }) {
     document.body.classList.add("is-lab");
     return () => document.body.classList.remove("is-lab");
   }, []);
-  // On a phone the tabs scroll sideways: the one that is open must not wait out of sight.
+  // A narrow window scrolls the tabs sideways: the one that is open is brought fully into view with
+  // a margin of its own, and the strip fades the edge that still hides tabs, so no tab is left cut
+  // mid-word without a sign that the strip goes on.
   useEffect(() => {
-    const tab = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (tab && nav.current) nav.current.scrollLeft = Math.max(0, tab.offsetLeft - (nav.current.clientWidth - tab.offsetWidth) / 2);
+    const el = nav.current;
+    if (!el) return;
+    const edges = () => {
+      el.dataset.fadeStart = String(el.scrollLeft > 2);
+      el.dataset.fadeEnd = String(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    };
+    edges();
+    el.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    return () => {
+      el.removeEventListener("scroll", edges);
+      window.removeEventListener("resize", edges);
+    };
+  }, []);
+  useEffect(() => {
+    const el = nav.current;
+    const tab = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !tab) return;
+    const pad = 16;
+    const left = tab.offsetLeft - pad;
+    const right = tab.offsetLeft + tab.offsetWidth + pad;
+    if (left < el.scrollLeft || right > el.scrollLeft + el.clientWidth) {
+      el.scrollLeft = Math.max(0, Math.min(left, el.scrollWidth - el.clientWidth));
+    }
   }, [current]);
   return (
     <header className="topbar">

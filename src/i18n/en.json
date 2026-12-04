@@ -732,8 +732,10 @@
       "noWorker": "This browser cannot run the alignment in the background."
     },
     "cases": {
-      "title": "Case details · your own bill",
-      "lede": "Stage records, evidence and the human check, one case at a time. You can also add documents of your own bill."
+      "kicker": "Evidence, official texts, the human check",
+      "title": "The record behind Confirmed",
+      "lede": "Confirmed is not a score. It is a path, an official text and two people who opened it. This screen keeps those records, one case at a time; you can also scan a bill of your own.",
+      "note": "Click a card or a path label to open the record behind it."
     },
     "root": {
       "lab": "The Lab",
