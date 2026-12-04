@@ -110,15 +110,29 @@ one law:
 State of 2026-12-04.
 
 - The engine, the data and the checks are done: clause alignment, the news-claim trace,
-  two rechecked cases (5 of the 41 Korean articles read as Confirmed), `align:demo` (4 of 4),
-  and 1,286 tests.
+  two rechecked cases (5 of the 41 Korean articles read as Confirmed; the other 36 are engine
+  candidates awaiting a person's check), `align:demo` (4 of 4), and 1,288 tests.
 - The bare address opens the instrument (`#/play`): the gene board of the Korean case, with a
-  first-visit helix, one Start, a reading per article and a specimen card with Copy citation.
+  first-visit helix, one Start that lands Art. 15 → Art. 18 with the verdict, the wording, the
+  official text and the card in one bar under the board, a reading per article and a specimen
+  card with Copy citation.
   The Lab (`#/lab`) holds the dashboard, the root finder, the news trace, the clause gene map
   and Try your own text. The screen opens in English with Korean on the toggle.
-- https://bx.sedaily.ai serves the fourteenth upload (D-045, `index.html` sha256
-  `edaa9cb5…`). Each upload is signed off in [docs/DECISIONS.md](docs/DECISIONS.md) and done
+- https://bx.sedaily.ai serves the sixteenth upload (D-047, `index.html` sha256
+  `53b0bceb…`). Each upload is signed off in [docs/DECISIONS.md](docs/DECISIONS.md) and done
   through [docs/DEPLOY.md](docs/DEPLOY.md).
+
+`.kiro/specs/` covers the alignment, the data contract, the scan screen and the research ingest
+(4 specs); the instrument's interface — the board, the bar under it, the specimen card
+(pull requests #46 and #47) — was built outside the specs, following the steering files.
+
+Kiro evidence: an MCP tool call from Kiro IDE (`source-verifier`, 2026-12-01) showed that the
+answer's `bodyBytes` counted characters, not bytes (52,904 for a 106,998-byte law page). It was
+fixed in `scripts/mcp/official-records.ts` with a test in
+`tests/scripts/mcp-official-records.test.ts` (commit `7cdde09`). The MCP server is a
+development tool and is not part of the site. The five hook commands were rerun by hand on
+2026-12-04 and all exited 0; Kiro kept neither the exit code nor the output, so no record of a
+hook catching a failure exists.
 
 What is finished, what is left and what waits on a decision is in
 [docs/HANDOFF.md](docs/HANDOFF.md). The specs are in `.kiro/specs/`, and the steering files

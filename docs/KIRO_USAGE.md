@@ -16,12 +16,14 @@ that was not used says "not used". Nothing here is claimed for something that wa
   (data contract), `src/compare/` (text comparison), `src/ui/` (screens) and `src/i18n/`
   (interface strings), with `scripts/` for the command-line checks and `tests/`. Since
   2026-12-01 `src/compare/align.ts` holds the clause alignment engine (D-027). The app is
-  online at https://bx.sedaily.ai (D-026). Its fourteenth upload (D-045, pull request #39)
-  went online on 2026-12-04 at 09:56 KST (the time of the CloudFront cache clearing, read
-  from the AWS command output); the live `index.html` hash was read back as the signed one
-  (`edaa9cb5…`).
-- Tests: 1,286 tests in 53 test files, run with `npm test` on 2026-12-04 at `622d6a0` (the
-  first revision of this file counted 1,154 tests in 47 files on 2026-12-01). Checks:
+  online at https://bx.sedaily.ai (D-026). Its sixteenth upload (D-047, pull request #48)
+  went online on 2026-12-04; the live `index.html` hash was read back as the signed one
+  (`53b0bceb…`). The fifteenth (D-046, pull request #45) had gone online at 11:07 KST.
+- Tests: 1,288 tests in 53 test files, run on 2026-12-04 at `55b8499` (the
+  first revision of this file counted 1,154 tests in 47 files on 2026-12-01). On role A's
+  computer all 1,288 passed with two workers (`vitest run --maxWorkers=2`); with the default
+  worker count one test of `tests/ui/form-flow.test.tsx` timed out at its five-second limit
+  there and passed when that file ran alone. Checks:
   `npm run validate:data`, `check:copy`, `check:repo`, `check:dist`, `build` and
   `align:demo` (4 of 4).
 - Two demo cases are loaded: `data/cases/` and `data/verification/` hold the U.S. and
