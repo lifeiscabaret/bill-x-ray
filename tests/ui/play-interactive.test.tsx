@@ -461,13 +461,15 @@ describe("the board keeps the session", () => {
     expect(first.container.querySelector('[data-key="from:제15조"]')!.classList.contains("is-read")).toBe(true);
     first.unmount();
 
-    // The Lab was visited; the board comes back as it was, not as a fresh cover.
+    // The Lab was visited; the board comes back as it was, not as a fresh cover, and the reading it
+    // was left with comes back with it, its thread drawn again.
     const second = at();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText(t("explore.play.count", { n: 1, total: 41 }))).toBeTruthy();
     expect(second.container.querySelector('[data-key="from:제15조"]')!.classList.contains("is-read")).toBe(true);
     expect(second.container.querySelector('[data-key="from:제15조"]')!.classList.contains("is-last")).toBe(true);
-    expect(second.container.querySelector(".play__line--moved.is-last")).not.toBeNull();
+    expect(second.container.querySelector(".play__line--moved.is-now")).not.toBeNull();
+    expect(within(bar()).getByText(t("explore.play.moved", { from: "Art. 15", to: "Art. 18" }))).toBeTruthy();
   });
 
   it("still opens on the front door when the browser refuses storage", () => {
