@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://bx.sedaily.ai/"><b>Live site</b></a> ·
+  <a href="https://youtu.be/J407UgUa_7U"><b>Demo video</b></a> ·
   <a href="https://bx.sedaily.ai/?intro">Replay the intro</a> ·
   <a href="https://bx.sedaily.ai/#/lab">The Lab</a> ·
   <a href="https://bx.sedaily.ai/#/try">Try your own text</a> ·
@@ -75,10 +76,10 @@ measured trials: the times are the newsroom's own estimate of the work done by h
 | Criterion | What to look at | How to check it yourself |
 |---|---|---|
 | Potential impact | The newsroom need and two newsroom use cases ("Why a newsroom needs it" above), two real cases (one U.S., one Korean), any two texts of your own, and a citation a reporter can paste | Live site https://bx.sedaily.ai: press an article, open its card, press **Copy citation** (law name, the result with Confirmed or Engine candidate, the official URLs). **Compare your own bill →** opens Try your own text, which aligns any clause against any later document in the browser. Records: `data/cases/`, `data/verification/` |
-| Technological implementation (Kiro) | Specs written before code, steering, five hooks, an MCP server, a custom agent, property-based tests | `.kiro/`, [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md); `npx vitest run tests/kiro` checks that every hook command and reference exists |
+| Technological implementation (Kiro) | Four specs, one of them requirements-only, written before their code; steering, five hooks, an MCP server, a custom agent, property-based tests; and a defect the tests missed, fixed with a regression test (`7cdde09`) | `.kiro/`, [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md); `npx vitest run tests/kiro` checks that every hook command and reference exists |
 | Innovation | Sequence alignment on law, and news claims traced to official clauses | `npm run align:demo` reproduces the four claims below offline, with no keys; spec in `.kiro/specs/sequence-alignment/` |
 | Design | The front door is the gene board itself: a first-visit helix that turns into the clause and unwinds into the board, one Start, then every article a key. The Lab holds the root finder, the news trace, the gene map and Try your own text | https://bx.sedaily.ai (add `?intro` to replay the first visit), or `npm run dev` |
-| Honesty of results | Where a simple baseline does as well, and what the model gets wrong | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Experiments" |
+| Honesty of results | Where a simple baseline does as well, and what the model gets wrong ("What the numbers mean" below) | [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Experiments" |
 
 `npm run align:demo` checks, against official texts pinned by SHA-256 in `data/sources/`:
 the Korean original bill's 제15조 (power and water supply) has its root in 제18조 of the
@@ -86,6 +87,41 @@ enacted law; its 제34조 (working-hours exemption) has no root there; H.R. 748'
 26 U.S.C. 4980I has no root in the enrolled H.R. 748 (the CARES Act); the same words are
 SEC. 503 of Division N of a separate law, P.L. 116-94. Each of the four was first checked
 by two people on the official pages.
+
+### What the numbers mean
+
+The board shows three kinds of number. They measure different things and are never added
+together.
+
+**Where the original bill's 41 articles went (an engine result).** 32 land in a different
+article of the enacted law, 5 keep their number, and 4 have no root in the final text
+(제34조 among them). A row is an engine candidate: it reads as checked only where
+`data/verification/` holds a two-role record for that path.
+
+**What two people have checked so far (a verification status over the same 41).** 5 articles
+read as Confirmed (제11조, 제15조, 제19조 and 제27조 by a root pair, 제34조 by a checked
+absence) and 36 are still Engine candidate. Confirmed means two people opened the official
+pages. It does not mean the other 36 are wrong, only that nobody has checked them yet.
+
+**38 of 41 is a baseline, not our result.** A plain word-overlap score picks the same article
+as the alignment for 38 of the 41, so the claim is not that only alignment finds these roots.
+What alignment adds is the exact span on both official texts, and that no search term has to
+be chosen in advance ([docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Experiments").
+
+### Technical evidence, starting with a defect
+
+Most of this page is checks and test counts. The first piece of evidence is one the tests did
+not catch. An MCP tool call from Kiro IDE (`source-verifier`, 2026-12-01) showed that the
+answer's `bodyBytes` counted characters, not bytes (52,904 for a 106,998-byte law page): on a
+Korean page that is about half the bytes the SHA-256 beside it is taken over, so the number was
+wrong while the hash was right. Commit `7cdde09` counts `Buffer.byteLength(body, "utf8")` and
+adds the regression test "counts the body in UTF-8 bytes, the bytes its hash is taken over" in
+`tests/scripts/mcp-official-records.test.ts`, which fails on the old code. The MCP server is a
+development tool and is not part of the site. Four further defects that synthetic text could
+not show are listed in [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md), "Defects found on the official
+texts, not by the tests". The five hook commands were rerun by hand on 2026-12-04 and all
+exited 0; Kiro kept neither the exit code nor the output, so no record of a hook catching a
+failure exists.
 
 ### Prior work, and what is different here
 
@@ -122,17 +158,11 @@ State of 2026-12-04.
   `53b0bceb…`). Each upload is signed off in [docs/DECISIONS.md](docs/DECISIONS.md) and done
   through [docs/DEPLOY.md](docs/DEPLOY.md).
 
-`.kiro/specs/` covers the alignment, the data contract, the scan screen and the research ingest
-(4 specs); the instrument's interface — the board, the bar under it, the specimen card
-(pull requests #46 and #47) — was built outside the specs, following the steering files.
-
-Kiro evidence: an MCP tool call from Kiro IDE (`source-verifier`, 2026-12-01) showed that the
-answer's `bodyBytes` counted characters, not bytes (52,904 for a 106,998-byte law page). It was
-fixed in `scripts/mcp/official-records.ts` with a test in
-`tests/scripts/mcp-official-records.test.ts` (commit `7cdde09`). The MCP server is a
-development tool and is not part of the site. The five hook commands were rerun by hand on
-2026-12-04 and all exited 0; Kiro kept neither the exit code nor the output, so no record of a
-hook catching a failure exists.
+`.kiro/specs/` holds four specs. `data-contract` and `scan-screen` have requirements, a design
+and a task list; `sequence-alignment` has all three and was committed before its code;
+`research-ingest` is requirements-only, its design and task list postponed (D-020). The
+instrument's interface — the board, the bar under it, the specimen card (pull requests #46
+and #47) — was built outside the specs, following the steering files.
 
 What is finished, what is left and what waits on a decision is in
 [docs/HANDOFF.md](docs/HANDOFF.md). The specs are in `.kiro/specs/`, and the steering files
