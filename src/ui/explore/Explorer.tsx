@@ -53,9 +53,14 @@ export function Explorer({ referenceDate }: { referenceDate?: string }) {
             {route.page === "try" ? <TryPage modelOf={modelOf} /> : null}
             {route.page === "cases" ? (
               <div className="page page--cases">
-                <header className="page__head">
+                <header className="page__head page__head--cases">
+                  <p className="cases__kicker">
+                    <span className="cases__kicker-mark" aria-hidden="true" />
+                    {t("explore.cases.kicker")}
+                  </p>
                   <h1 className="page__title">{t("explore.cases.title")}</h1>
                   <p className="page__lede">{t("explore.cases.lede")}</p>
+                  <p className="page__note cases__note">{t("explore.cases.note")}</p>
                 </header>
                 <div className="cases__frame">
                   <App referenceDate={today} />

@@ -333,6 +333,18 @@ describe("cases", () => {
     expect(screen.getByRole("button", { name: t("mode.own") })).toBeTruthy();
   });
 
+  it("names the record the screen holds, in the reader's language", () => {
+    const en = at("#/cases");
+    const title = () => en.container.querySelector(".page--cases h1")!;
+    expect(title().textContent).toBe(t("explore.cases.title"));
+    expect(title().textContent).toBe("The record behind Confirmed");
+    cleanup();
+    setLanguage("ko");
+    const ko = at("#/cases");
+    expect(ko.container.querySelector(".page--cases h1")!.textContent).toBe(t("explore.cases.title"));
+    expect(ko.container.querySelector(".page--cases h1")!.textContent).toBe("확인됨, 그 뒤의 기록");
+  });
+
   it("names the act on the enrolled bill's card, from the case's own title, and on no other card", async () => {
     const { container } = at("#/cases");
     const names = () => [...container.querySelectorAll(".node--version .node__name")].map((n) => n.textContent);

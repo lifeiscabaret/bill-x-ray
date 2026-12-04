@@ -21,6 +21,14 @@ const INK = "rgba(63, 65, 82, 0.82)";
 const motionFull = () => typeof document !== "undefined" && document.documentElement.dataset.motion === "full";
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3);
 
+/**
+ * The margin each side of the helix, in CSS pixels. The end labels sit a few pixels past the
+ * strand's tips, so the strand keeps a wider share of a phone's width for itself than of a desk's;
+ * the canvas is exactly the viewport wide, and no base pair may sit on its edge (review of
+ * 2026-12-04: at 390 px the right end read as cut).
+ */
+const side = (w: number) => Math.min(96, Math.max(30, w * 0.12));
+
 /** Whether this visit should see the intro: first visit with full motion, or `?intro` asked for. */
 export function wantsIntro(): boolean {
   if (typeof window === "undefined" || !motionFull()) return false;
@@ -79,9 +87,9 @@ export function GeneIntro({ syllables, onDone }: { syllables: string[]; onDone: 
         const w = cv.clientWidth;
         const h = cv.clientHeight;
         ctx.clearRect(0, 0, w, h);
-        const L = Math.min(w * 0.84, 860);
+        const L = Math.min(w - side(w) * 2, 860);
         const x0 = (w - L) / 2;
-        const cy = h * 0.42;
+        const cy = h * (w < 520 ? 0.4 : 0.42);
         const u = ease((ms - UNWIND[0]) / (UNWIND[1] - UNWIND[0]));
         const A = Math.min(46, h * 0.07) * (1 - u);
         const gap = Math.min(46, h * 0.07) * u;
